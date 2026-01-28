@@ -1,0 +1,196 @@
+import { useEffect, useState } from "react";
+import { Outlet, Link, useNavigate, useLocation } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { User } from "@supabase/supabase-js";
+import { 
+  Gamepad2, LayoutDashboard, Gift, Trophy, BarChart3, 
+  History, LogOut, Menu, X, Coins 
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
+
+const navItems = [
+  { icon: LayoutDashboard, label: "Dashboard", href: "/app/dashboard" },
+  { icon: Gift, label: "Rewards", href: "/app/rewards" },
+  { icon: Trophy, label: "Achievements", href: "/app/achievements" },
+  { icon: BarChart3, label: "Leaderboard", href: "/app/leaderboard" },
+  { icon: History, label: "History", href: "/app/history" },
+];
+
+const CustomerLayout = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { toast } = useToast();
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        setUser(session?.user ?? null);
+        
+        if (!session?.user) {
+          navigate("/login");
+          return;
+        }
+
+        // Fetch profile
+        const { data: profileData } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("user_id", session.user.id)
+          .maybeSingle();
+
+        setProfile(profileData);
+        setLoading(false);
+      }
+    );
+
+    // Check initial session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!session) {
+        navigate("/login");
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [navigate]);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    toast({
+      title: "Logged out",
+      description: "See you next time!",
+    });
+    navigate("/");
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-pulse text-muted-foreground">Loading...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex bg-background">
+      {/* Sidebar */}
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 w-64 bg-sidebar border-r border-sidebar-border transform transition-transform duration-300 ease-in-out",
+          "lg:relative lg:translate-x-0",
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        )}
+      >
+        <div className="flex flex-col h-full">
+          {/* Logo */}
+          <div className="p-6 border-b border-sidebar-border">
+            <Link to="/" className="flex items-center gap-2">
+              <Gamepad2 className="w-8 h-8 text-primary" />
+              <span className="font-bold text-xl">Arcade OS</span>
+            </Link>
+          </div>
+
+          {/* User info */}
+          {profile && (
+            <div className="p-4 border-b border-sidebar-border">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-lg">
+                  🎮
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium truncate">
+                    {profile.display_name || profile.username}
+                  </div>
+                  <div className="text-sm text-muted-foreground capitalize">
+                    {profile.tier} Tier
+                  </div>
+                </div>
+              </div>
+              <div className="mt-3 flex items-center gap-2 text-primary">
+                <Coins className="w-4 h-4" />
+                <span className="font-bold">{profile.coin_balance}</span>
+                <span className="text-sm text-muted-foreground">coins</span>
+              </div>
+            </div>
+          )}
+
+          {/* Navigation */}
+          <nav className="flex-1 p-4 space-y-1">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                to={item.href}
+                onClick={() => setSidebarOpen(false)}
+                className={cn(
+                  "flex items-center gap-3 px-4 py-3 rounded-lg transition-colors",
+                  location.pathname === item.href
+                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                    : "text-sidebar-foreground hover:bg-sidebar-accent/50"
+                )}
+              >
+                <item.icon className="w-5 h-5" />
+                <span>{item.label}</span>
+              </Link>
+            ))}
+          </nav>
+
+          {/* Logout */}
+          <div className="p-4 border-t border-sidebar-border">
+            <Button
+              variant="ghost"
+              className="w-full justify-start gap-3"
+              onClick={handleLogout}
+            >
+              <LogOut className="w-5 h-5" />
+              Logout
+            </Button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Mobile overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Main content */}
+      <div className="flex-1 flex flex-col min-h-screen">
+        {/* Mobile header */}
+        <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-lg border-b border-border lg:hidden">
+          <div className="flex items-center justify-between p-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSidebarOpen(true)}
+            >
+              <Menu className="w-6 h-6" />
+            </Button>
+            <Link to="/" className="flex items-center gap-2">
+              <Gamepad2 className="w-6 h-6 text-primary" />
+              <span className="font-bold">Arcade OS</span>
+            </Link>
+            <div className="flex items-center gap-1 text-primary">
+              <Coins className="w-4 h-4" />
+              <span className="font-bold text-sm">{profile?.coin_balance || 0}</span>
+            </div>
+          </div>
+        </header>
+
+        {/* Page content */}
+        <main className="flex-1 p-6">
+          <Outlet context={{ user, profile }} />
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default CustomerLayout;

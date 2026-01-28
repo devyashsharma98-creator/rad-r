@@ -1,0 +1,247 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CheckCircle, XCircle, Clock, User, Gift, Coins, Check, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
+
+const redemptions = [
+  { id: 1, user: "ProGamer420", reward: "Coffee", coins: 100, status: "pending", time: "2 min ago" },
+  { id: 2, user: "NightOwl", reward: "Energy Drink", coins: 150, status: "pending", time: "5 min ago" },
+  { id: 3, user: "SpeedRunner", reward: "30 Min Bonus", coins: 300, status: "pending", time: "12 min ago" },
+  { id: 4, user: "CasualKing", reward: "Pizza Slice", coins: 180, status: "approved", time: "15 min ago" },
+  { id: 5, user: "RetroFan", reward: "Sandwich", coins: 200, status: "fulfilled", time: "30 min ago" },
+  { id: 6, user: "PixelMaster", reward: "Gaming Mousepad", coins: 1000, status: "rejected", time: "1 hour ago" },
+];
+
+const statusConfig = {
+  pending: { icon: Clock, color: "text-yellow-400", bg: "bg-yellow-500/10", border: "border-yellow-500/30" },
+  approved: { icon: CheckCircle, color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/30" },
+  fulfilled: { icon: CheckCircle, color: "text-green-400", bg: "bg-green-500/10", border: "border-green-500/30" },
+  rejected: { icon: XCircle, color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/30" },
+};
+
+const AdminRedemptions = () => {
+  const { toast } = useToast();
+
+  const handleApprove = (redemption: typeof redemptions[0]) => {
+    toast({
+      title: "Redemption approved",
+      description: `${redemption.reward} for ${redemption.user}`,
+    });
+  };
+
+  const handleReject = (redemption: typeof redemptions[0]) => {
+    toast({
+      title: "Redemption rejected",
+      description: `${redemption.reward} for ${redemption.user}`,
+      variant: "destructive",
+    });
+  };
+
+  const handleFulfill = (redemption: typeof redemptions[0]) => {
+    toast({
+      title: "Marked as fulfilled",
+      description: `${redemption.reward} delivered to ${redemption.user}`,
+    });
+  };
+
+  const pendingCount = redemptions.filter(r => r.status === "pending").length;
+  const approvedCount = redemptions.filter(r => r.status === "approved").length;
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-bold">Redemptions Queue</h1>
+          <p className="text-muted-foreground">Approve and fulfill reward redemptions</p>
+        </div>
+        <div className="flex gap-2">
+          {pendingCount > 0 && (
+            <Badge className="bg-yellow-500/20 text-yellow-400 border-yellow-500/30">
+              {pendingCount} Pending
+            </Badge>
+          )}
+          {approvedCount > 0 && (
+            <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30">
+              {approvedCount} To Fulfill
+            </Badge>
+          )}
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <Tabs defaultValue="pending">
+        <TabsList className="bg-secondary">
+          <TabsTrigger value="pending">
+            Pending ({pendingCount})
+          </TabsTrigger>
+          <TabsTrigger value="approved">
+            Approved ({approvedCount})
+          </TabsTrigger>
+          <TabsTrigger value="all">All</TabsTrigger>
+        </TabsList>
+
+        {/* Pending */}
+        <TabsContent value="pending" className="mt-6">
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Clock className="w-5 h-5 text-yellow-400" />
+                Awaiting Approval
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {redemptions.filter(r => r.status === "pending").map((redemption) => (
+                <div
+                  key={redemption.id}
+                  className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-xl bg-secondary/30"
+                >
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <User className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <div className="font-medium">{redemption.user}</div>
+                      <div className="text-sm text-muted-foreground">{redemption.time}</div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <Gift className="w-5 h-5 text-accent" />
+                    <span className="font-medium">{redemption.reward}</span>
+                  </div>
+
+                  <div className="flex items-center gap-1 text-primary">
+                    <Coins className="w-4 h-4" />
+                    <span className="font-bold">{redemption.coins}</span>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      onClick={() => handleApprove(redemption)}
+                    >
+                      <Check className="w-4 h-4 mr-1" />
+                      Approve
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-destructive"
+                      onClick={() => handleReject(redemption)}
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+
+              {redemptions.filter(r => r.status === "pending").length === 0 && (
+                <div className="text-center py-8 text-muted-foreground">
+                  No pending redemptions
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Approved */}
+        <TabsContent value="approved" className="mt-6">
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CheckCircle className="w-5 h-5 text-blue-400" />
+                Ready to Fulfill
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {redemptions.filter(r => r.status === "approved").map((redemption) => (
+                <div
+                  key={redemption.id}
+                  className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-xl bg-secondary/30"
+                >
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center">
+                      <User className="w-5 h-5 text-blue-400" />
+                    </div>
+                    <div>
+                      <div className="font-medium">{redemption.user}</div>
+                      <div className="text-sm text-muted-foreground">{redemption.time}</div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <Gift className="w-5 h-5 text-accent" />
+                    <span className="font-medium">{redemption.reward}</span>
+                  </div>
+
+                  <Button
+                    size="sm"
+                    className="bg-green-600 hover:bg-green-700"
+                    onClick={() => handleFulfill(redemption)}
+                  >
+                    <Check className="w-4 h-4 mr-1" />
+                    Mark Fulfilled
+                  </Button>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* All */}
+        <TabsContent value="all" className="mt-6">
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle>All Redemptions</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {redemptions.map((redemption) => {
+                const status = statusConfig[redemption.status as keyof typeof statusConfig];
+                return (
+                  <div
+                    key={redemption.id}
+                    className="flex items-center gap-4 p-4 rounded-xl bg-secondary/30"
+                  >
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                        <User className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <div className="font-medium">{redemption.user}</div>
+                        <div className="text-sm text-muted-foreground">{redemption.time}</div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <Gift className="w-4 h-4 text-muted-foreground" />
+                      <span>{redemption.reward}</span>
+                    </div>
+
+                    <div className="flex items-center gap-1 text-muted-foreground">
+                      <Coins className="w-4 h-4" />
+                      <span>{redemption.coins}</span>
+                    </div>
+
+                    <Badge
+                      variant="outline"
+                      className={cn("capitalize", status.color, status.border)}
+                    >
+                      <status.icon className="w-3 h-3 mr-1" />
+                      {redemption.status}
+                    </Badge>
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+export default AdminRedemptions;
