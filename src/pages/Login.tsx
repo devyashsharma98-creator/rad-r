@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Gamepad2, Mail, Lock, User, Loader2, ChevronLeft } from "lucide-react";
+import { Gamepad2, Mail, Lock, User, Loader2, ChevronLeft, Crown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -80,6 +80,81 @@ const Login = () => {
     } catch (error: any) {
       toast({
         title: "Signup failed",
+        description: error.message || "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async (role: "customer" | "owner") => {
+    setIsLoading(true);
+    
+    const credentials = {
+      customer: { email: "demo@customer.arcade", password: "demo123456" },
+      owner: { email: "demo@owner.arcade", password: "demo123456" },
+    };
+
+    const { email, password } = credentials[role];
+
+    try {
+      // Try to sign in first
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        // If user doesn't exist, create the demo account
+        if (error.message.includes("Invalid login credentials")) {
+          const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: window.location.origin,
+              data: {
+                username: role === "customer" ? "DemoGamer" : "ArcadeOwner",
+                display_name: role === "customer" ? "Demo Gamer" : "Arcade Owner",
+              },
+            },
+          });
+
+          if (signUpError) throw signUpError;
+
+          // For owner, we need to add admin role
+          if (role === "owner" && signUpData.user) {
+            const { error: roleError } = await supabase
+              .from("user_roles")
+              .insert({ user_id: signUpData.user.id, role: "admin" });
+            
+            if (roleError) {
+              console.error("Failed to set admin role:", roleError);
+            }
+          }
+
+          toast({
+            title: `Demo ${role} account created! 🎮`,
+            description: role === "customer" 
+              ? "Welcome! You've received 50 bonus coins."
+              : "Welcome, Admin! You now have full access.",
+          });
+
+          navigate(role === "customer" ? "/app/dashboard" : "/admin/overview");
+          return;
+        }
+        throw error;
+      }
+
+      toast({
+        title: `Welcome back, Demo ${role === "customer" ? "Gamer" : "Owner"}!`,
+        description: "Signed in successfully.",
+      });
+
+      navigate(role === "customer" ? "/app/dashboard" : "/admin/overview");
+    } catch (error: any) {
+      toast({
+        title: "Demo login failed",
         description: error.message || "Please try again.",
         variant: "destructive",
       });
@@ -245,8 +320,45 @@ const Login = () => {
             </Tabs>
           </CardContent>
 
-          <CardFooter className="flex flex-col gap-2 text-center text-sm text-muted-foreground">
-            <p>
+          <CardFooter className="flex flex-col gap-4">
+            {/* Demo Login Section */}
+            <div className="w-full space-y-3">
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-border" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-card px-2 text-muted-foreground">
+                    Or try a demo
+                  </span>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => handleDemoLogin("customer")}
+                  disabled={isLoading}
+                  className="w-full"
+                >
+                  <Gamepad2 className="w-4 h-4 mr-2" />
+                  Demo Player
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => handleDemoLogin("owner")}
+                  disabled={isLoading}
+                  className="w-full"
+                >
+                  <Crown className="w-4 h-4 mr-2" />
+                  Demo Owner
+                </Button>
+              </div>
+            </div>
+
+            <p className="text-center text-sm text-muted-foreground">
               By continuing, you agree to our Terms of Service and Privacy Policy.
             </p>
           </CardFooter>
