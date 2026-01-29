@@ -21,6 +21,14 @@ const Landing = () => {
             {/* Left: Text + CTAs */}
             <div className="space-y-8 animate-fade-in">
               <div className="space-y-4">
+                {/* RAD ROOM Logo */}
+                <div className="mb-6">
+                  <img
+                    src="/logo.png"
+                    alt="RAD ROOM"
+                    className="h-16 md:h-20 logo-glow"
+                  />
+                </div>
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
                   <Zap className="w-4 h-4 text-primary" />
                   <span className="text-sm font-medium text-primary">Now Open 24/7</span>
@@ -33,7 +41,7 @@ const Landing = () => {
                   <span className="text-accent">DOMINATE.</span>
                 </h1>
                 <p className="text-xl text-muted-foreground max-w-md">
-                  Earn coins per minute. Redeem snacks. Unlock ranks. 
+                  Earn coins per minute. Redeem snacks. Unlock ranks.
                   The ultimate gaming cafe rewards experience.
                 </p>
               </div>
@@ -135,16 +143,15 @@ const Landing = () => {
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="flex items-center gap-2">
-              <Gamepad2 className="h-6 w-6 text-primary" />
-              <span className="font-bold text-lg">Arcade OS</span>
+              <img src="/logo.png" alt="RAD ROOM" className="h-8 logo-glow" />
             </div>
             <div className="flex gap-6 text-sm text-muted-foreground">
               <Link to="/events" className="hover:text-foreground transition-colors">Events</Link>
               <Link to="/rewards-preview" className="hover:text-foreground transition-colors">Rewards</Link>
               <Link to="/login" className="hover:text-foreground transition-colors">Login</Link>
             </div>
-            <div className="text-sm text-muted-foreground">
-              © 2024 Arcade OS. All rights reserved.
+            <div className="text-sm text-muted-foreground text-center md:text-right">
+              © 2024 RAD ROOM. All rights reserved.
             </div>
           </div>
         </div>

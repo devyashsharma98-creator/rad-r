@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { Outlet, Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
-import { 
-  Gamepad2, LayoutDashboard, Gift, Trophy, BarChart3, 
-  History, LogOut, Menu, X, Coins 
+import {
+  Gamepad2, LayoutDashboard, Gift, Trophy, BarChart3,
+  History, LogOut, Menu, X, Coins
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -31,7 +31,7 @@ const CustomerLayout = () => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         setUser(session?.user ?? null);
-        
+
         if (!session?.user) {
           navigate("/login");
           return;
@@ -90,8 +90,7 @@ const CustomerLayout = () => {
           {/* Logo */}
           <div className="p-6 border-b border-sidebar-border">
             <Link to="/" className="flex items-center gap-2">
-              <Gamepad2 className="w-8 h-8 text-primary" />
-              <span className="font-bold text-xl">Arcade OS</span>
+              <img src="/logo.png" alt="RAD ROOM" className="h-10 logo-glow" />
             </Link>
           </div>
 
@@ -174,8 +173,7 @@ const CustomerLayout = () => {
               <Menu className="w-6 h-6" />
             </Button>
             <Link to="/" className="flex items-center gap-2">
-              <Gamepad2 className="w-6 h-6 text-primary" />
-              <span className="font-bold">Arcade OS</span>
+              <img src="/logo.png" alt="RAD ROOM" className="h-6 logo-glow" />
             </Link>
             <div className="flex items-center gap-1 text-primary">
               <Coins className="w-4 h-4" />
@@ -185,9 +183,33 @@ const CustomerLayout = () => {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 md:p-6 pb-24 lg:pb-6">
           <Outlet context={{ user, profile }} />
         </main>
+
+        {/* Mobile Bottom Navigation */}
+        <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-lg border-t border-border lg:hidden safe-area-inset-bottom">
+          <div className="flex justify-around items-center h-16 px-2">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                to={item.href}
+                className={cn(
+                  "flex flex-col items-center justify-center flex-1 py-2 gap-1 transition-colors touch-target no-tap-highlight",
+                  location.pathname === item.href
+                    ? "text-primary"
+                    : "text-muted-foreground"
+                )}
+              >
+                <item.icon className={cn(
+                  "w-5 h-5",
+                  location.pathname === item.href && "drop-shadow-[0_0_8px_hsl(var(--primary))]"
+                )} />
+                <span className="text-[10px] font-medium">{item.label}</span>
+              </Link>
+            ))}
+          </div>
+        </nav>
       </div>
     </div>
   );

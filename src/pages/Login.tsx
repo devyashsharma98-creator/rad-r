@@ -13,11 +13,11 @@ const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
-  
+
   // Login form state
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
-  
+
   // Signup form state
   const [signupEmail, setSignupEmail] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
@@ -89,14 +89,45 @@ const Login = () => {
   };
 
   const handleDemoLogin = async (role: "customer" | "owner") => {
-    setIsLoading(true);
-    
     const credentials = {
       customer: { email: "demo@customer.arcade", password: "demo123456" },
       owner: { email: "demo@owner.arcade", password: "demo123456" },
     };
 
     const { email, password } = credentials[role];
+
+    // Autofill the login form with animation effect
+    setLoginEmail("");
+    setLoginPassword("");
+
+    // Animate typing effect for email
+    let emailIndex = 0;
+    const emailInterval = setInterval(() => {
+      if (emailIndex <= email.length) {
+        setLoginEmail(email.slice(0, emailIndex));
+        emailIndex++;
+      } else {
+        clearInterval(emailInterval);
+        // Start password animation after email is done
+        let passIndex = 0;
+        const passInterval = setInterval(() => {
+          if (passIndex <= password.length) {
+            setLoginPassword(password.slice(0, passIndex));
+            passIndex++;
+          } else {
+            clearInterval(passInterval);
+            // Auto-submit after autofill completes
+            setTimeout(() => {
+              performDemoSignIn(role, email, password);
+            }, 300);
+          }
+        }, 30);
+      }
+    }, 40);
+  };
+
+  const performDemoSignIn = async (role: "customer" | "owner", email: string, password: string) => {
+    setIsLoading(true);
 
     try {
       // Try to sign in first
@@ -127,7 +158,7 @@ const Login = () => {
             const { error: roleError } = await supabase
               .from("user_roles")
               .insert({ user_id: signUpData.user.id, role: "admin" });
-            
+
             if (roleError) {
               console.error("Failed to set admin role:", roleError);
             }
@@ -135,7 +166,7 @@ const Login = () => {
 
           toast({
             title: `Demo ${role} account created! 🎮`,
-            description: role === "customer" 
+            description: role === "customer"
               ? "Welcome! You've received 50 bonus coins."
               : "Welcome, Admin! You now have full access.",
           });
@@ -178,9 +209,11 @@ const Login = () => {
         <Card className="glass-card border-border">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
-              <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center">
-                <Gamepad2 className="w-8 h-8 text-primary" />
-              </div>
+              <img
+                src="/logo.png"
+                alt="RAD ROOM"
+                className="h-14 logo-glow"
+              />
             </div>
             <CardTitle className="text-2xl">Enter the Arena</CardTitle>
             <CardDescription>
@@ -333,7 +366,7 @@ const Login = () => {
                   </span>
                 </div>
               </div>
-              
+
               <div className="grid grid-cols-2 gap-3">
                 <Button
                   type="button"

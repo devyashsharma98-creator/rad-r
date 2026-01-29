@@ -105,11 +105,7 @@ const AdminLayout = () => {
           {/* Logo */}
           <div className="p-6 border-b border-sidebar-border">
             <Link to="/admin/overview" className="flex items-center gap-2">
-              <Shield className="w-8 h-8 text-primary" />
-              <div>
-                <span className="font-bold text-xl">Admin Panel</span>
-                <div className="text-xs text-muted-foreground">Arcade OS</div>
-              </div>
+              <img src="/logo.png" alt="RAD ROOM" className="h-10 logo-glow" />
             </Link>
           </div>
 
@@ -117,8 +113,8 @@ const AdminLayout = () => {
           <div className="px-6 py-3 border-b border-sidebar-border">
             <div className={cn(
               "px-3 py-1.5 rounded-full text-xs font-semibold text-center",
-              isAdmin 
-                ? "bg-primary/10 text-primary border border-primary/20" 
+              isAdmin
+                ? "bg-primary/10 text-primary border border-primary/20"
                 : "bg-accent/10 text-accent border border-accent/20"
             )}>
               {isAdmin ? "👑 Owner" : "👤 Staff"}
@@ -187,8 +183,7 @@ const AdminLayout = () => {
               <Menu className="w-6 h-6" />
             </Button>
             <div className="flex items-center gap-2">
-              <Shield className="w-5 h-5 text-primary" />
-              <span className="font-bold">Admin Panel</span>
+              <img src="/logo.png" alt="RAD ROOM" className="h-6 logo-glow" />
             </div>
             <div className={cn(
               "px-2 py-1 rounded-full text-xs font-semibold",
@@ -200,7 +195,7 @@ const AdminLayout = () => {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 md:p-6">
           <Outlet context={{ user, isAdmin }} />
         </main>
       </div>

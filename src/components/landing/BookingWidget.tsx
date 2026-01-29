@@ -14,8 +14,8 @@ export const BookingWidget = () => {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="p-8 rounded-2xl glass-card border border-border">
-        <div className="grid md:grid-cols-4 gap-6">
+      <div className="p-6 md:p-8 rounded-2xl glass-card border border-border">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
           {/* Station Type */}
           <div className="space-y-2">
             <Label className="flex items-center gap-2 text-muted-foreground">
@@ -89,11 +89,11 @@ export const BookingWidget = () => {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div className="space-y-1">
               <div className="text-sm text-muted-foreground">Available Slots</div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
                 {["6:00 PM", "7:00 PM", "8:00 PM", "9:00 PM"].map((slot, i) => (
                   <span
                     key={i}
-                    className="px-3 py-1 rounded-full text-xs font-medium bg-status-online/10 text-status-online border border-status-online/30"
+                    className="px-3 py-1 rounded-full text-xs font-medium bg-status-online/10 text-status-online border border-status-online/30 whitespace-nowrap"
                   >
                     {slot}
                   </span>
