@@ -1,7 +1,9 @@
 {
-  "name": "vite_react_shadcn_ts",
+  "name": "rad-room-planner",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "author": "Devyash Labs <contact@devyashlabs.com>",
+  "description": "Gaming Cafe Rewards Platform with IoT Integration",
   "type": "module",
   "scripts": {
     "dev": "vite",
