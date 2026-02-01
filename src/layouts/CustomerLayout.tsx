@@ -4,17 +4,20 @@ import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import {
   Gamepad2, LayoutDashboard, Gift, Trophy, BarChart3,
-  History, LogOut, Menu, X, Coins
+  History, LogOut, Menu, X, Coins, Users
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import NotificationCenter from "@/components/customer/NotificationCenter";
+import { useNotifications } from "@/hooks/useNotifications";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/app/dashboard" },
   { icon: Gift, label: "Rewards", href: "/app/rewards" },
   { icon: Trophy, label: "Achievements", href: "/app/achievements" },
   { icon: BarChart3, label: "Leaderboard", href: "/app/leaderboard" },
+  { icon: Users, label: "Referrals", href: "/app/referrals" },
   { icon: History, label: "History", href: "/app/history" },
 ];
 
@@ -26,6 +29,7 @@ const CustomerLayout = () => {
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { notifications, unreadCount, markAsRead, clearAll } = useNotifications();
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
@@ -165,22 +169,40 @@ const CustomerLayout = () => {
         {/* Mobile header */}
         <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-lg border-b border-border lg:hidden">
           <div className="flex items-center justify-between p-4">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setSidebarOpen(true)}
-            >
-              <Menu className="w-6 h-6" />
-            </Button>
-            <Link to="/" className="flex items-center gap-2">
-              <img src="/logo.png" alt="RAD ROOM" className="h-6 logo-glow" />
-            </Link>
-            <div className="flex items-center gap-1 text-primary">
-              <Coins className="w-4 h-4" />
-              <span className="font-bold text-sm">{profile?.coin_balance || 0}</span>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setSidebarOpen(true)}
+              >
+                <Menu className="w-6 h-6" />
+              </Button>
+              <Link to="/" className="flex items-center gap-2">
+                <img src="/logo.png" alt="RAD ROOM" className="h-6 logo-glow" />
+              </Link>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 text-primary mr-2">
+                <Coins className="w-4 h-4" />
+                <span className="font-bold text-sm">{profile?.coin_balance || 0}</span>
+              </div>
+              <NotificationCenter
+                notifications={notifications}
+                onMarkRead={markAsRead}
+                onClearAll={clearAll}
+              />
             </div>
           </div>
         </header>
+
+        {/* Desktop Header for Notifications (New) */}
+        <div className="hidden lg:flex justify-end p-4 absolute top-0 right-0 z-30">
+          <NotificationCenter
+            notifications={notifications}
+            onMarkRead={markAsRead}
+            onClearAll={clearAll}
+          />
+        </div>
 
         {/* Page content */}
         <main className="flex-1 p-4 md:p-6 pb-24 lg:pb-6">

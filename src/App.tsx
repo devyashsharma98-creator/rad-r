@@ -17,6 +17,7 @@ import Rewards from "./pages/app/Rewards";
 import Achievements from "./pages/app/Achievements";
 import Leaderboard from "./pages/app/Leaderboard";
 import History from "./pages/app/History";
+import Referrals from "./pages/app/Referrals";
 
 // Admin pages
 import AdminLayout from "./layouts/AdminLayout";
@@ -52,6 +53,7 @@ const App = () => (
             <Route path="rewards" element={<Rewards />} />
             <Route path="achievements" element={<Achievements />} />
             <Route path="leaderboard" element={<Leaderboard />} />
+            <Route path="referrals" element={<Referrals />} />
             <Route path="history" element={<History />} />
           </Route>
 
