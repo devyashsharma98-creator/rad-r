@@ -56,7 +56,7 @@ export async function getPaidBillsToday(): Promise<any[]> {
     // 1. Fetch bills
     const { data: bills, error: bError } = await supabase
         .from("bills")
-        .select("*, sessions(station_id, stations(name))")
+        .select("*, sessions!bills_session_id_fkey(station_id, stations!sessions_station_id_fkey(name))")
         .eq("status", "paid")
         .gte("paid_at", today)
         .order("paid_at", { ascending: false });
@@ -87,7 +87,7 @@ export async function getPendingBillsWithInfo(): Promise<any[]> {
     // 1. Fetch bills
     const { data: bills, error: bError } = await supabase
         .from("bills")
-        .select("*, sessions(station_id, stations(name, station_type), started_at, ended_at)")
+        .select("*, sessions!bills_session_id_fkey(station_id, stations!sessions_station_id_fkey(name, station_type), started_at, ended_at)")
         .eq("status", "pending")
         .order("created_at", { ascending: false });
 
