@@ -18,12 +18,16 @@ export const BookingWidget = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
           {/* Station Type */}
           <div className="space-y-2">
-            <Label className="flex items-center gap-2 text-muted-foreground">
+            <Label htmlFor="booking-station-type" className="flex items-center gap-2 text-muted-foreground">
               <Monitor className="w-4 h-4" />
               Station Type
             </Label>
             <Select value={stationType} onValueChange={setStationType}>
-              <SelectTrigger className="bg-background">
+              <SelectTrigger
+                id="booking-station-type"
+                name="stationType"
+                className="bg-background"
+              >
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>
               <SelectContent className="bg-popover">
@@ -37,12 +41,16 @@ export const BookingWidget = () => {
 
           {/* Players */}
           <div className="space-y-2">
-            <Label className="flex items-center gap-2 text-muted-foreground">
+            <Label htmlFor="booking-players" className="flex items-center gap-2 text-muted-foreground">
               <Users className="w-4 h-4" />
               Players
             </Label>
             <Select value={playerCount} onValueChange={setPlayerCount}>
-              <SelectTrigger className="bg-background">
+              <SelectTrigger
+                id="booking-players"
+                name="playerCount"
+                className="bg-background"
+              >
                 <SelectValue placeholder="1" />
               </SelectTrigger>
               <SelectContent className="bg-popover">
@@ -56,11 +64,13 @@ export const BookingWidget = () => {
 
           {/* Date */}
           <div className="space-y-2">
-            <Label className="flex items-center gap-2 text-muted-foreground">
+            <Label htmlFor="booking-date" className="flex items-center gap-2 text-muted-foreground">
               <Calendar className="w-4 h-4" />
               Date
             </Label>
             <Input
+              id="booking-date"
+              name="bookingDate"
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
@@ -71,11 +81,13 @@ export const BookingWidget = () => {
 
           {/* Time */}
           <div className="space-y-2">
-            <Label className="flex items-center gap-2 text-muted-foreground">
+            <Label htmlFor="booking-time" className="flex items-center gap-2 text-muted-foreground">
               <Clock className="w-4 h-4" />
               Time
             </Label>
             <Input
+              id="booking-time"
+              name="bookingTime"
               type="time"
               value={time}
               onChange={(e) => setTime(e.target.value)}

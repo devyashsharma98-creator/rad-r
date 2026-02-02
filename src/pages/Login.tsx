@@ -237,9 +237,13 @@ const Login = () => {
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
                         id="login-email"
+                        name="email"
                         type="email"
                         placeholder="gamer@arcade.os"
                         className="pl-10"
+                        autoComplete="new-password"
+                        autoComplete="current-password"
+                        autoComplete="email"
                         value={loginEmail}
                         onChange={(e) => setLoginEmail(e.target.value)}
                         required
@@ -253,6 +257,7 @@ const Login = () => {
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
                         id="login-password"
+                        name="password"
                         type="password"
                         placeholder="••••••••"
                         className="pl-10"
@@ -285,9 +290,11 @@ const Login = () => {
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
                         id="signup-username"
+                        name="username"
                         type="text"
                         placeholder="ProGamer123"
                         className="pl-10"
+                        autoComplete="username"
                         value={signupUsername}
                         onChange={(e) => setSignupUsername(e.target.value)}
                         required
@@ -301,9 +308,11 @@ const Login = () => {
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
                         id="signup-email"
+                        name="email"
                         type="email"
                         placeholder="gamer@arcade.os"
                         className="pl-10"
+                        autoComplete="email"
                         value={signupEmail}
                         onChange={(e) => setSignupEmail(e.target.value)}
                         required
@@ -317,6 +326,7 @@ const Login = () => {
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
                         id="signup-password"
+                        name="password"
                         type="password"
                         placeholder="••••••••"
                         className="pl-10"
