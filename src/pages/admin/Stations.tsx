@@ -5,13 +5,21 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { 
-  Monitor, Power, Play, Pause, StopCircle, ArrowRightLeft, 
-  User, Clock, DollarSign, Wifi, WifiOff, AlertTriangle, Zap, Loader2, Search, RefreshCw
+import {
+  Monitor, Power, Play, Pause, StopCircle,
+  User, Clock, DollarSign, Wifi, WifiOff, AlertTriangle, Zap, Loader2, Search, RefreshCw, Cpu
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  iotService,
+  startSession,
+  endSession,
+  calculateBill,
+  getDurationMinutes,
+  type DeviceState
+} from "@/services";
 
 interface Station {
   id: string;
@@ -21,7 +29,6 @@ interface Station {
   status: "online" | "offline" | "maintenance";
   current_session_id: string | null;
   hourly_rate: number;
-  device_id: string | null;
 }
 
 interface Session {
@@ -31,17 +38,12 @@ interface Session {
   started_at: string;
   status: "running" | "paused" | "completed";
   paused_at: string | null;
-  ended_at: string | null;
-  bill_amount: number;
-  coins_earned: number;
 }
 
 interface Profile {
-  id: string;
   user_id: string;
   username: string | null;
   display_name: string | null;
-  coin_balance: number;
 }
 
 const AdminStations = () => {
@@ -51,546 +53,308 @@ const AdminStations = () => {
   const [sessions, setSessions] = useState<Record<string, Session>>({});
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  
+  const [deviceStates, setDeviceStates] = useState<DeviceState[]>([]);
+
   const [actionDialog, setActionDialog] = useState<{ type: string; station: Station } | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<string>("");
-  const [countdown, setCountdown] = useState<number | null>(null);
-  const [countdownInterval, setCountdownInterval] = useState<NodeJS.Timeout | null>(null);
+  const [processing, setProcessing] = useState(false);
 
+  // Initial Data Fetch
   const fetchData = async () => {
-    // Fetch stations
-    const { data: stationsData } = await supabase
-      .from("stations")
-      .select("*")
-      .order("station_type")
-      .order("station_number");
+    try {
+      const [stationsRes, sessionsRes, profilesRes] = await Promise.all([
+        supabase.from("stations").select("*").order("station_type").order("station_number"),
+        supabase.from("sessions").select("*").in("status", ["running", "paused"]),
+        supabase.from("profiles").select("user_id, username, display_name").order("display_name")
+      ]);
 
-    // Fetch active sessions
-    const { data: sessionsData } = await supabase
-      .from("sessions")
-      .select("*")
-      .in("status", ["running", "paused"]);
+      if (stationsRes.data) {
+        setStations(stationsRes.data);
+        // Register devices in IoT service for each station
+        stationsRes.data.forEach(s => iotService.registerDevice(s.id));
+      }
 
-    // Fetch all user profiles for customer selection
-    const { data: profilesData } = await supabase
-      .from("profiles")
-      .select("*")
-      .order("display_name");
+      if (sessionsRes.data) {
+        const sessionsMap: Record<string, Session> = {};
+        sessionsRes.data.forEach(s => {
+          sessionsMap[s.station_id] = s;
+        });
+        setSessions(sessionsMap);
+      }
 
-    if (stationsData) setStations(stationsData);
-    if (sessionsData) {
-      const sessionsMap: Record<string, Session> = {};
-      sessionsData.forEach(s => {
-        sessionsMap[s.station_id] = s;
-      });
-      setSessions(sessionsMap);
+      if (profilesRes.data) setProfiles(profilesRes.data);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    } finally {
+      setLoading(false);
     }
-    if (profilesData) setProfiles(profilesData);
-    setLoading(false);
   };
 
   useEffect(() => {
     fetchData();
+    // Subscribe to IoT updates
+    const unsubscribeIot = iotService.subscribe(setDeviceStates);
 
-    // Realtime subscriptions
-    const stationsChannel = supabase
-      .channel("admin-stations")
+    // Subscribe to Database updates
+    const channel = supabase
+      .channel("admin-stations-v2")
       .on("postgres_changes", { event: "*", schema: "public", table: "stations" }, fetchData)
       .on("postgres_changes", { event: "*", schema: "public", table: "sessions" }, fetchData)
       .subscribe();
 
     return () => {
-      supabase.removeChannel(stationsChannel);
+      unsubscribeIot();
+      supabase.removeChannel(channel);
     };
   }, []);
 
-  const getSessionDuration = (startedAt: string, pausedAt: string | null) => {
-    const start = new Date(startedAt);
-    const now = pausedAt ? new Date(pausedAt) : new Date();
-    const diffMs = now.getTime() - start.getTime();
-    const hours = Math.floor(diffMs / (1000 * 60 * 60));
-    const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-    return { hours, mins, totalMins: hours * 60 + mins };
-  };
-
-  const calculateBill = (startedAt: string, hourlyRate: number) => {
-    const { totalMins } = getSessionDuration(startedAt, null);
-    return Math.round((totalMins / 60) * hourlyRate);
-  };
-
+  // Handlers
   const handleStartSession = async () => {
     if (!actionDialog || !selectedUserId) return;
-    
+    setProcessing(true);
+
     try {
-      // Create new session
-      const { data: session, error: sessionError } = await supabase
-        .from("sessions")
-        .insert({
-          user_id: selectedUserId,
-          station_id: actionDialog.station.id,
-          status: "running",
-          started_at: new Date().toISOString(),
-        })
-        .select()
-        .single();
+      const station = actionDialog.station;
+      const user = profiles.find(p => p.user_id === selectedUserId);
+      const deviceId = deviceStates.find(d => d.stationId === station.id)?.deviceId;
 
-      if (sessionError) throw sessionError;
+      if (deviceId) {
+        // 1. Send Wake-on-LAN command via IoT Service
+        await iotService.sendCommand(deviceId, "POWER_ON");
+      }
 
-      // Update station with current session
-      const { error: stationError } = await supabase
-        .from("stations")
-        .update({ 
-          current_session_id: session.id,
-          status: "online"
-        })
-        .eq("id", actionDialog.station.id);
+      // 2. Start Session in DB
+      await startSession(
+        station.id,
+        selectedUserId,
+        user?.display_name || user?.username || "Guest"
+      );
 
-      if (stationError) throw stationError;
-
+      // 3. Update local state (Optimistic update happened in startSession service, but we refetch to be sure)
       toast({
-        title: "Session started! 🎮",
-        description: `${actionDialog.station.name} ${actionDialog.station.station_number} - Power ON`,
+        title: "Session Started",
+        description: `${station.station_type} ${station.station_number} is now active.`,
       });
-
       setActionDialog(null);
       setSelectedUserId("");
-      fetchData();
     } catch (error: any) {
-      toast({
-        title: "Failed to start session",
-        description: error.message,
-        variant: "destructive",
-      });
+      toast({ title: "Failed to start", description: error.message, variant: "destructive" });
+    } finally {
+      setProcessing(false);
     }
   };
 
-  const handlePauseSession = async (station: Station) => {
-    const session = sessions[station.id];
-    if (!session) return;
+  const handleEndSession = async () => {
+    if (!actionDialog) return;
+    setProcessing(true);
 
     try {
-      const newStatus = session.status === "paused" ? "running" : "paused";
-      await supabase
-        .from("sessions")
-        .update({ 
-          status: newStatus,
-          paused_at: newStatus === "paused" ? new Date().toISOString() : null 
-        })
-        .eq("id", session.id);
+      const station = actionDialog.station;
+      const session = sessions[station.id];
+      const deviceId = deviceStates.find(d => d.stationId === station.id)?.deviceId;
 
-      toast({
-        title: newStatus === "paused" ? "Session paused" : "Session resumed",
-      });
-      fetchData();
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
-  };
+      if (!session) return;
 
-  const confirmEndSession = () => {
-    if (!actionDialog) return;
-    
-    let count = 10;
-    setCountdown(count);
-    
-    const interval = setInterval(() => {
-      count--;
-      setCountdown(count);
-      
-      if (count === 0) {
-        clearInterval(interval);
-        completeEndSession();
-      }
-    }, 1000);
-    
-    setCountdownInterval(interval);
-  };
-
-  const completeEndSession = async () => {
-    if (!actionDialog) return;
-    const session = sessions[actionDialog.station.id];
-    if (!session) return;
-
-    try {
-      const billAmount = calculateBill(session.started_at, actionDialog.station.hourly_rate);
-      const coinsEarned = Math.floor(getSessionDuration(session.started_at, null).totalMins);
-
-      // End the session
-      await supabase
-        .from("sessions")
-        .update({
-          status: "completed",
-          ended_at: new Date().toISOString(),
-          bill_amount: billAmount,
-          coins_earned: coinsEarned,
-        })
-        .eq("id", session.id);
-
-      // Clear station's current session
-      await supabase
-        .from("stations")
-        .update({ current_session_id: null })
-        .eq("id", actionDialog.station.id);
-
-      // Create pending bill
-      await supabase
-        .from("bills")
-        .insert({
-          user_id: session.user_id,
-          session_id: session.id,
-          amount: billAmount,
-          status: "pending",
-        });
-
-      // Add coins to user
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("coin_balance")
-        .eq("user_id", session.user_id)
-        .single();
-
-      if (profile) {
-        await supabase
-          .from("profiles")
-          .update({ coin_balance: (profile.coin_balance || 0) + coinsEarned })
-          .eq("user_id", session.user_id);
-
-        // Log transaction
-        await supabase
-          .from("transactions")
-          .insert({
-            user_id: session.user_id,
-            type: "earn",
-            amount: coinsEarned,
-            balance_after: (profile.coin_balance || 0) + coinsEarned,
-            reference_type: "session",
-            reference_id: session.id,
-            description: `Earned from gaming session`,
-          });
+      if (deviceId) {
+        // 1. Send Shutdown command
+        await iotService.sendCommand(deviceId, "POWER_OFF");
       }
 
-      toast({
-        title: "Session ended",
-        description: `Bill: ₹${billAmount} | Coins earned: ${coinsEarned}`,
-      });
+      // 2. End Session in DB
+      await endSession(session.id, station.station_type);
 
-      setCountdown(null);
+      toast({
+        title: "Session Ended",
+        description: "Bill generated and device shutting down.",
+      });
       setActionDialog(null);
-      fetchData();
     } catch (error: any) {
-      toast({
-        title: "Error ending session",
-        description: error.message,
-        variant: "destructive",
-      });
+      toast({ title: "Failed to end", description: error.message, variant: "destructive" });
+    } finally {
+      setProcessing(false);
     }
   };
 
-  const cancelEndSession = () => {
-    if (countdownInterval) {
-      clearInterval(countdownInterval);
-      setCountdownInterval(null);
-    }
-    setCountdown(null);
-    setActionDialog(null);
+  // Helper Calculations
+  const getSessionInfo = (session: Session, rate: number) => {
+    if (!session) return { time: "0h 0m", bill: 0, coins: 0 };
+
+    // Parse the started_at string to a Date object
+    const startTime = new Date(session.started_at);
+    // Use getDurationMinutes with correct types
+    const minutes = getDurationMinutes(startTime);
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+
+    const { bill, coins } = calculateBill(actionDialog?.station.station_type || "PC", minutes);
+
+    return {
+      time: `${hours}h ${mins}m`,
+      bill,
+      coins
+    };
   };
 
-  const filteredProfiles = profiles.filter(p => 
-    (p.display_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+  const filteredProfiles = profiles.filter(p =>
+  (p.display_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
     p.username?.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
-  const onlineCount = stations.filter(s => s.status === "online").length;
-  const runningCount = Object.values(sessions).filter(s => s.status === "running").length;
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-      </div>
-    );
-  }
+  if (loading) return <div className="flex justify-center p-20"><Loader2 className="animate-spin" /></div>;
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold">Station Manager</h1>
-          <p className="text-muted-foreground">Control gaming stations and sessions in real-time</p>
+          <p className="text-muted-foreground">Real-time IoT control & Session management</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={fetchData}>
-            <RefreshCw className="w-4 h-4 mr-2" />
-            Refresh
-          </Button>
-          <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
-            {onlineCount} Online
-          </Badge>
-          <Badge className="bg-cyan-500/20 text-cyan-400 border-cyan-500/30">
-            {runningCount} Running
+          <Badge variant="outline" className="gap-1">
+            <Wifi className="w-3 h-3 text-green-400" />
+            IoT Online
           </Badge>
         </div>
       </div>
 
-      {/* Stations Grid */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {stations.map((station) => {
+        {stations.map(station => {
           const session = sessions[station.id];
-          const isActive = !!session;
-          const isRunning = session?.status === "running";
-          const isPaused = session?.status === "paused";
-          const isOnline = station.status === "online";
-
-          let duration = { hours: 0, mins: 0, totalMins: 0 };
-          let billEstimate = 0;
-          if (session) {
-            duration = getSessionDuration(session.started_at, session.paused_at);
-            billEstimate = calculateBill(session.started_at, station.hourly_rate);
-          }
-
-          const isOvertime = duration.totalMins > 180; // 3 hours
+          const device = deviceStates.find(d => d.stationId === station.id);
+          const isOnline = device?.status === "ONLINE" || device?.status === "POWER_ON";
 
           return (
-            <Card
-              key={station.id}
-              className={cn(
-                "glass-card transition-all",
-                isOvertime && "border-red-500/50",
-                !isOnline && "opacity-60"
-              )}
-            >
-              <CardContent className="p-4">
-                {/* Header */}
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <Monitor className={cn(
-                      "w-5 h-5",
-                      isOnline ? "text-green-400" : "text-red-400"
-                    )} />
-                    <span className="font-semibold">
-                      {station.station_type} {station.station_number}
-                    </span>
+            <Card key={station.id} className={cn(
+              "glass-card border-l-4",
+              session ? "border-l-green-500" : "border-l-muted",
+              !isOnline && "opacity-70 border-l-red-500"
+            )}>
+              <CardContent className="p-4 pt-5">
+                <div className="flex justify-between items-start mb-4">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <Monitor className="w-5 h-5 text-primary" />
+                      <span className="font-bold text-lg">{station.name}</span>
+                    </div>
+                    <div className="text-xs text-muted-foreground uppercase tracking-wider mt-1">
+                      {station.station_type} • ₹{station.hourly_rate}/hr
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1">
-                    {isOnline ? (
-                      <Wifi className="w-4 h-4 text-green-400" />
-                    ) : (
-                      <WifiOff className="w-4 h-4 text-red-400" />
-                    )}
-                    <Power className={cn(
-                      "w-4 h-4",
-                      isActive ? "text-green-400" : "text-muted-foreground"
-                    )} />
-                  </div>
+                  {device && (
+                    <div className="flex flex-col items-end">
+                      <div className={cn("w-2 h-2 rounded-full mb-1", isOnline ? "bg-green-500 shadow-[0_0_8px_#22c55e]" : "bg-red-500")} />
+                      <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                        <Cpu className="w-3 h-3" />
+                        {Math.round(device.temperature)}°C
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                {/* Status Badge */}
-                <Badge
-                  variant="outline"
-                  className={cn(
-                    "mb-3 uppercase text-xs",
-                    isOvertime && "bg-red-500/20 text-red-400 border-red-500/30 animate-pulse",
-                    isRunning && !isOvertime && "bg-cyan-500/20 text-cyan-400 border-cyan-500/30",
-                    isPaused && "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
-                    !isActive && "bg-muted text-muted-foreground"
-                  )}
-                >
-                  {isOvertime ? "OVERTIME" : isRunning ? "RUNNING" : isPaused ? "PAUSED" : "IDLE"}
-                </Badge>
-
-                {/* Session Info */}
-                {isActive ? (
-                  <div className="space-y-2 text-sm">
-                    <div className="flex items-center gap-2">
-                      <User className="w-4 h-4 text-muted-foreground" />
-                      <span className="truncate">Session Active</span>
+                {session ? (
+                  <div className="space-y-3">
+                    <div className="p-3 bg-primary/10 rounded-lg border border-primary/20">
+                      <div className="flex items-center gap-2 mb-2">
+                        <User className="w-4 h-4 text-primary" />
+                        <span className="font-medium text-sm">Active User</span>
+                      </div>
+                      <div className="text-xs text-muted-foreground flex justify-between">
+                        <span>Started</span>
+                        <span>{new Date(session.started_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-muted-foreground" />
-                      <span className={cn(isOvertime && "text-red-400")}>
-                        {duration.hours}h {duration.mins}m
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 text-primary">
-                      <DollarSign className="w-4 h-4" />
-                      <span className="font-semibold">₹{billEstimate}</span>
-                    </div>
+                    <Button
+                      variant="destructive"
+                      className="w-full"
+                      onClick={() => setActionDialog({ type: "end", station })}
+                    >
+                      <StopCircle className="w-4 h-4 mr-2" /> End Session
+                    </Button>
                   </div>
                 ) : (
-                  <div className="text-sm text-muted-foreground py-4 text-center">
-                    Available
-                  </div>
+                  <Button
+                    variant="outline"
+                    className="w-full border-dashed"
+                    onClick={() => setActionDialog({ type: "start", station })}
+                    disabled={!isOnline}
+                  >
+                    <Play className="w-4 h-4 mr-2" /> Start Session
+                  </Button>
                 )}
-
-                {/* Quick Actions */}
-                <div className="flex gap-2 mt-4">
-                  {!isActive && isOnline && (
-                    <Button
-                      size="sm"
-                      className="flex-1"
-                      onClick={() => setActionDialog({ type: "start", station })}
-                    >
-                      <Play className="w-4 h-4 mr-1" />
-                      Start
-                    </Button>
-                  )}
-                  {isActive && (
-                    <>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handlePauseSession(station)}
-                      >
-                        {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        className={cn("flex-1", isOvertime && "animate-pulse")}
-                        onClick={() => setActionDialog({ type: "end", station })}
-                      >
-                        <StopCircle className="w-4 h-4 mr-1" />
-                        End
-                      </Button>
-                    </>
-                  )}
-                  {!isOnline && (
-                    <Button size="sm" variant="outline" className="flex-1" disabled>
-                      Device Offline
-                    </Button>
-                  )}
-                </div>
               </CardContent>
             </Card>
           );
         })}
       </div>
 
-      {/* Start Session Dialog */}
+      {/* Start Dialog */}
       <Dialog open={actionDialog?.type === "start"} onOpenChange={() => setActionDialog(null)}>
-        <DialogContent className="glass-card">
+        <DialogContent>
           <DialogHeader>
-            <DialogTitle>Start Session</DialogTitle>
+            <DialogTitle>Start Session - {actionDialog?.station.name}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <div className="p-4 rounded-xl bg-secondary/30">
-              <div className="font-medium">
-                {actionDialog?.station.station_type} {actionDialog?.station.station_number}
-              </div>
-              <div className="text-sm text-muted-foreground">
-                Rate: ₹{actionDialog?.station.hourly_rate}/hour
-              </div>
+          <div className="space-y-4 py-4">
+            <div className="flex items-center gap-2 p-3 bg-yellow-500/10 text-yellow-500 rounded-lg text-sm border border-yellow-500/20">
+              <Zap className="w-4 h-4" />
+              <span>This will send a Wake-on-LAN command to the device.</span>
             </div>
-            
             <div className="space-y-2">
-              <label className="text-sm text-muted-foreground">Search customer</label>
+              <label className="text-sm font-medium">Select Customer</label>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search by name..."
-                  className="pl-10"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
+                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input placeholder="Search user..." className="pl-8" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
               </div>
+              <Select value={selectedUserId} onValueChange={setSelectedUserId}>
+                <SelectTrigger><SelectValue placeholder="Select from list" /></SelectTrigger>
+                <SelectContent>
+                  {filteredProfiles.map(p => (
+                    <SelectItem key={p.user_id} value={p.user_id}>{p.display_name || p.username}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-
-            <Select value={selectedUserId} onValueChange={setSelectedUserId}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select customer" />
-              </SelectTrigger>
-              <SelectContent className="bg-popover max-h-[200px]">
-                {filteredProfiles.map((profile) => (
-                  <SelectItem key={profile.user_id} value={profile.user_id}>
-                    {profile.display_name || profile.username || "Unknown User"}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setActionDialog(null)}>Cancel</Button>
-            <Button onClick={handleStartSession} disabled={!selectedUserId}>
-              <Zap className="w-4 h-4 mr-2" />
-              Start Session
+            <Button variant="ghost" onClick={() => setActionDialog(null)}>Cancel</Button>
+            <Button onClick={handleStartSession} disabled={!selectedUserId || processing}>
+              {processing ? <Loader2 className="animate-spin w-4 h-4" /> : <Power className="w-4 h-4 mr-2" />}
+              Power On & Start
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* End Session Dialog with Countdown */}
-      <Dialog open={actionDialog?.type === "end"} onOpenChange={cancelEndSession}>
-        <DialogContent className="glass-card">
+      {/* End Dialog */}
+      <Dialog open={actionDialog?.type === "end"} onOpenChange={() => setActionDialog(null)}>
+        <DialogContent>
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-destructive">
-              <AlertTriangle className="w-5 h-5" />
-              End Session
-            </DialogTitle>
+            <DialogTitle>End Session - {actionDialog?.station.name}</DialogTitle>
           </DialogHeader>
-          
-          {countdown === null ? (
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20">
-                <div className="font-medium text-destructive">⚠️ Warning</div>
-                <div className="text-sm text-muted-foreground mt-1">
-                  Session will end in 10 seconds. Customer should save their game!
+          {actionDialog?.station && sessions[actionDialog.station.id] && (() => {
+            const info = getSessionInfo(sessions[actionDialog.station.id], actionDialog.station.hourly_rate);
+            return (
+              <div className="grid grid-cols-3 gap-2 py-4">
+                <div className="text-center p-3 bg-secondary rounded-lg">
+                  <Clock className="w-5 h-5 mx-auto mb-1 text-muted-foreground" />
+                  <div className="font-bold">{info.time}</div>
+                </div>
+                <div className="text-center p-3 bg-secondary rounded-lg">
+                  <DollarSign className="w-5 h-5 mx-auto mb-1 text-green-400" />
+                  <div className="font-bold">₹{info.bill}</div>
+                </div>
+                <div className="text-center p-3 bg-secondary rounded-lg">
+                  <Monitor className="w-5 h-5 mx-auto mb-1 text-red-400" />
+                  <div className="text-xs font-medium">Shutdown</div>
                 </div>
               </div>
-              <div className="p-4 rounded-xl bg-secondary/30 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">Station</span>
-                  <span className="font-medium">
-                    {actionDialog?.station.station_type} {actionDialog?.station.station_number}
-                  </span>
-                </div>
-                {actionDialog && sessions[actionDialog.station.id] && (
-                  <>
-                    <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground">Duration</span>
-                      <span className="font-medium">
-                        {getSessionDuration(sessions[actionDialog.station.id].started_at, null).hours}h{" "}
-                        {getSessionDuration(sessions[actionDialog.station.id].started_at, null).mins}m
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground">Bill Amount</span>
-                      <span className="font-bold text-primary">
-                        ₹{calculateBill(sessions[actionDialog.station.id].started_at, actionDialog.station.hourly_rate)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground">Coins Earned</span>
-                      <span className="font-bold text-accent">
-                        +{Math.floor(getSessionDuration(sessions[actionDialog.station.id].started_at, null).totalMins)} coins
-                      </span>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="py-8 text-center">
-              <div className="text-6xl font-black text-destructive mb-4">{countdown}</div>
-              <div className="text-muted-foreground">Ending session...</div>
-              <div className="text-sm text-muted-foreground mt-2">Power will be turned OFF</div>
-            </div>
-          )}
-
+            );
+          })()}
           <DialogFooter>
-            <Button variant="outline" onClick={cancelEndSession}>
-              Cancel
+            <Button variant="ghost" onClick={() => setActionDialog(null)}>Cancel</Button>
+            <Button variant="destructive" onClick={handleEndSession} disabled={processing}>
+              {processing ? <Loader2 className="animate-spin w-4 h-4" /> : <Power className="w-4 h-4 mr-2" />}
+              Stop & Power Off
             </Button>
-            {countdown === null && (
-              <Button variant="destructive" onClick={confirmEndSession}>
-                <StopCircle className="w-4 h-4 mr-2" />
-                End Session
-              </Button>
-            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

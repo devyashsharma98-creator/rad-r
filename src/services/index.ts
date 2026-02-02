@@ -38,3 +38,6 @@ export {
     getPopularRewards,
     invalidateRewardsCache,
 } from "./rewardsService";
+
+// IoT Simulation
+export { iotService, type DeviceStatus, type DeviceState } from "./iotService";
