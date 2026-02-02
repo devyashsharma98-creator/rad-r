@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Outlet, Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { User } from "@supabase/supabase-js";
+import { Session, User } from "@supabase/supabase-js";
 import {
   Gamepad2, LayoutDashboard, Monitor, Receipt, Users,
   Gift, CheckSquare, Cpu, Settings, LogOut, Menu, Shield
@@ -31,44 +31,59 @@ const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        setUser(session?.user ?? null);
+    const verifyAccess = async (session: Session | null) => {
+      setLoading(true);
+      setUser(session?.user ?? null);
 
-        if (!session?.user) {
-          navigate("/login");
-          return;
-        }
-
-        // Check if user is admin or staff
-        const { data: roles } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", session.user.id);
-
-        const hasAccess = roles?.some(
-          (r) => r.role === "admin" || r.role === "staff"
-        );
-
-        if (!hasAccess) {
-          toast({
-            title: "Access denied",
-            description: "You don't have permission to access the admin panel.",
-            variant: "destructive",
-          });
-          navigate("/app/dashboard");
-          return;
-        }
-
-        setIsAdmin(roles?.some((r) => r.role === "admin") ?? false);
+      if (!session?.user) {
         setLoading(false);
+        navigate("/login");
+        return;
+      }
+
+      const { data: roles, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", session.user.id);
+
+      if (error) {
+        toast({
+          title: "Access check failed",
+          description: "Unable to verify your admin access right now.",
+          variant: "destructive",
+        });
+        setLoading(false);
+        navigate("/app/dashboard");
+        return;
+      }
+
+      const hasAccess = roles?.some(
+        (r) => r.role === "admin" || r.role === "staff"
+      );
+
+      if (!hasAccess) {
+        toast({
+          title: "Access denied",
+          description: "You don't have permission to access the admin panel.",
+          variant: "destructive",
+        });
+        setLoading(false);
+        navigate("/app/dashboard");
+        return;
+      }
+
+      setIsAdmin(roles?.some((r) => r.role === "admin") ?? false);
+      setLoading(false);
+    };
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (_event, session) => {
+        await verifyAccess(session);
       }
     );
 
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) {
-        navigate("/login");
-      }
+      void verifyAccess(session);
     });
 
     return () => subscription.unsubscribe();
