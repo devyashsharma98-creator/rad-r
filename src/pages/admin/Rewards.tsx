@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,40 +6,93 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Gift, Plus, Edit, Trash2, Coins, Flame, Package } from "lucide-react";
+import { Gift, Plus, Edit, Trash2, Coins, Flame, Package, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-
-const rewards = [
-  { id: 1, name: "Coffee", description: "Hot brewed coffee", category: "drinks", coins: 100, stock: -1, popular: true, enabled: true },
-  { id: 2, name: "Energy Drink", description: "Red Bull or Monster", category: "drinks", coins: 150, stock: 50, popular: true, enabled: true },
-  { id: 3, name: "Sandwich", description: "Grilled chicken sandwich", category: "snacks", coins: 200, stock: 30, popular: false, enabled: true },
-  { id: 4, name: "Pizza Slice", description: "Cheesy pepperoni slice", category: "snacks", coins: 180, stock: 20, popular: true, enabled: true },
-  { id: 5, name: "30 Min Bonus", description: "Extra 30 minutes playtime", category: "playtime", coins: 300, stock: -1, popular: true, enabled: true },
-  { id: 6, name: "Gaming Mousepad", description: "RGB gaming mousepad", category: "merch", coins: 1000, stock: 10, popular: false, enabled: false },
-];
+import {
+  getAllRewards,
+  saveReward,
+  deleteReward,
+  toggleRewardStatus,
+  type Reward
+} from "@/services";
 
 const AdminRewards = () => {
   const { toast } = useToast();
-  const [editReward, setEditReward] = useState<typeof rewards[0] | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [rewards, setRewards] = useState<Reward[]>([]);
+  const [editReward, setEditReward] = useState<Partial<Reward> | null>(null);
   const [isCreating, setIsCreating] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const handleSave = () => {
-    toast({
-      title: isCreating ? "Reward created" : "Reward updated",
-      description: `${editReward?.name} has been saved`,
-    });
-    setEditReward(null);
-    setIsCreating(false);
+  const fetchRewardsData = async () => {
+    setLoading(true);
+    try {
+      const data = await getAllRewards(true);
+      setRewards(data);
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleDelete = (reward: typeof rewards[0]) => {
-    toast({
-      title: "Reward deleted",
-      description: `${reward.name} has been removed`,
-      variant: "destructive",
-    });
+  useEffect(() => {
+    fetchRewardsData();
+  }, []);
+
+  const handleSave = async () => {
+    if (!editReward?.name || !editReward.category) return;
+    
+    setSaving(true);
+    try {
+      await saveReward(editReward);
+      toast({
+        title: isCreating ? "Reward created" : "Reward updated",
+        description: `${editReward.name} has been saved`,
+      });
+      setEditReward(null);
+      setIsCreating(false);
+      fetchRewardsData();
+    } catch (error: any) {
+      toast({ title: "Error saving reward", description: error.message, variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
   };
+
+  const handleDelete = async (reward: Reward) => {
+    if (!confirm(`Are you sure you want to delete ${reward.name}?`)) return;
+    
+    try {
+      await deleteReward(reward.id);
+      toast({
+        title: "Reward deleted",
+        description: `${reward.name} has been removed`,
+        variant: "destructive",
+      });
+      fetchRewardsData();
+    } catch (error: any) {
+      toast({ title: "Error deleting reward", description: error.message, variant: "destructive" });
+    }
+  };
+
+  const handleToggleStatus = async (id: string, enabled: boolean) => {
+    try {
+      await toggleRewardStatus(id, enabled);
+      fetchRewardsData();
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -49,7 +102,7 @@ const AdminRewards = () => {
           <h1 className="text-3xl font-bold">Rewards Management</h1>
           <p className="text-muted-foreground">Manage your rewards catalog</p>
         </div>
-        <Button onClick={() => { setIsCreating(true); setEditReward({ id: 0, name: "", description: "", category: "snacks", coins: 100, stock: -1, popular: false, enabled: true }); }}>
+        <Button onClick={() => { setIsCreating(true); setEditReward({ name: "", description: "", category: "snacks", coin_cost: 100, stock_count: -1, is_popular: false, is_enabled: true }); }}>
           <Plus className="w-4 h-4 mr-2" />
           Add Reward
         </Button>
@@ -67,14 +120,14 @@ const AdminRewards = () => {
         <Card className="glass-card border-border">
           <CardContent className="p-4 text-center">
             <Flame className="w-8 h-8 mx-auto mb-2 text-orange-400" />
-            <div className="text-2xl font-bold">{rewards.filter(r => r.popular).length}</div>
+            <div className="text-2xl font-bold">{rewards.filter(r => r.is_popular).length}</div>
             <div className="text-sm text-muted-foreground">Popular Items</div>
           </CardContent>
         </Card>
         <Card className="glass-card border-border">
           <CardContent className="p-4 text-center">
             <Package className="w-8 h-8 mx-auto mb-2 text-accent" />
-            <div className="text-2xl font-bold">{rewards.filter(r => r.enabled).length}</div>
+            <div className="text-2xl font-bold">{rewards.filter(r => r.is_enabled).length}</div>
             <div className="text-sm text-muted-foreground">Active</div>
           </CardContent>
         </Card>
@@ -87,7 +140,7 @@ const AdminRewards = () => {
             key={reward.id}
             className={cn(
               "glass-card transition-all",
-              !reward.enabled && "opacity-50"
+              !reward.is_enabled && "opacity-50"
             )}
           >
             <CardContent className="p-6">
@@ -96,7 +149,7 @@ const AdminRewards = () => {
                   <Gift className="w-6 h-6 text-primary" />
                 </div>
                 <div className="flex gap-1">
-                  {reward.popular && (
+                  {reward.is_popular && (
                     <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30">
                       <Flame className="w-3 h-3 mr-1" />
                       Hot
@@ -111,16 +164,19 @@ const AdminRewards = () => {
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-1 text-primary">
                   <Coins className="w-5 h-5" />
-                  <span className="font-bold text-lg">{reward.coins}</span>
+                  <span className="font-bold text-lg">{reward.coin_cost}</span>
                 </div>
                 <Badge variant="outline" className="capitalize">{reward.category}</Badge>
               </div>
 
               <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
-                <span>Stock: {reward.stock === -1 ? "Unlimited" : reward.stock}</span>
+                <span>Stock: {reward.stock_count === -1 ? "Unlimited" : reward.stock_count}</span>
                 <div className="flex items-center gap-2">
                   <span>Active</span>
-                  <Switch checked={reward.enabled} />
+                  <Switch 
+                    checked={reward.is_enabled} 
+                    onCheckedChange={(v) => handleToggleStatus(reward.id, v)}
+                  />
                 </div>
               </div>
 
@@ -173,7 +229,7 @@ const AdminRewards = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-sm text-muted-foreground">Category</label>
-                  <Select value={editReward.category} onValueChange={(v) => setEditReward({ ...editReward, category: v })}>
+                  <Select value={editReward.category} onValueChange={(v: any) => setEditReward({ ...editReward, category: v })}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -189,23 +245,33 @@ const AdminRewards = () => {
                   <label className="text-sm text-muted-foreground">Coin Cost</label>
                   <Input
                     type="number"
-                    value={editReward.coins}
-                    onChange={(e) => setEditReward({ ...editReward, coins: parseInt(e.target.value) || 0 })}
+                    value={editReward.coin_cost}
+                    onChange={(e) => setEditReward({ ...editReward, coin_cost: parseInt(e.target.value) || 0 })}
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm text-muted-foreground">Stock (-1 for Unlimited)</label>
+                  <Input
+                    type="number"
+                    value={editReward.stock_count}
+                    onChange={(e) => setEditReward({ ...editReward, stock_count: parseInt(e.target.value) || 0 })}
                   />
                 </div>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Switch
-                    checked={editReward.popular}
-                    onCheckedChange={(v) => setEditReward({ ...editReward, popular: v })}
+                    checked={editReward.is_popular}
+                    onCheckedChange={(v) => setEditReward({ ...editReward, is_popular: v })}
                   />
                   <label className="text-sm">Mark as Popular</label>
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch
-                    checked={editReward.enabled}
-                    onCheckedChange={(v) => setEditReward({ ...editReward, enabled: v })}
+                    checked={editReward.is_enabled}
+                    onCheckedChange={(v) => setEditReward({ ...editReward, is_enabled: v })}
                   />
                   <label className="text-sm">Enabled</label>
                 </div>
@@ -213,10 +279,13 @@ const AdminRewards = () => {
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => { setEditReward(null); setIsCreating(false); }}>
+            <Button variant="outline" onClick={() => { setEditReward(null); setIsCreating(false); }} disabled={saving}>
               Cancel
             </Button>
-            <Button onClick={handleSave}>Save Reward</Button>
+            <Button onClick={handleSave} disabled={saving}>
+              {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              Save Reward
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

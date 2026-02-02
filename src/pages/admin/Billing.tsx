@@ -1,35 +1,70 @@
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Receipt, DollarSign, Clock, User, CreditCard, Banknote, Smartphone, Check } from "lucide-react";
+import { Receipt, DollarSign, Clock, User, CreditCard, Banknote, Smartphone, Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-
-const pendingBills = [
-  { id: 1, user: "ProGamer420", station: "PC 1", duration: "2h 15m", amount: 135, time: "Just now" },
-  { id: 2, user: "NightOwl", station: "PC 4", duration: "1h 45m", amount: 105, time: "5 min ago" },
-  { id: 3, user: "SpeedRunner", station: "PS5 1", duration: "45m", amount: 45, time: "12 min ago" },
-];
-
-const paidBills = [
-  { id: 4, user: "CasualKing", station: "VR", amount: 280, method: "UPI", paidAt: "Today, 2:30 PM" },
-  { id: 5, user: "RetroFan", station: "PC 2", amount: 180, method: "Cash", paidAt: "Today, 1:15 PM" },
-  { id: 6, user: "PixelMaster", station: "PS5 2", amount: 90, method: "Card", paidAt: "Today, 11:45 AM" },
-];
+import {
+  getPendingBillsWithInfo,
+  getPaidBillsToday,
+  markBillAsPaid,
+  getTodayRevenue,
+  getDurationMinutes
+} from "@/services";
 
 const AdminBilling = () => {
   const { toast } = useToast();
+  const [loading, setLoading] = useState(true);
+  const [pendingBills, setPendingBills] = useState<any[]>([]);
+  const [paidBills, setPaidBills] = useState<any[]>([]);
+  const [todayRevenue, setTodayRevenue] = useState(0);
 
-  const handleMarkPaid = (billId: number, method: string) => {
-    toast({
-      title: "Payment recorded",
-      description: `Bill #${billId} marked as paid via ${method}`,
-    });
+  const fetchBillingData = async () => {
+    setLoading(true);
+    try {
+      const [pending, paid, revenue] = await Promise.all([
+        getPendingBillsWithInfo(),
+        getPaidBillsToday(),
+        getTodayRevenue()
+      ]);
+      setPendingBills(pending);
+      setPaidBills(paid);
+      setTodayRevenue(revenue);
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const totalPending = pendingBills.reduce((acc, b) => acc + b.amount, 0);
-  const totalToday = paidBills.reduce((acc, b) => acc + b.amount, 0);
+  useEffect(() => {
+    fetchBillingData();
+  }, []);
+
+  const handleMarkPaid = async (billId: string, method: string) => {
+    try {
+      await markBillAsPaid(billId, method);
+      toast({
+        title: "Payment recorded",
+        description: `Bill marked as paid via ${method}`,
+      });
+      fetchBillingData();
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
+  };
+
+  const totalPending = pendingBills.reduce((acc, b) => acc + Number(b.amount), 0);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -87,7 +122,7 @@ const AdminBilling = () => {
                 <DollarSign className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <div className="text-2xl font-bold">₹{totalToday}</div>
+                <div className="text-2xl font-bold">₹{todayRevenue}</div>
                 <div className="text-sm text-muted-foreground">Collected</div>
               </div>
             </div>
@@ -111,56 +146,62 @@ const AdminBilling = () => {
               <CardTitle>Pending Payments</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {pendingBills.map((bill) => (
-                <div
-                  key={bill.id}
-                  className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-xl bg-secondary/30"
-                >
-                  <div className="flex items-center gap-3 flex-1">
-                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                      <User className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <div className="font-medium">{bill.user}</div>
-                      <div className="text-sm text-muted-foreground flex items-center gap-2">
-                        <span>{bill.station}</span>
-                        <span>•</span>
-                        <Clock className="w-3 h-3" />
-                        <span>{bill.duration}</span>
+              {pendingBills.map((bill) => {
+                const duration = bill.sessions ? getDurationMinutes(new Date(bill.sessions.started_at), bill.sessions.ended_at ? new Date(bill.sessions.ended_at) : undefined) : 0;
+                const hours = Math.floor(duration / 60);
+                const mins = duration % 60;
+
+                return (
+                  <div
+                    key={bill.id}
+                    className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-xl bg-secondary/30"
+                  >
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                        <User className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <div className="font-medium">{bill.profiles?.display_name || bill.profiles?.username}</div>
+                        <div className="text-sm text-muted-foreground flex items-center gap-2">
+                          <span>{bill.sessions?.stations?.name || "Unknown Station"}</span>
+                          <span>•</span>
+                          <Clock className="w-3 h-3" />
+                          <span>{hours}h {mins}m</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="text-2xl font-bold text-primary">₹{bill.amount}</div>
+                    <div className="text-2xl font-bold text-primary">₹{bill.amount}</div>
 
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleMarkPaid(bill.id, "Cash")}
-                    >
-                      <Banknote className="w-4 h-4 mr-1" />
-                      Cash
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleMarkPaid(bill.id, "UPI")}
-                    >
-                      <Smartphone className="w-4 h-4 mr-1" />
-                      UPI
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleMarkPaid(bill.id, "Card")}
-                    >
-                      <CreditCard className="w-4 h-4 mr-1" />
-                      Card
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleMarkPaid(bill.id, "Cash")}
+                      >
+                        <Banknote className="w-4 h-4 mr-1" />
+                        Cash
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleMarkPaid(bill.id, "UPI")}
+                      >
+                        <Smartphone className="w-4 h-4 mr-1" />
+                        UPI
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleMarkPaid(bill.id, "Card")}
+                      >
+                        <CreditCard className="w-4 h-4 mr-1" />
+                        Card
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
 
               {pendingBills.length === 0 && (
                 <div className="text-center py-8 text-muted-foreground">
@@ -187,16 +228,18 @@ const AdminBilling = () => {
                     <Check className="w-5 h-5 text-green-400" />
                   </div>
                   <div className="flex-1">
-                    <div className="font-medium">{bill.user}</div>
-                    <div className="text-sm text-muted-foreground">{bill.station}</div>
+                    <div className="font-medium">{bill.profiles?.display_name || bill.profiles?.username}</div>
+                    <div className="text-sm text-muted-foreground">{bill.sessions?.stations?.name || "Unknown Station"}</div>
                   </div>
                   <div className="text-right">
                     <div className="font-bold">₹{bill.amount}</div>
                     <Badge variant="outline" className="text-xs">
-                      {bill.method}
+                      {bill.payment_method}
                     </Badge>
                   </div>
-                  <div className="text-sm text-muted-foreground">{bill.paidAt}</div>
+                  <div className="text-sm text-muted-foreground">
+                    {bill.paid_at ? new Date(bill.paid_at).toLocaleTimeString() : "N/A"}
+                  </div>
                 </div>
               ))}
             </CardContent>

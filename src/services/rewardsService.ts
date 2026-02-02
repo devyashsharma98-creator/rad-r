@@ -9,12 +9,12 @@ export interface Reward {
     id: string;
     name: string;
     description: string;
-    coinCost: number;
-    category: "SNACKS" | "DRINKS" | "PLAYTIME" | "MERCH";
-    imageUrl?: string;
-    stock: number;
-    isPopular: boolean;
-    isEnabled: boolean;
+    coin_cost: number;
+    category: "snacks" | "drinks" | "playtime" | "merch";
+    image_url?: string;
+    stock_count: number;
+    is_popular: boolean;
+    is_enabled: boolean;
 }
 
 // LRU Cache implementation
@@ -75,7 +75,7 @@ function binarySearchByCost(rewards: Reward[], minCost: number): number {
 
     while (left < right) {
         const mid = Math.floor((left + right) / 2);
-        if (rewards[mid].coinCost < minCost) {
+        if (rewards[mid].coin_cost < minCost) {
             left = mid + 1;
         } else {
             right = mid;
@@ -99,7 +99,7 @@ export function getAffordableRewards(
 
     while (left < right) {
         const mid = Math.floor((left + right) / 2);
-        if (allRewardsSorted[mid].coinCost <= maxCoins) {
+        if (allRewardsSorted[mid].coin_cost <= maxCoins) {
             left = mid + 1;
         } else {
             right = mid;
@@ -148,12 +148,12 @@ export async function getAllRewards(forceRefresh = false): Promise<Reward[]> {
             id: row.id,
             name: row.name,
             description: row.description || "",
-            coinCost: row.coin_cost,
+            coin_cost: row.coin_cost,
             category: row.category as Reward["category"],
-            imageUrl: row.image_url,
-            stock: row.stock,
-            isPopular: row.is_popular || false,
-            isEnabled: row.is_enabled,
+            image_url: row.image_url,
+            stock_count: row.stock_count,
+            is_popular: row.is_popular || false,
+            is_enabled: row.is_enabled,
         };
         rewardCache.set(reward.id, reward);
         return reward;
@@ -184,4 +184,54 @@ export function invalidateRewardsCache(): void {
     rewardCache.clear();
     allRewardsSorted = [];
     cacheTimestamp = 0;
+}
+
+/**
+ * Save or update a reward
+ */
+export async function saveReward(reward: Partial<Reward>): Promise<Reward> {
+    const { data, error } = await supabase
+        .from("rewards")
+        .upsert({
+            id: reward.id || undefined,
+            name: reward.name,
+            description: reward.description,
+            category: reward.category,
+            coin_cost: reward.coin_cost,
+            stock_count: reward.stock_count,
+            is_popular: reward.is_popular,
+            is_enabled: reward.is_enabled,
+        })
+        .select()
+        .single();
+
+    if (error) throw error;
+    invalidateRewardsCache();
+    return data as Reward;
+}
+
+/**
+ * Delete a reward
+ */
+export async function deleteReward(id: string): Promise<void> {
+    const { error } = await supabase
+        .from("rewards")
+        .delete()
+        .eq("id", id);
+
+    if (error) throw error;
+    invalidateRewardsCache();
+}
+
+/**
+ * Toggle reward status
+ */
+export async function toggleRewardStatus(id: string, enabled: boolean): Promise<void> {
+    const { error } = await supabase
+        .from("rewards")
+        .update({ is_enabled: enabled })
+        .eq("id", id);
+
+    if (error) throw error;
+    invalidateRewardsCache();
 }

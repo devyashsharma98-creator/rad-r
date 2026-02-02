@@ -37,7 +37,38 @@ export {
     getAffordableRewards,
     getPopularRewards,
     invalidateRewardsCache,
+    saveReward,
+    deleteReward,
+    toggleRewardStatus,
 } from "./rewardsService";
+
+// Profile management
+export {
+    type Profile,
+    getAllProfiles,
+    getProfileByUserId,
+    adjustCoins,
+    getAdminUsers,
+    type AdminUser,
+} from "./profileService";
+
+// Redemption management
+export {
+    type Redemption,
+    getPendingRedemptions,
+    updateRedemptionStatus,
+    getAllRedemptions,
+} from "./redemptionService";
+
+// Billing management
+export {
+    type Bill,
+    getPendingBills,
+    getTodayRevenue,
+    markBillAsPaid,
+    getPaidBillsToday,
+    getPendingBillsWithInfo,
+} from "./billingService";
 
 // IoT Simulation
 export { iotService, type DeviceStatus, type DeviceState } from "./iotService";

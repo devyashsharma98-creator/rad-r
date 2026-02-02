@@ -3,54 +3,24 @@ import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { supabase } from "@/integrations/supabase/client";
-import { 
-  Monitor, DollarSign, Receipt, Gift, TrendingUp, Users, Zap, Clock,
-  AlertTriangle, CheckCircle, Play, Pause, ArrowRight, Loader2
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
-
-interface Station {
-  id: string;
-  name: string;
-  station_number: number;
-  status: string;
-  station_type: string;
-  current_session_id: string | null;
-}
-
-interface Session {
-  id: string;
-  user_id: string;
-  station_id: string;
-  started_at: string;
-  status: string;
-}
-
-interface Profile {
-  display_name: string | null;
-  username: string | null;
-}
-
-interface Redemption {
-  id: string;
-  status: string;
-  created_at: string;
-  user_id: string;
-  rewards: { name: string } | null;
-}
-
-interface Bill {
-  id: string;
-  amount: number;
-  status: string;
-}
+import {
+  getAllStations,
+  subscribeToSessions,
+  getPendingRedemptions,
+  getPendingBills,
+  getTodayRevenue,
+  getAllProfiles,
+  type Station,
+  type Session,
+  type Redemption,
+  type Bill,
+  type Profile
+} from "@/services";
 
 const AdminOverview = () => {
   const [loading, setLoading] = useState(true);
   const [stations, setStations] = useState<Station[]>([]);
-  const [activeSessions, setActiveSessions] = useState<(Session & { profile?: Profile; station?: Station })[]>([]);
+  const [activeSessions, setActiveSessions] = useState<Session[]>([]);
   const [pendingRedemptions, setPendingRedemptions] = useState<Redemption[]>([]);
   const [pendingBills, setPendingBills] = useState<Bill[]>([]);
   const [totalUsers, setTotalUsers] = useState(0);
@@ -77,63 +47,41 @@ const AdminOverview = () => {
     { hour: "10pm", pc: 8, ps: 4 },
   ];
 
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
+  const fetchData = async () => {
+    try {
+      const [
+        stationsData,
+        redemptionsData,
+        billsData,
+        revenue,
+        profilesData
+      ] = await Promise.all([
+        getAllStations(true),
+        getPendingRedemptions(5),
+        getPendingBills(),
+        getTodayRevenue(),
+        getAllProfiles()
+      ]);
 
-      // Fetch all stations
-      const { data: stationsData } = await supabase
-        .from("stations")
-        .select("*")
-        .order("station_number");
-
-      // Fetch running sessions with user profiles
-      const { data: sessionsData } = await supabase
-        .from("sessions")
-        .select("*, stations(*)")
-        .eq("status", "running");
-
-      // Fetch pending redemptions
-      const { data: redemptionsData } = await supabase
-        .from("redemptions")
-        .select("*, rewards(name)")
-        .eq("status", "pending")
-        .order("created_at", { ascending: false })
-        .limit(5);
-
-      // Fetch pending bills
-      const { data: billsData } = await supabase
-        .from("bills")
-        .select("*")
-        .eq("status", "pending");
-
-      // Fetch total users count
-      const { count: usersCount } = await supabase
-        .from("profiles")
-        .select("*", { count: "exact", head: true });
-
-      // Calculate today's revenue from completed bills
-      const today = new Date().toISOString().split("T")[0];
-      const { data: todayBills } = await supabase
-        .from("bills")
-        .select("amount")
-        .eq("status", "paid")
-        .gte("paid_at", today);
-
-      const revenue = todayBills?.reduce((sum, b) => sum + Number(b.amount), 0) || 0;
-
-      setStations(stationsData || []);
-      setActiveSessions(sessionsData || []);
-      setPendingRedemptions(redemptionsData || []);
-      setPendingBills(billsData || []);
-      setTotalUsers(usersCount || 0);
+      setStations(stationsData);
+      setPendingRedemptions(redemptionsData);
+      setPendingBills(billsData);
       setTodayRevenue(revenue);
+      setTotalUsers(profilesData.length);
+    } catch (error) {
+      console.error("Error fetching admin overview data:", error);
+    } finally {
       setLoading(false);
-    };
+    }
+  };
 
+  useEffect(() => {
     fetchData();
 
-    // Set up realtime subscriptions
+    // Subscribe to Session updates (Service Layer)
+    const unsubscribeSessions = subscribeToSessions(setActiveSessions);
+
+    // Set up realtime subscriptions for stations
     const stationsChannel = supabase
       .channel("stations-changes")
       .on("postgres_changes", { event: "*", schema: "public", table: "stations" }, () => {
@@ -141,16 +89,9 @@ const AdminOverview = () => {
       })
       .subscribe();
 
-    const sessionsChannel = supabase
-      .channel("sessions-changes")
-      .on("postgres_changes", { event: "*", schema: "public", table: "sessions" }, () => {
-        fetchData();
-      })
-      .subscribe();
-
     return () => {
+      unsubscribeSessions();
       supabase.removeChannel(stationsChannel);
-      supabase.removeChannel(sessionsChannel);
     };
   }, []);
 
@@ -389,7 +330,7 @@ const AdminOverview = () => {
               activeSessions.slice(0, 5).map((session) => {
                 const startTime = new Date(session.started_at);
                 const duration = Math.floor((Date.now() - startTime.getTime()) / 1000 / 60);
-                const station = (session as any).stations as Station;
+                const station = stations.find(s => s.id === session.station_id);
 
                 return (
                   <div

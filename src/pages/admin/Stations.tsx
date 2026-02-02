@@ -18,39 +18,20 @@ import {
   endSession,
   calculateBill,
   getDurationMinutes,
-  type DeviceState
+  getAllStations,
+  getAllProfiles,
+  subscribeToSessions,
+  type DeviceState,
+  type Station,
+  type Session,
+  type Profile
 } from "@/services";
-
-interface Station {
-  id: string;
-  name: string;
-  station_number: number;
-  station_type: string;
-  status: "online" | "offline" | "maintenance";
-  current_session_id: string | null;
-  hourly_rate: number;
-}
-
-interface Session {
-  id: string;
-  user_id: string;
-  station_id: string;
-  started_at: string;
-  status: "running" | "paused" | "completed";
-  paused_at: string | null;
-}
-
-interface Profile {
-  user_id: string;
-  username: string | null;
-  display_name: string | null;
-}
 
 const AdminStations = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [stations, setStations] = useState<Station[]>([]);
-  const [sessions, setSessions] = useState<Record<string, Session>>({});
+  const [activeSessions, setActiveSessions] = useState<Session[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [deviceStates, setDeviceStates] = useState<DeviceState[]>([]);
@@ -62,29 +43,19 @@ const AdminStations = () => {
   // Initial Data Fetch
   const fetchData = async () => {
     try {
-      const [stationsRes, sessionsRes, profilesRes] = await Promise.all([
-        supabase.from("stations").select("*").order("station_type").order("station_number"),
-        supabase.from("sessions").select("*").in("status", ["running", "paused"]),
-        supabase.from("profiles").select("user_id, username, display_name").order("display_name")
+      const [stationsData, profilesData] = await Promise.all([
+        getAllStations(true),
+        getAllProfiles()
       ]);
 
-      if (stationsRes.data) {
-        setStations(stationsRes.data);
-        // Register devices in IoT service for each station
-        stationsRes.data.forEach(s => iotService.registerDevice(s.id));
-      }
-
-      if (sessionsRes.data) {
-        const sessionsMap: Record<string, Session> = {};
-        sessionsRes.data.forEach(s => {
-          sessionsMap[s.station_id] = s;
-        });
-        setSessions(sessionsMap);
-      }
-
-      if (profilesRes.data) setProfiles(profilesRes.data);
+      setStations(stationsData);
+      setProfiles(profilesData);
+      
+      // Register devices in IoT service for each station
+      stationsData.forEach(s => iotService.registerDevice(s.id));
     } catch (error) {
       console.error("Error fetching data:", error);
+      toast({ title: "Error", description: "Failed to load admin data", variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -92,21 +63,31 @@ const AdminStations = () => {
 
   useEffect(() => {
     fetchData();
+    
+    // Subscribe to Session updates (Service Layer)
+    const unsubscribeSessions = subscribeToSessions(setActiveSessions);
+
     // Subscribe to IoT updates
     const unsubscribeIot = iotService.subscribe(setDeviceStates);
 
-    // Subscribe to Database updates
+    // Subscribe to Database updates for stations
     const channel = supabase
       .channel("admin-stations-v2")
-      .on("postgres_changes", { event: "*", schema: "public", table: "stations" }, fetchData)
-      .on("postgres_changes", { event: "*", schema: "public", table: "sessions" }, fetchData)
+      .on("postgres_changes", { event: "*", schema: "public", table: "stations" }, () => fetchData())
       .subscribe();
 
     return () => {
+      unsubscribeSessions();
       unsubscribeIot();
       supabase.removeChannel(channel);
     };
   }, []);
+
+  // Map sessions for easy lookup by station_id
+  const sessionsMap = activeSessions.reduce((acc, s) => {
+    acc[s.station_id] = s;
+    return acc;
+  }, {} as Record<string, Session>);
 
   // Handlers
   const handleStartSession = async () => {
@@ -123,14 +104,13 @@ const AdminStations = () => {
         await iotService.sendCommand(deviceId, "POWER_ON");
       }
 
-      // 2. Start Session in DB
+      // 2. Start Session via Service Layer
       await startSession(
         station.id,
         selectedUserId,
         user?.display_name || user?.username || "Guest"
       );
 
-      // 3. Update local state (Optimistic update happened in startSession service, but we refetch to be sure)
       toast({
         title: "Session Started",
         description: `${station.station_type} ${station.station_number} is now active.`,
@@ -150,7 +130,7 @@ const AdminStations = () => {
 
     try {
       const station = actionDialog.station;
-      const session = sessions[station.id];
+      const session = sessionsMap[station.id];
       const deviceId = deviceStates.find(d => d.stationId === station.id)?.deviceId;
 
       if (!session) return;
@@ -160,7 +140,7 @@ const AdminStations = () => {
         await iotService.sendCommand(deviceId, "POWER_OFF");
       }
 
-      // 2. End Session in DB
+      // 2. End Session via Service Layer
       await endSession(session.id, station.station_type);
 
       toast({
@@ -176,12 +156,10 @@ const AdminStations = () => {
   };
 
   // Helper Calculations
-  const getSessionInfo = (session: Session, rate: number) => {
+  const getSessionInfo = (session: Session) => {
     if (!session) return { time: "0h 0m", bill: 0, coins: 0 };
 
-    // Parse the started_at string to a Date object
     const startTime = new Date(session.started_at);
-    // Use getDurationMinutes with correct types
     const minutes = getDurationMinutes(startTime);
     const hours = Math.floor(minutes / 60);
     const mins = minutes % 60;
@@ -219,7 +197,7 @@ const AdminStations = () => {
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {stations.map(station => {
-          const session = sessions[station.id];
+          const session = sessionsMap[station.id];
           const device = deviceStates.find(d => d.stationId === station.id);
           const isOnline = device?.status === "ONLINE" || device?.status === "POWER_ON";
 
@@ -330,8 +308,8 @@ const AdminStations = () => {
           <DialogHeader>
             <DialogTitle>End Session - {actionDialog?.station.name}</DialogTitle>
           </DialogHeader>
-          {actionDialog?.station && sessions[actionDialog.station.id] && (() => {
-            const info = getSessionInfo(sessions[actionDialog.station.id], actionDialog.station.hourly_rate);
+          {actionDialog?.station && sessionsMap[actionDialog.station.id] && (() => {
+            const info = getSessionInfo(sessionsMap[actionDialog.station.id]);
             return (
               <div className="grid grid-cols-3 gap-2 py-4">
                 <div className="text-center p-3 bg-secondary rounded-lg">

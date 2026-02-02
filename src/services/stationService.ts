@@ -8,13 +8,13 @@ import { supabase } from "@/integrations/supabase/client";
 export interface Station {
     id: string;
     name: string;
-    type: "PC" | "PS" | "XBOX";
-    status: "ONLINE" | "OFFLINE";
-    sessionStatus: "IDLE" | "RUNNING" | "OVERTIME";
-    currentUserId?: string;
-    currentUserName?: string;
-    sessionStartTime?: string;
-    deviceId?: string;
+    station_number: number;
+    station_type: string;
+    status: "online" | "offline" | "maintenance";
+    current_session_id: string | null;
+    hourly_rate: number;
+    is_available: boolean;
+    device_id?: string;
 }
 
 // In-memory cache using Map for O(1) lookups
@@ -76,7 +76,8 @@ export async function getAllStations(forceRefresh = false): Promise<Station[]> {
     const { data, error } = await supabase
         .from("stations")
         .select("*")
-        .order("name");
+        .order("station_type")
+        .order("station_number");
 
     if (error) throw error;
 
@@ -85,13 +86,13 @@ export async function getAllStations(forceRefresh = false): Promise<Station[]> {
     const stations: Station[] = (data || []).map((row) => ({
         id: row.id,
         name: row.name,
-        type: row.type as Station["type"],
+        station_number: row.station_number,
+        station_type: row.station_type,
         status: row.status as Station["status"],
-        sessionStatus: row.session_status as Station["sessionStatus"],
-        currentUserId: row.current_user_id,
-        currentUserName: row.current_user_name,
-        sessionStartTime: row.session_start_time,
-        deviceId: row.device_id,
+        current_session_id: row.current_session_id,
+        hourly_rate: Number(row.hourly_rate),
+        is_available: row.is_available,
+        device_id: row.device_id,
     }));
 
     stations.forEach((s) => stationCache.set(s.id, s));
@@ -111,14 +112,14 @@ export function updateStationInCache(id: string, updates: Partial<Station>): voi
 }
 
 /**
- * Filter stations by status - O(n) but with early termination options
+ * Filter stations by status
  */
 export function filterStationsByStatus(
-    status: Station["sessionStatus"]
+    status: Station["status"]
 ): Station[] {
     const result: Station[] = [];
     for (const station of stationCache.values()) {
-        if (station.sessionStatus === status) {
+        if (station.status === status) {
             result.push(station);
         }
     }
@@ -126,12 +127,12 @@ export function filterStationsByStatus(
 }
 
 /**
- * Get available station count - O(n)
+ * Get available station count
  */
 export function getAvailableCount(): number {
     let count = 0;
     for (const station of stationCache.values()) {
-        if (station.status === "ONLINE" && station.sessionStatus === "IDLE") {
+        if (station.status === "online" && !station.current_session_id) {
             count++;
         }
     }

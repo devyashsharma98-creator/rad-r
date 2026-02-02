@@ -10,29 +10,11 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
-
-interface Profile {
-  id: string;
-  user_id: string;
-  username: string | null;
-  display_name: string | null;
-  avatar_url: string | null;
-  tier: "bronze" | "silver" | "gold" | "diamond";
-  coin_balance: number;
-  total_playtime_minutes: number;
-  total_xp: number;
-  created_at: string;
-}
-
-interface UserRole {
-  role: "admin" | "staff" | "customer";
-}
-
-interface UserWithRole extends Profile {
-  roles: UserRole[];
-  redemption_count: number;
-}
+import {
+  getAdminUsers,
+  adjustCoins,
+  type AdminUser
+} from "@/services";
 
 const tierIcons = {
   bronze: Medal,
@@ -51,55 +33,26 @@ const tierColors = {
 const AdminUsers = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
-  const [users, setUsers] = useState<UserWithRole[]>([]);
+  const [users, setUsers] = useState<AdminUser[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedUser, setSelectedUser] = useState<UserWithRole | null>(null);
+  const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [coinAdjustment, setCoinAdjustment] = useState({ amount: 0, reason: "" });
   const [adjusting, setAdjusting] = useState(false);
 
-  const fetchUsers = async () => {
+  const fetchUsersData = async () => {
     setLoading(true);
-
-    // Fetch all profiles
-    const { data: profiles, error } = await supabase
-      .from("profiles")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (error) {
+    try {
+      const data = await getAdminUsers();
+      setUsers(data);
+    } catch (error: any) {
       toast({ title: "Error loading users", description: error.message, variant: "destructive" });
+    } finally {
       setLoading(false);
-      return;
     }
-
-    // Fetch roles for all users
-    const { data: roles } = await supabase
-      .from("user_roles")
-      .select("user_id, role");
-
-    // Fetch redemption counts
-    const { data: redemptions } = await supabase
-      .from("redemptions")
-      .select("user_id");
-
-    // Map roles and redemption counts to users
-    const usersWithRoles: UserWithRole[] = (profiles || []).map(profile => {
-      const userRoles = roles?.filter(r => r.user_id === profile.user_id) || [];
-      const redemptionCount = redemptions?.filter(r => r.user_id === profile.user_id).length || 0;
-      
-      return {
-        ...profile,
-        roles: userRoles,
-        redemption_count: redemptionCount,
-      };
-    });
-
-    setUsers(usersWithRoles);
-    setLoading(false);
   };
 
   useEffect(() => {
-    fetchUsers();
+    fetchUsersData();
   }, []);
 
   const filteredUsers = users.filter(
@@ -115,33 +68,10 @@ const AdminUsers = () => {
     }
     
     setAdjusting(true);
-    
-    const newBalance = type === "add" 
-      ? selectedUser.coin_balance + coinAdjustment.amount
-      : Math.max(0, selectedUser.coin_balance - coinAdjustment.amount);
+    const amount = type === "add" ? coinAdjustment.amount : -coinAdjustment.amount;
     
     try {
-      // Update profile balance
-      const { error: profileError } = await supabase
-        .from("profiles")
-        .update({ coin_balance: newBalance })
-        .eq("user_id", selectedUser.user_id);
-
-      if (profileError) throw profileError;
-
-      // Create transaction record
-      const { error: txError } = await supabase
-        .from("transactions")
-        .insert({
-          user_id: selectedUser.user_id,
-          type: "adjustment",
-          amount: type === "add" ? coinAdjustment.amount : -coinAdjustment.amount,
-          balance_after: newBalance,
-          reference_type: "manual_adjustment",
-          description: coinAdjustment.reason,
-        });
-
-      if (txError) throw txError;
+      const newBalance = await adjustCoins(selectedUser.user_id, amount, coinAdjustment.reason);
 
       toast({
         title: `Coins ${type === "add" ? "added" : "removed"}`,
@@ -150,7 +80,7 @@ const AdminUsers = () => {
       
       setSelectedUser(null);
       setCoinAdjustment({ amount: 0, reason: "" });
-      fetchUsers();
+      fetchUsersData();
     } catch (error: any) {
       toast({
         title: "Error adjusting coins",
@@ -179,7 +109,7 @@ const AdminUsers = () => {
           <p className="text-muted-foreground">Manage registered users and their balances</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={fetchUsers}>
+          <Button variant="outline" size="sm" onClick={fetchUsersData}>
             <RefreshCw className="w-4 h-4 mr-2" />
             Refresh
           </Button>

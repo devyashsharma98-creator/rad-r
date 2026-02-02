@@ -21,6 +21,8 @@ const navItems = [
   { icon: History, label: "History", href: "/app/history" },
 ];
 
+import { getProfileByUserId } from "@/services";
+
 const CustomerLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -41,15 +43,15 @@ const CustomerLayout = () => {
           return;
         }
 
-        // Fetch profile
-        const { data: profileData } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("user_id", session.user.id)
-          .maybeSingle();
-
-        setProfile(profileData);
-        setLoading(false);
+        // Fetch profile via service
+        try {
+          const profileData = await getProfileByUserId(session.user.id);
+          setProfile(profileData);
+        } catch (error) {
+          console.error("Error fetching profile:", error);
+        } finally {
+          setLoading(false);
+        }
       }
     );
 

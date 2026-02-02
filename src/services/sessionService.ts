@@ -7,21 +7,23 @@ import { supabase } from "@/integrations/supabase/client";
 
 export interface Session {
     id: string;
-    stationId: string;
-    userId: string;
-    userName: string;
-    startTime: Date;
-    endTime?: Date;
-    coinsEarned: number;
-    totalBill: number;
-    status: "ACTIVE" | "PAUSED" | "COMPLETED";
+    station_id: string;
+    user_id: string;
+    user_name?: string; // Derived from profile if needed
+    started_at: string;
+    ended_at?: string;
+    paused_at?: string;
+    coins_earned: number;
+    bill_amount: number;
+    status: "running" | "paused" | "completed";
 }
 
 // Pricing tiers - pre-calculated for O(1) lookup
 const PRICING_TIERS: Record<string, { perMinute: number; coinRate: number }> = {
     PC: { perMinute: 1.0, coinRate: 1 },
-    PS: { perMinute: 1.5, coinRate: 1.5 },
-    XBOX: { perMinute: 1.5, coinRate: 1.5 },
+    PS5: { perMinute: 1.5, coinRate: 1.5 },
+    Xbox: { perMinute: 1.5, coinRate: 1.5 },
+    VR: { perMinute: 2.5, coinRate: 2.0 },
 };
 
 // Active sessions cache
@@ -111,13 +113,13 @@ export async function startSession(
 ): Promise<Session> {
     const session: Session = {
         id: crypto.randomUUID(),
-        stationId,
-        userId,
-        userName,
-        startTime: new Date(),
-        coinsEarned: 0,
-        totalBill: 0,
-        status: "ACTIVE",
+        station_id: stationId,
+        user_id: userId,
+        user_name: userName,
+        started_at: new Date().toISOString(),
+        coins_earned: 0,
+        bill_amount: 0,
+        status: "running",
     };
 
     activeSessions.set(session.id, session);
@@ -125,13 +127,23 @@ export async function startSession(
     notifyListeners();
 
     // Persist to database
-    await supabase.from("sessions").insert({
+    const { error } = await supabase.from("sessions").insert({
         id: session.id,
         station_id: stationId,
         user_id: userId,
-        start_time: session.startTime.toISOString(),
-        status: "ACTIVE",
+        started_at: session.started_at,
+        status: "running",
     });
+
+    if (error) {
+        activeSessions.delete(session.id);
+        throw error;
+    }
+
+    // Update station status
+    await supabase.from("stations").update({
+        current_session_id: session.id
+    }).eq("id", stationId);
 
     return session;
 }
@@ -146,16 +158,16 @@ export async function endSession(
     const session = activeSessions.get(sessionId);
     if (!session) return null;
 
-    const endTime = new Date();
-    const duration = getDurationMinutes(session.startTime, endTime);
+    const endedAt = new Date();
+    const duration = getDurationMinutes(new Date(session.started_at), endedAt);
     const { bill, coins } = calculateBill(stationType, duration);
 
     const completedSession: Session = {
         ...session,
-        endTime,
-        coinsEarned: coins,
-        totalBill: bill,
-        status: "COMPLETED",
+        ended_at: endedAt.toISOString(),
+        coins_earned: coins,
+        bill_amount: bill,
+        status: "completed",
     };
 
     activeSessions.delete(sessionId);
@@ -165,12 +177,17 @@ export async function endSession(
     await supabase
         .from("sessions")
         .update({
-            end_time: endTime.toISOString(),
+            ended_at: completedSession.ended_at,
             coins_earned: coins,
-            total_bill: bill,
-            status: "COMPLETED",
+            bill_amount: bill,
+            status: "completed",
         })
         .eq("id", sessionId);
+
+    // Clear station status
+    await supabase.from("stations").update({
+        current_session_id: null
+    }).eq("id", session.station_id);
 
     return completedSession;
 }

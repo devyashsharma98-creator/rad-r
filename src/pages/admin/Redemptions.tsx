@@ -1,19 +1,16 @@
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CheckCircle, XCircle, Clock, User, Gift, Coins, Check, X } from "lucide-react";
+import { CheckCircle, XCircle, Clock, User, Gift, Coins, Check, X, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-
-const redemptions = [
-  { id: 1, user: "ProGamer420", reward: "Coffee", coins: 100, status: "pending", time: "2 min ago" },
-  { id: 2, user: "NightOwl", reward: "Energy Drink", coins: 150, status: "pending", time: "5 min ago" },
-  { id: 3, user: "SpeedRunner", reward: "30 Min Bonus", coins: 300, status: "pending", time: "12 min ago" },
-  { id: 4, user: "CasualKing", reward: "Pizza Slice", coins: 180, status: "approved", time: "15 min ago" },
-  { id: 5, user: "RetroFan", reward: "Sandwich", coins: 200, status: "fulfilled", time: "30 min ago" },
-  { id: 6, user: "PixelMaster", reward: "Gaming Mousepad", coins: 1000, status: "rejected", time: "1 hour ago" },
-];
+import {
+  getAllRedemptions,
+  updateRedemptionStatus,
+  type Redemption
+} from "@/services";
 
 const statusConfig = {
   pending: { icon: Clock, color: "text-yellow-400", bg: "bg-yellow-500/10", border: "border-yellow-500/30" },
@@ -24,31 +21,48 @@ const statusConfig = {
 
 const AdminRedemptions = () => {
   const { toast } = useToast();
+  const [loading, setLoading] = useState(true);
+  const [redemptions, setRedemptions] = useState<any[]>([]);
 
-  const handleApprove = (redemption: typeof redemptions[0]) => {
-    toast({
-      title: "Redemption approved",
-      description: `${redemption.reward} for ${redemption.user}`,
-    });
+  const fetchRedemptionsData = async () => {
+    setLoading(true);
+    try {
+      const data = await getAllRedemptions();
+      setRedemptions(data);
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleReject = (redemption: typeof redemptions[0]) => {
-    toast({
-      title: "Redemption rejected",
-      description: `${redemption.reward} for ${redemption.user}`,
-      variant: "destructive",
-    });
-  };
+  useEffect(() => {
+    fetchRedemptionsData();
+  }, []);
 
-  const handleFulfill = (redemption: typeof redemptions[0]) => {
-    toast({
-      title: "Marked as fulfilled",
-      description: `${redemption.reward} delivered to ${redemption.user}`,
-    });
+  const handleStatusUpdate = async (redemption: any, status: Redemption["status"]) => {
+    try {
+      await updateRedemptionStatus(redemption.id, status);
+      toast({
+        title: `Redemption ${status}`,
+        description: `${redemption.rewards?.name} for ${redemption.profiles?.display_name || redemption.profiles?.username}`,
+      });
+      fetchRedemptionsData();
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
   };
 
   const pendingCount = redemptions.filter(r => r.status === "pending").length;
   const approvedCount = redemptions.filter(r => r.status === "approved").length;
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -104,25 +118,25 @@ const AdminRedemptions = () => {
                       <User className="w-5 h-5 text-primary" />
                     </div>
                     <div>
-                      <div className="font-medium">{redemption.user}</div>
-                      <div className="text-sm text-muted-foreground">{redemption.time}</div>
+                      <div className="font-medium">{redemption.profiles?.display_name || redemption.profiles?.username}</div>
+                      <div className="text-sm text-muted-foreground">{new Date(redemption.created_at).toLocaleTimeString()}</div>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
                     <Gift className="w-5 h-5 text-accent" />
-                    <span className="font-medium">{redemption.reward}</span>
+                    <span className="font-medium">{redemption.rewards?.name}</span>
                   </div>
 
                   <div className="flex items-center gap-1 text-primary">
                     <Coins className="w-4 h-4" />
-                    <span className="font-bold">{redemption.coins}</span>
+                    <span className="font-bold">{redemption.rewards?.coin_cost}</span>
                   </div>
 
                   <div className="flex gap-2">
                     <Button
                       size="sm"
-                      onClick={() => handleApprove(redemption)}
+                      onClick={() => handleStatusUpdate(redemption, "approved")}
                     >
                       <Check className="w-4 h-4 mr-1" />
                       Approve
@@ -131,7 +145,7 @@ const AdminRedemptions = () => {
                       size="sm"
                       variant="ghost"
                       className="text-destructive"
-                      onClick={() => handleReject(redemption)}
+                      onClick={() => handleStatusUpdate(redemption, "rejected")}
                     >
                       <X className="w-4 h-4" />
                     </Button>
@@ -168,20 +182,20 @@ const AdminRedemptions = () => {
                       <User className="w-5 h-5 text-blue-400" />
                     </div>
                     <div>
-                      <div className="font-medium">{redemption.user}</div>
-                      <div className="text-sm text-muted-foreground">{redemption.time}</div>
+                      <div className="font-medium">{redemption.profiles?.display_name || redemption.profiles?.username}</div>
+                      <div className="text-sm text-muted-foreground">{new Date(redemption.created_at).toLocaleTimeString()}</div>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
                     <Gift className="w-5 h-5 text-accent" />
-                    <span className="font-medium">{redemption.reward}</span>
+                    <span className="font-medium">{redemption.rewards?.name}</span>
                   </div>
 
                   <Button
                     size="sm"
                     className="bg-green-600 hover:bg-green-700"
-                    onClick={() => handleFulfill(redemption)}
+                    onClick={() => handleStatusUpdate(redemption, "fulfilled")}
                   >
                     <Check className="w-4 h-4 mr-1" />
                     Mark Fulfilled
@@ -211,19 +225,19 @@ const AdminRedemptions = () => {
                         <User className="w-5 h-5 text-primary" />
                       </div>
                       <div>
-                        <div className="font-medium">{redemption.user}</div>
-                        <div className="text-sm text-muted-foreground">{redemption.time}</div>
+                        <div className="font-medium">{redemption.profiles?.display_name || redemption.profiles?.username}</div>
+                        <div className="text-sm text-muted-foreground">{new Date(redemption.created_at).toLocaleDateString()}</div>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2">
                       <Gift className="w-4 h-4 text-muted-foreground" />
-                      <span>{redemption.reward}</span>
+                      <span>{redemption.rewards?.name}</span>
                     </div>
 
                     <div className="flex items-center gap-1 text-muted-foreground">
                       <Coins className="w-4 h-4" />
-                      <span>{redemption.coins}</span>
+                      <span>{redemption.rewards?.coin_cost}</span>
                     </div>
 
                     <Badge
