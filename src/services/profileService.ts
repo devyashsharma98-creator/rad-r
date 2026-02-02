@@ -10,7 +10,7 @@ export interface Profile {
     username: string | null;
     display_name: string | null;
     avatar_url?: string;
-    tier?: string;
+    tier?: "bronze" | "silver" | "gold" | "diamond";
     coin_balance?: number;
 }
 

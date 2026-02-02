@@ -8,7 +8,7 @@
 
 import { toast } from "@/hooks/use-toast";
 
-export type DeviceStatus = "ONLINE" | "OFFLINE" | "POWER_ON" | "POWER_OFF";
+export type DeviceStatus = "online" | "offline" | "pairing" | "power_on" | "power_off";
 
 export interface DeviceState {
     deviceId: string;
@@ -35,7 +35,7 @@ export const iotService = {
             deviceStates.set(deviceId, {
                 deviceId,
                 stationId,
-                status: "ONLINE",
+                status: "online",
                 lastPing: new Date(),
                 temperature: 45 + Math.random() * 10
             });
@@ -48,7 +48,7 @@ export const iotService = {
     /**
      * Send power command to device
      */
-    async sendCommand(deviceId: string, command: "POWER_ON" | "POWER_OFF"): Promise<boolean> {
+    async sendCommand(deviceId: string, command: "power_on" | "power_off"): Promise<boolean> {
         return new Promise((resolve) => {
             // Simulate network latency (100-300ms)
             setTimeout(() => {
@@ -60,7 +60,7 @@ export const iotService = {
                     this.notifyListeners();
 
                     toast({
-                        title: `Command Sent: ${command}`,
+                        title: `Command Sent: ${command.toUpperCase()}`,
                         description: `Device ${deviceId} acknowledged.`,
                     });
                     resolve(true);
@@ -110,9 +110,9 @@ export const iotService = {
 
                 // 1% chance of random disconnect
                 if (Math.random() < 0.01) {
-                    device.status = "OFFLINE";
-                } else if (device.status === "OFFLINE") {
-                    device.status = "ONLINE"; // Auto-reconnect
+                    device.status = "offline";
+                } else if (device.status === "offline") {
+                    device.status = "online"; // Auto-reconnect
                 }
             });
             this.notifyListeners();

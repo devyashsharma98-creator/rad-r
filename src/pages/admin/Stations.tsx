@@ -101,7 +101,7 @@ const AdminStations = () => {
 
       if (deviceId) {
         // 1. Send Wake-on-LAN command via IoT Service
-        await iotService.sendCommand(deviceId, "POWER_ON");
+        await iotService.sendCommand(deviceId, "power_on");
       }
 
       // 2. Start Session via Service Layer
@@ -137,7 +137,7 @@ const AdminStations = () => {
 
       if (deviceId) {
         // 1. Send Shutdown command
-        await iotService.sendCommand(deviceId, "POWER_OFF");
+        await iotService.sendCommand(deviceId, "power_off");
       }
 
       // 2. End Session via Service Layer
@@ -199,7 +199,7 @@ const AdminStations = () => {
         {stations.map(station => {
           const session = sessionsMap[station.id];
           const device = deviceStates.find(d => d.stationId === station.id);
-          const isOnline = device?.status === "ONLINE" || device?.status === "POWER_ON";
+          const isOnline = device?.status === "online" || device?.status === "power_on";
 
           return (
             <Card key={station.id} className={cn(
