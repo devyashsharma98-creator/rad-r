@@ -241,8 +241,6 @@ const Login = () => {
                         type="email"
                         placeholder="gamer@arcade.os"
                         className="pl-10"
-                        autoComplete="new-password"
-                        autoComplete="current-password"
                         autoComplete="email"
                         value={loginEmail}
                         onChange={(e) => setLoginEmail(e.target.value)}
@@ -261,6 +259,7 @@ const Login = () => {
                         type="password"
                         placeholder="••••••••"
                         className="pl-10"
+                        autoComplete="current-password"
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
                         required
@@ -330,6 +329,7 @@ const Login = () => {
                         type="password"
                         placeholder="••••••••"
                         className="pl-10"
+                        autoComplete="new-password"
                         value={signupPassword}
                         onChange={(e) => setSignupPassword(e.target.value)}
                         required
