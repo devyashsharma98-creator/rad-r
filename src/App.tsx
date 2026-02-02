@@ -1,38 +1,46 @@
+import { Suspense, lazy } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 
-// Public pages
-import Landing from "./pages/Landing";
-import Login from "./pages/Login";
-import RewardsPreview from "./pages/RewardsPreview";
-import Events from "./pages/Events";
+// Lazy load pages for code splitting
+const Landing = lazy(() => import("./pages/Landing"));
+const Login = lazy(() => import("./pages/Login"));
+const RewardsPreview = lazy(() => import("./pages/RewardsPreview"));
+const Events = lazy(() => import("./pages/Events"));
 
 // Customer pages
-import CustomerLayout from "./layouts/CustomerLayout";
-import Dashboard from "./pages/app/Dashboard";
-import Rewards from "./pages/app/Rewards";
-import Achievements from "./pages/app/Achievements";
-import Leaderboard from "./pages/app/Leaderboard";
-import History from "./pages/app/History";
-import Referrals from "./pages/app/Referrals";
+const CustomerLayout = lazy(() => import("./layouts/CustomerLayout"));
+const Dashboard = lazy(() => import("./pages/app/Dashboard"));
+const Rewards = lazy(() => import("./pages/app/Rewards"));
+const Achievements = lazy(() => import("./pages/app/Achievements"));
+const Leaderboard = lazy(() => import("./pages/app/Leaderboard"));
+const History = lazy(() => import("./pages/app/History"));
+const Referrals = lazy(() => import("./pages/app/Referrals"));
 
 // Admin pages
-import AdminLayout from "./layouts/AdminLayout";
-import AdminOverview from "./pages/admin/Overview";
-import AdminStations from "./pages/admin/Stations";
-import AdminBilling from "./pages/admin/Billing";
-import AdminUsers from "./pages/admin/Users";
-import AdminRewards from "./pages/admin/Rewards";
-import AdminRedemptions from "./pages/admin/Redemptions";
-import AdminDevices from "./pages/admin/Devices";
-import AdminSettings from "./pages/admin/Settings";
+const AdminLayout = lazy(() => import("./layouts/AdminLayout"));
+const AdminOverview = lazy(() => import("./pages/admin/Overview"));
+const AdminStations = lazy(() => import("./pages/admin/Stations"));
+const AdminBilling = lazy(() => import("./pages/admin/Billing"));
+const AdminUsers = lazy(() => import("./pages/admin/Users"));
+const AdminRewards = lazy(() => import("./pages/admin/Rewards"));
+const AdminRedemptions = lazy(() => import("./pages/admin/Redemptions"));
+const AdminDevices = lazy(() => import("./pages/admin/Devices"));
+const AdminSettings = lazy(() => import("./pages/admin/Settings"));
 
-import NotFound from "./pages/NotFound";
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
+
+const LoadingFallback = () => (
+  <div className="h-screen w-full flex items-center justify-center bg-background">
+    <Loader2 className="w-10 h-10 animate-spin text-primary" />
+  </div>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -40,38 +48,40 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
-          {/* Public routes */}
-          <Route path="/" element={<Landing />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/rewards-preview" element={<RewardsPreview />} />
-          <Route path="/events" element={<Events />} />
+        <Suspense fallback={<LoadingFallback />}>
+          <Routes>
+            {/* Public routes */}
+            <Route path="/" element={<Landing />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/rewards-preview" element={<RewardsPreview />} />
+            <Route path="/events" element={<Events />} />
 
-          {/* Customer app routes */}
-          <Route path="/app" element={<CustomerLayout />}>
-            <Route path="dashboard" element={<Dashboard />} />
-            <Route path="rewards" element={<Rewards />} />
-            <Route path="achievements" element={<Achievements />} />
-            <Route path="leaderboard" element={<Leaderboard />} />
-            <Route path="referrals" element={<Referrals />} />
-            <Route path="history" element={<History />} />
-          </Route>
+            {/* Customer app routes */}
+            <Route path="/app" element={<CustomerLayout />}>
+              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="rewards" element={<Rewards />} />
+              <Route path="achievements" element={<Achievements />} />
+              <Route path="leaderboard" element={<Leaderboard />} />
+              <Route path="referrals" element={<Referrals />} />
+              <Route path="history" element={<History />} />
+            </Route>
 
-          {/* Admin routes */}
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route path="overview" element={<AdminOverview />} />
-            <Route path="stations" element={<AdminStations />} />
-            <Route path="billing" element={<AdminBilling />} />
-            <Route path="users" element={<AdminUsers />} />
-            <Route path="rewards" element={<AdminRewards />} />
-            <Route path="redemptions" element={<AdminRedemptions />} />
-            <Route path="devices" element={<AdminDevices />} />
-            <Route path="settings" element={<AdminSettings />} />
-          </Route>
+            {/* Admin routes */}
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route path="overview" element={<AdminOverview />} />
+              <Route path="stations" element={<AdminStations />} />
+              <Route path="billing" element={<AdminBilling />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="rewards" element={<AdminRewards />} />
+              <Route path="redemptions" element={<AdminRedemptions />} />
+              <Route path="devices" element={<AdminDevices />} />
+              <Route path="settings" element={<AdminSettings />} />
+            </Route>
 
-          {/* Catch all */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+            {/* Catch all */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
