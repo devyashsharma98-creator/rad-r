@@ -10,6 +10,9 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+
 const navItems = [
   { icon: LayoutDashboard, label: "Overview", href: "/admin/overview" },
   { icon: Monitor, label: "Stations", href: "/admin/stations" },
@@ -31,6 +34,50 @@ const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
+    const withTimeout = async <T,>(promise: Promise<T>, ms: number): Promise<T> => {
+      return new Promise<T>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("timeout")), ms);
+        promise
+          .then((value) => {
+            clearTimeout(timer);
+            resolve(value);
+          })
+          .catch((error) => {
+            clearTimeout(timer);
+            reject(error);
+          });
+      });
+    };
+
+    const fetchRoles = async (session: Session) => {
+      try {
+        const { data, error } = await withTimeout(
+          supabase.from("user_roles").select("role").eq("user_id", session.user.id),
+          5000
+        );
+
+        if (!error && data) return data;
+      } catch {
+        // Fall through to direct REST fetch below.
+      }
+
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/user_roles?select=role&user_id=eq.${session.user.id}`,
+        {
+          headers: {
+            apikey: SUPABASE_PUBLISHABLE_KEY,
+            Authorization: `Bearer ${session.access_token}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("role_fetch_failed");
+      }
+
+      return response.json() as Promise<Array<{ role: string }>>;
+    };
+
     const verifyAccess = async (session: Session | null) => {
       setLoading(true);
       setUser(session?.user ?? null);
@@ -41,12 +88,11 @@ const AdminLayout = () => {
         return;
       }
 
-      const { data: roles, error } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", session.user.id);
+      let roles: Array<{ role: string }> | null = null;
 
-      if (error) {
+      try {
+        roles = await fetchRoles(session);
+      } catch (error) {
         toast({
           title: "Access check failed",
           description: "Unable to verify your admin access right now.",
