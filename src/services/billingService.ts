@@ -33,36 +33,6 @@ export async function getPendingBills(): Promise<Bill[]> {
 }
 
 /**
- * Get bills paid today with profile info
- */
-export async function getPaidBillsToday(): Promise<any[]> {
-    const today = new Date().toISOString().split("T")[0];
-    const { data, error } = await supabase
-        .from("bills")
-        .select("*, profiles(display_name, username), sessions(station_id, stations(name))")
-        .eq("status", "paid")
-        .gte("paid_at", today)
-        .order("paid_at", { ascending: false });
-
-    if (error) throw error;
-    return data || [];
-}
-
-/**
- * Get pending bills with profile info
- */
-export async function getPendingBillsWithInfo(): Promise<any[]> {
-    const { data, error } = await supabase
-        .from("bills")
-        .select("*, profiles(display_name, username), sessions(station_id, stations(name, station_type), started_at, ended_at)")
-        .eq("status", "pending")
-        .order("created_at", { ascending: false });
-
-    if (error) throw error;
-    return data || [];
-}
-
-/**
  * Get today's revenue
  */
 export async function getTodayRevenue(): Promise<number> {
@@ -75,6 +45,69 @@ export async function getTodayRevenue(): Promise<number> {
 
     if (error) throw error;
     return data?.reduce((sum, b) => sum + Number(b.amount), 0) || 0;
+}
+
+/**
+ * Get bills paid today with profile info (Manual Join)
+ */
+export async function getPaidBillsToday(): Promise<any[]> {
+    const today = new Date().toISOString().split("T")[0];
+    
+    // 1. Fetch bills
+    const { data: bills, error: bError } = await supabase
+        .from("bills")
+        .select("*, sessions(station_id, stations(name))")
+        .eq("status", "paid")
+        .gte("paid_at", today)
+        .order("paid_at", { ascending: false });
+
+    if (bError) throw bError;
+    if (!bills || bills.length === 0) return [];
+
+    // 2. Fetch profiles for these users
+    const userIds = Array.from(new Set(bills.map(b => b.user_id)));
+    const { data: profiles, error: pError } = await supabase
+        .from("profiles")
+        .select("user_id, display_name, username")
+        .in("user_id", userIds);
+
+    if (pError) throw pError;
+
+    // 3. Map together
+    return bills.map(bill => ({
+        ...bill,
+        profiles: profiles?.find(p => p.user_id === bill.user_id) || null
+    }));
+}
+
+/**
+ * Get pending bills with profile info (Manual Join)
+ */
+export async function getPendingBillsWithInfo(): Promise<any[]> {
+    // 1. Fetch bills
+    const { data: bills, error: bError } = await supabase
+        .from("bills")
+        .select("*, sessions(station_id, stations(name, station_type), started_at, ended_at)")
+        .eq("status", "pending")
+        .order("created_at", { ascending: false });
+
+    if (bError) throw bError;
+    if (!bills || bills.length === 0) return [];
+
+    // 2. Fetch profiles
+    const userIds = Array.from(new Set(bills.map(b => b.user_id)));
+    const { data: profiles, error: pError } = await supabase
+        .from("profiles")
+        .select("user_id, display_name, username")
+        .in("user_id", userIds);
+
+    if (pError) throw pError;
+
+    // 3. Map together
+    return bills.map(bill => ({
+        ...bill,
+        profiles: profiles?.find(p => p.user_id === bill.user_id) || null
+    }));
 }
 
 /**

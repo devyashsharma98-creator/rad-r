@@ -18,30 +18,79 @@ export interface Session {
     status: "running" | "paused" | "completed";
 }
 
-// Pricing tiers - pre-calculated for O(1) lookup
-const PRICING_TIERS: Record<string, { perMinute: number; coinRate: number }> = {
-    PC: { perMinute: 1.0, coinRate: 1 },
-    PS5: { perMinute: 1.5, coinRate: 1.5 },
-    Xbox: { perMinute: 1.5, coinRate: 1.5 },
-    VR: { perMinute: 2.5, coinRate: 2.0 },
-};
-
 // Active sessions cache
 const activeSessions = new Map<string, Session>();
 let timerInterval: ReturnType<typeof setInterval> | null = null;
 const listeners = new Set<(sessions: Session[]) => void>();
+let initialized = false;
 
 /**
- * Calculate bill with pre-computed rates - O(1)
+ * Fetch all running/paused sessions from DB to initialize local state (Manual Join)
+ */
+export async function fetchActiveSessions(): Promise<Session[]> {
+    // 1. Fetch sessions
+    const { data: sessionsData, error: sError } = await supabase
+        .from("sessions")
+        .select("*")
+        .in("status", ["running", "paused"]);
+
+    if (sError) throw sError;
+    if (!sessionsData || sessionsData.length === 0) {
+        activeSessions.clear();
+        initialized = true;
+        notifyListeners();
+        return [];
+    }
+
+    // 2. Fetch profiles
+    const userIds = Array.from(new Set(sessionsData.map(s => s.user_id)));
+    const { data: profiles, error: pError } = await supabase
+        .from("profiles")
+        .select("user_id, display_name, username")
+        .in("user_id", userIds);
+
+    if (pError) throw pError;
+
+    activeSessions.clear();
+    const sessions: Session[] = sessionsData.map(s => ({
+        id: s.id,
+        station_id: s.station_id,
+        user_id: s.user_id,
+        user_name: profiles?.find(p => p.user_id === s.user_id)?.display_name || 
+                   profiles?.find(p => p.user_id === s.user_id)?.username || "Gamer",
+        started_at: s.started_at,
+        paused_at: s.paused_at,
+        coins_earned: s.coins_earned || 0,
+        bill_amount: Number(s.bill_amount) || 0,
+        status: s.status as "running" | "paused",
+    }));
+
+    sessions.forEach(s => activeSessions.set(s.id, s));
+    
+    if (activeSessions.size > 0) {
+        startGlobalTimer();
+    }
+    
+    initialized = true;
+    notifyListeners();
+    return sessions;
+}
+
+/**
+ * Calculate bill using station's hourly rate
  */
 export function calculateBill(
     stationType: string,
-    durationMinutes: number
+    durationMinutes: number,
+    hourlyRate: number = 60
 ): { bill: number; coins: number } {
-    const tier = PRICING_TIERS[stationType] || PRICING_TIERS.PC;
+    const perMinute = hourlyRate / 60;
+    // Base coin rate is usually 1 coin per minute, can be adjusted by station type
+    const coinRate = stationType === "VR" ? 2 : 1;
+    
     return {
-        bill: Math.ceil(durationMinutes * tier.perMinute),
-        coins: Math.floor(durationMinutes * tier.coinRate),
+        bill: Math.ceil(durationMinutes * perMinute),
+        coins: Math.floor(durationMinutes * coinRate),
     };
 }
 
@@ -54,7 +103,6 @@ export function getDurationMinutes(startTime: Date, endTime: Date = new Date()):
 
 /**
  * Start session timer - single interval for all sessions
- * This is more efficient than having one interval per session
  */
 function startGlobalTimer(): void {
     if (timerInterval) return;
@@ -64,10 +112,8 @@ function startGlobalTimer(): void {
             stopGlobalTimer();
             return;
         }
-
-        // Notify all listeners with updated session data
         notifyListeners();
-    }, 1000); // Update every second
+    }, 1000);
 }
 
 function stopGlobalTimer(): void {
@@ -84,17 +130,18 @@ function notifyListeners(): void {
 
 /**
  * Subscribe to session updates
- * Uses Observer pattern for real-time updates
  */
 export function subscribeToSessions(
     callback: (sessions: Session[]) => void
 ): () => void {
     listeners.add(callback);
 
-    // Immediately send current state
-    callback(Array.from(activeSessions.values()));
+    if (!initialized) {
+        fetchActiveSessions().catch(console.error);
+    } else {
+        callback(Array.from(activeSessions.values()));
+    }
 
-    // Return unsubscribe function
     return () => {
         listeners.delete(callback);
         if (listeners.size === 0) {
@@ -126,7 +173,6 @@ export async function startSession(
     startGlobalTimer();
     notifyListeners();
 
-    // Persist to database
     const { error } = await supabase.from("sessions").insert({
         id: session.id,
         station_id: stationId,
@@ -140,7 +186,6 @@ export async function startSession(
         throw error;
     }
 
-    // Update station status
     await supabase.from("stations").update({
         current_session_id: session.id
     }).eq("id", stationId);
@@ -158,9 +203,16 @@ export async function endSession(
     const session = activeSessions.get(sessionId);
     if (!session) return null;
 
+    // Fetch station rate
+    const { data: station } = await supabase
+        .from("stations")
+        .select("hourly_rate")
+        .eq("id", session.station_id)
+        .single();
+
     const endedAt = new Date();
     const duration = getDurationMinutes(new Date(session.started_at), endedAt);
-    const { bill, coins } = calculateBill(stationType, duration);
+    const { bill, coins } = calculateBill(stationType, duration, Number(station?.hourly_rate) || 60);
 
     const completedSession: Session = {
         ...session,
@@ -173,7 +225,6 @@ export async function endSession(
     activeSessions.delete(sessionId);
     notifyListeners();
 
-    // Persist to database
     await supabase
         .from("sessions")
         .update({
@@ -184,7 +235,6 @@ export async function endSession(
         })
         .eq("id", sessionId);
 
-    // Clear station status
     await supabase.from("stations").update({
         current_session_id: null
     }).eq("id", session.station_id);
@@ -192,23 +242,14 @@ export async function endSession(
     return completedSession;
 }
 
-/**
- * Get session by ID - O(1)
- */
 export function getSessionById(id: string): Session | undefined {
     return activeSessions.get(id);
 }
 
-/**
- * Get all active sessions
- */
 export function getActiveSessions(): Session[] {
     return Array.from(activeSessions.values());
 }
 
-/**
- * Get session count - O(1)
- */
 export function getActiveSessionCount(): number {
     return activeSessions.size;
 }
