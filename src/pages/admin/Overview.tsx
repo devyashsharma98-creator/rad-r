@@ -3,6 +3,13 @@ import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { 
+  Monitor, DollarSign, Receipt, Gift, TrendingUp, Users, Zap, Clock,
+  AlertTriangle, CheckCircle, Play, Pause, ArrowRight, Loader2
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
+import { supabase } from "@/integrations/supabase/client";
 import {
   getAllStations,
   subscribeToSessions,
