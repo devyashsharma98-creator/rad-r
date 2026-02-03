@@ -49,31 +49,31 @@ const AdminSettings = () => {
             <CardContent className="space-y-6">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-sm text-muted-foreground">Cafe Name</label>
-                  <Input defaultValue="Arcade OS Gaming Zone" />
+                  <label htmlFor="cafe-name" className="text-sm text-muted-foreground">Cafe Name</label>
+                  <Input id="cafe-name" name="cafeName" defaultValue="Arcade OS Gaming Zone" />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm text-muted-foreground">Contact Phone</label>
-                  <Input defaultValue="+91 98765 43210" />
+                  <label htmlFor="contact-phone" className="text-sm text-muted-foreground">Contact Phone</label>
+                  <Input id="contact-phone" name="contactPhone" defaultValue="+91 98765 43210" />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm text-muted-foreground">Contact Email</label>
-                  <Input defaultValue="hello@arcadeos.com" />
+                  <label htmlFor="contact-email" className="text-sm text-muted-foreground">Contact Email</label>
+                  <Input id="contact-email" name="contactEmail" defaultValue="hello@arcadeos.com" />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm text-muted-foreground">Address</label>
-                  <Input defaultValue="123 Gaming Street, Tech City" />
+                  <label htmlFor="cafe-address" className="text-sm text-muted-foreground">Address</label>
+                  <Input id="cafe-address" name="cafeAddress" defaultValue="123 Gaming Street, Tech City" />
                 </div>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-sm text-muted-foreground">Opening Time</label>
-                  <Input type="time" defaultValue="10:00" />
+                  <label htmlFor="opening-time" className="text-sm text-muted-foreground">Opening Time</label>
+                  <Input id="opening-time" name="openingTime" type="time" defaultValue="10:00" />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm text-muted-foreground">Closing Time</label>
-                  <Input type="time" defaultValue="23:00" />
+                  <label htmlFor="closing-time" className="text-sm text-muted-foreground">Closing Time</label>
+                  <Input id="closing-time" name="closingTime" type="time" defaultValue="23:00" />
                 </div>
               </div>
 
@@ -97,23 +97,23 @@ const AdminSettings = () => {
             <CardContent className="space-y-6">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-sm text-muted-foreground">Coin Rate (per minute)</label>
-                  <Input type="number" defaultValue="1" />
+                  <label htmlFor="coin-rate" className="text-sm text-muted-foreground">Coin Rate (per minute)</label>
+                  <Input id="coin-rate" name="coinRate" type="number" defaultValue="1" />
                   <p className="text-xs text-muted-foreground">Coins earned per minute of playtime</p>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm text-muted-foreground">Signup Bonus</label>
-                  <Input type="number" defaultValue="50" />
+                  <label htmlFor="signup-bonus" className="text-sm text-muted-foreground">Signup Bonus</label>
+                  <Input id="signup-bonus" name="signupBonus" type="number" defaultValue="50" />
                   <p className="text-xs text-muted-foreground">Coins given on new registration</p>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm text-muted-foreground">Hourly Rate (₹)</label>
-                  <Input type="number" defaultValue="60" />
+                  <label htmlFor="hourly-rate" className="text-sm text-muted-foreground">Hourly Rate (₹)</label>
+                  <Input id="hourly-rate" name="hourlyRate" type="number" defaultValue="60" />
                   <p className="text-xs text-muted-foreground">Default billing rate per hour</p>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm text-muted-foreground">Overtime Multiplier</label>
-                  <Input type="number" step="0.1" defaultValue="1.5" />
+                  <label htmlFor="overtime-multiplier" className="text-sm text-muted-foreground">Overtime Multiplier</label>
+                  <Input id="overtime-multiplier" name="overtimeMultiplier" type="number" step="0.1" defaultValue="1.5" />
                   <p className="text-xs text-muted-foreground">Rate multiplier after session limit</p>
                 </div>
               </div>
@@ -139,43 +139,58 @@ const AdminSettings = () => {
               <div className="space-y-4">
                 <div className="flex items-center justify-between p-4 rounded-xl bg-secondary/30">
                   <div>
-                    <div className="font-medium">Power ON with Session Start</div>
-                    <div className="text-sm text-muted-foreground">
+                    <label htmlFor="power-on-session" className="font-medium">Power ON with Session Start</label>
+                    <div id="power-on-session-description" className="text-sm text-muted-foreground">
                       Automatically turn on station power when session starts
                     </div>
                   </div>
-                  <Switch defaultChecked />
+                  <Switch
+                    id="power-on-session"
+                    name="powerOnSession"
+                    defaultChecked
+                    aria-describedby="power-on-session-description"
+                  />
                 </div>
 
                 <div className="flex items-center justify-between p-4 rounded-xl bg-secondary/30">
                   <div>
-                    <div className="font-medium">Auto Power OFF</div>
-                    <div className="text-sm text-muted-foreground">
+                    <label htmlFor="auto-power-off" className="font-medium">Auto Power OFF</label>
+                    <div id="auto-power-off-description" className="text-sm text-muted-foreground">
                       Automatically turn off power when session ends
                     </div>
                   </div>
-                  <Switch defaultChecked />
+                  <Switch
+                    id="auto-power-off"
+                    name="autoPowerOff"
+                    defaultChecked
+                    aria-describedby="auto-power-off-description"
+                  />
                 </div>
 
                 <div className="flex items-center justify-between p-4 rounded-xl bg-secondary/30">
                   <div>
-                    <div className="font-medium">Allow Overtime</div>
-                    <div className="text-sm text-muted-foreground">
+                    <label htmlFor="allow-overtime" className="font-medium">Allow Overtime</label>
+                    <div id="allow-overtime-description" className="text-sm text-muted-foreground">
                       Allow sessions to continue past booked time
                     </div>
                   </div>
-                  <Switch defaultChecked />
+                  <Switch
+                    id="allow-overtime"
+                    name="allowOvertime"
+                    defaultChecked
+                    aria-describedby="allow-overtime-description"
+                  />
                 </div>
 
                 <div className="p-4 rounded-xl bg-secondary/30">
                   <div className="flex items-center justify-between mb-2">
-                    <div className="font-medium">Grace Period</div>
+                    <label htmlFor="grace-period" className="font-medium">Grace Period</label>
                   </div>
                   <div className="text-sm text-muted-foreground mb-3">
                     Time allowed after session ends before power OFF
                   </div>
-                  <Select defaultValue="5">
-                    <SelectTrigger className="w-40">
+                  <Select defaultValue="5" name="gracePeriod">
+                    <SelectTrigger id="grace-period" className="w-40">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-popover">

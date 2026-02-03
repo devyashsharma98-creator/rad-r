@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Outlet, Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { User } from "@supabase/supabase-js";
+import { type Session, User } from "@supabase/supabase-js";
 import {
   Gamepad2, LayoutDashboard, Gift, Trophy, BarChart3,
   History, LogOut, Menu, X, Coins, Users
@@ -34,35 +34,47 @@ const CustomerLayout = () => {
   const { notifications, unreadCount, markAsRead, clearAll } = useNotifications();
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        setUser(session?.user ?? null);
+    let isMounted = true;
 
-        if (!session?.user) {
-          navigate("/login");
-          return;
-        }
+    const loadSession = async (session: Session | null) => {
+      const sessionUser = session?.user ?? null;
+      if (!isMounted) return;
+      setUser(sessionUser);
 
-        // Fetch profile via service
-        try {
-          const profileData = await getProfileByUserId(session.user.id);
-          setProfile(profileData);
-        } catch (error) {
-          console.error("Error fetching profile:", error);
-        } finally {
+      if (!sessionUser) {
+        setProfile(null);
+        setLoading(false);
+        navigate("/login");
+        return;
+      }
+
+      try {
+        const profileData = await getProfileByUserId(sessionUser.id);
+        if (!isMounted) return;
+        setProfile(profileData);
+      } catch (error) {
+        console.error("Error fetching profile:", error);
+      } finally {
+        if (isMounted) {
           setLoading(false);
         }
       }
+    };
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (_event, session) => {
+        await loadSession(session);
+      }
     );
 
-    // Check initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) {
-        navigate("/login");
-      }
+      loadSession(session);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
   }, [navigate]);
 
   const handleLogout = async () => {

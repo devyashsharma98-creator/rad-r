@@ -67,9 +67,9 @@ const Referrals = () => {
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="p-4 rounded-xl bg-secondary/30 border border-border">
-                            <div className="text-sm font-medium mb-2 text-muted-foreground">Your Referral Link</div>
+                            <label htmlFor="referral-link" className="text-sm font-medium mb-2 text-muted-foreground">Your Referral Link</label>
                             <div className="flex gap-2">
-                                <Input value={referralLink} readOnly className="bg-background/50 font-mono" />
+                                <Input id="referral-link" name="referralLink" value={referralLink} readOnly className="bg-background/50 font-mono" />
                                 <Button onClick={copyToClipboard} size="icon" variant="outline">
                                     {copied ? <Check className="h-4 w-4 text-green-400" /> : <Copy className="h-4 w-4" />}
                                 </Button>

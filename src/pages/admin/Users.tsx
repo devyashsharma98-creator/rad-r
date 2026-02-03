@@ -125,7 +125,12 @@ const AdminUsers = () => {
       {/* Search */}
       <div className="relative max-w-md">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <label htmlFor="admin-users-search" className="sr-only">
+          Search users
+        </label>
         <Input
+          id="admin-users-search"
+          name="adminUsersSearch"
           placeholder="Search by name or username..."
           className="pl-10"
           value={searchQuery}
