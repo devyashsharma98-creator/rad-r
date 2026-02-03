@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +22,7 @@ const AdminBilling = () => {
   const [paidBills, setPaidBills] = useState<BillWithInfo[]>([]);
   const [todayRevenue, setTodayRevenue] = useState(0);
 
-  const fetchBillingData = async () => {
+  const fetchBillingData = useCallback(async () => {
     setLoading(true);
     try {
       const [pending, paid, revenue] = await Promise.all([
@@ -39,11 +39,11 @@ const AdminBilling = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     fetchBillingData();
-  }, []);
+  }, [fetchBillingData]);
 
   const handleMarkPaid = async (billId: string, method: string) => {
     try {

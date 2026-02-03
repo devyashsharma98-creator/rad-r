@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +25,7 @@ const AdminRewards = () => {
   const [isCreating, setIsCreating] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const fetchRewardsData = async () => {
+  const fetchRewardsData = useCallback(async () => {
     setLoading(true);
     try {
       const data = await getAllRewards(true);
@@ -36,11 +36,11 @@ const AdminRewards = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     fetchRewardsData();
-  }, []);
+  }, [fetchRewardsData]);
 
   const handleSave = async () => {
     if (!editReward?.name || !editReward.category) return;

@@ -5,7 +5,7 @@
  * @author Devyash Labs
  */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { startOfDay, endOfDay } from "@/lib/dateUtils";
 
 export function useStreak() {
@@ -15,12 +15,7 @@ export function useStreak() {
     const [freezeTokens, setFreezeTokens] = useState(2);
     const [lastLoginDate, setLastLoginDate] = useState<Date>(new Date());
 
-    useEffect(() => {
-        // Check for streak updates on mount
-        checkStreak();
-    }, []);
-
-    const checkStreak = () => {
+    const checkStreak = useCallback(() => {
         const now = new Date();
         const today = startOfDay(now);
         const lastLogin = startOfDay(lastLoginDate);
@@ -42,7 +37,12 @@ export function useStreak() {
                 // setCurrentStreak(0);
             }
         }
-    };
+    }, [freezeTokens, lastLoginDate]);
+
+    useEffect(() => {
+        // Check for streak updates on mount
+        checkStreak();
+    }, [checkStreak]);
 
     return {
         currentStreak,

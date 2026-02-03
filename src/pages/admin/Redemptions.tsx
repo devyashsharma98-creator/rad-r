@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +25,7 @@ const AdminRedemptions = () => {
   const [loading, setLoading] = useState(true);
   const [redemptions, setRedemptions] = useState<RedemptionWithInfo[]>([]);
 
-  const fetchRedemptionsData = async () => {
+  const fetchRedemptionsData = useCallback(async () => {
     setLoading(true);
     try {
       const data = await getAllRedemptions();
@@ -36,11 +36,11 @@ const AdminRedemptions = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     fetchRedemptionsData();
-  }, []);
+  }, [fetchRedemptionsData]);
 
   const handleStatusUpdate = async (redemption: RedemptionWithInfo, status: Redemption["status"]) => {
     try {

@@ -6,10 +6,8 @@
  * @description Uses efficient single-interval timer pattern
  */
 
-import { useState, useEffect, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Zap, Clock, Coins, Monitor, TrendingUp } from "lucide-react";
 import { useSessionTimer } from "@/hooks/useSessions";
 import { calculateBill, getDurationMinutes } from "@/services";
@@ -27,12 +25,9 @@ interface ActiveSessionProps {
 export function ActiveSession({ session }: ActiveSessionProps) {
     const elapsed = useSessionTimer(session?.startTime);
 
-    // Memoized bill calculation - recalculates only when elapsed changes
-    const { estimatedBill, estimatedCoins } = useMemo(() => {
-        if (!session) return { estimatedBill: 0, estimatedCoins: 0 };
-        const minutes = getDurationMinutes(session.startTime);
-        return calculateBill(session.stationType, minutes);
-    }, [session, elapsed]);
+    const { estimatedBill, estimatedCoins } = session
+        ? calculateBill(session.stationType, getDurationMinutes(session.startTime))
+        : { estimatedBill: 0, estimatedCoins: 0 };
 
     if (!session) {
         return (

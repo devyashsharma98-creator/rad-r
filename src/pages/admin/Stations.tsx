@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -41,7 +41,7 @@ const AdminStations = () => {
   const [processing, setProcessing] = useState(false);
 
   // Initial Data Fetch
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const [stationsData, profilesData] = await Promise.all([
         getAllStations(true),
@@ -59,7 +59,7 @@ const AdminStations = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     fetchData();
@@ -81,7 +81,7 @@ const AdminStations = () => {
       unsubscribeIot();
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [fetchData]);
 
   // Map sessions for easy lookup by station_id
   const sessionsMap = activeSessions.reduce((acc, s) => {

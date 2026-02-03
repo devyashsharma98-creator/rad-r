@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,7 +39,7 @@ const AdminUsers = () => {
   const [coinAdjustment, setCoinAdjustment] = useState({ amount: 0, reason: "" });
   const [adjusting, setAdjusting] = useState(false);
 
-  const fetchUsersData = async () => {
+  const fetchUsersData = useCallback(async () => {
     setLoading(true);
     try {
       const data = await getAdminUsers();
@@ -50,11 +50,11 @@ const AdminUsers = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     fetchUsersData();
-  }, []);
+  }, [fetchUsersData]);
 
   const filteredUsers = users.filter(
     (u) =>
