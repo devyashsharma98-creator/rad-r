@@ -44,8 +44,9 @@ const AdminUsers = () => {
     try {
       const data = await getAdminUsers();
       setUsers(data);
-    } catch (error: any) {
-      toast({ title: "Error loading users", description: error.message, variant: "destructive" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to load users.";
+      toast({ title: "Error loading users", description: message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -81,10 +82,11 @@ const AdminUsers = () => {
       setSelectedUser(null);
       setCoinAdjustment({ amount: 0, reason: "" });
       fetchUsersData();
-    } catch (error: any) {
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to adjust coins.";
       toast({
         title: "Error adjusting coins",
-        description: error.message,
+        description: message,
         variant: "destructive",
       });
     } finally {

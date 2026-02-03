@@ -55,6 +55,7 @@ export {
 // Redemption management
 export {
     type Redemption,
+    type RedemptionWithInfo,
     getPendingRedemptions,
     updateRedemptionStatus,
     getAllRedemptions,
@@ -63,6 +64,7 @@ export {
 // Billing management
 export {
     type Bill,
+    type BillWithInfo,
     getPendingBills,
     getTodayRevenue,
     markBillAsPaid,

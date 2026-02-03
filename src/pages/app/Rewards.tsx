@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Coins, Lock, Flame, Coffee, Zap, Pizza, Clock, Gift, Shirt, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import type { Profile } from "@/services";
 
 const rewards = [
   { id: 1, name: "Coffee", description: "Hot brewed coffee", coins: 100, category: "drinks", popular: true, icon: Coffee, stock: -1 },
@@ -21,7 +22,7 @@ const rewards = [
 ];
 
 const Rewards = () => {
-  const { profile } = useOutletContext<{ profile: any }>();
+  const { profile } = useOutletContext<{ profile: Profile | null }>();
   const { toast } = useToast();
   const [selectedReward, setSelectedReward] = useState<typeof rewards[0] | null>(null);
   const [activeTab, setActiveTab] = useState("all");

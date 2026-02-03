@@ -4,6 +4,7 @@
  */
 
 import { supabase } from "@/integrations/supabase/client";
+import type { Profile } from "./profileService";
 
 export interface Redemption {
     id: string;
@@ -17,10 +18,16 @@ export interface Redemption {
     } | null;
 }
 
+type ProfileSummary = Pick<Profile, "user_id" | "display_name" | "username">;
+
+export interface RedemptionWithInfo extends Redemption {
+    profiles?: ProfileSummary | null;
+}
+
 /**
  * Get pending redemptions (Manual Join)
  */
-export async function getPendingRedemptions(limit = 10): Promise<any[]> {
+export async function getPendingRedemptions(limit = 10): Promise<RedemptionWithInfo[]> {
     // 1. Fetch redemptions
     const { data: redemptions, error: rError } = await supabase
         .from("redemptions")
@@ -44,14 +51,14 @@ export async function getPendingRedemptions(limit = 10): Promise<any[]> {
     // 3. Map together
     return redemptions.map(redemption => ({
         ...redemption,
-        profiles: profiles?.find(p => p.user_id === redemption.user_id) || null
+        profiles: profiles?.find(p => p.user_id === redemption.user_id) || null,
     }));
 }
 
 /**
  * Get all redemptions with profiles and rewards (Manual Join)
  */
-export async function getAllRedemptions(): Promise<any[]> {
+export async function getAllRedemptions(): Promise<RedemptionWithInfo[]> {
     // 1. Fetch redemptions
     const { data: redemptions, error: rError } = await supabase
         .from("redemptions")
@@ -73,7 +80,7 @@ export async function getAllRedemptions(): Promise<any[]> {
     // 3. Map together
     return redemptions.map(redemption => ({
         ...redemption,
-        profiles: profiles?.find(p => p.user_id === redemption.user_id) || null
+        profiles: profiles?.find(p => p.user_id === redemption.user_id) || null,
     }));
 }
 

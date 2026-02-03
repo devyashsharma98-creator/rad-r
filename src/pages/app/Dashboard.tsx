@@ -7,6 +7,7 @@ import ActiveSession from "@/components/customer/ActiveSession";
 import StreakBanner from "@/components/customer/StreakBanner";
 import QuickActions from "@/components/customer/QuickActions";
 import { useStreak } from "@/hooks/useStreak";
+import type { Profile } from "@/services";
 
 const tierColors = {
   bronze: "text-orange-400",
@@ -22,6 +23,12 @@ const tierXP = {
   diamond: { min: 3500, max: 10000 },
 };
 
+type Tier = keyof typeof tierXP;
+type DashboardProfile = Profile & {
+  total_xp?: number;
+  total_playtime_minutes?: number;
+};
+
 const missions = [
   { name: "Play 30 mins today", reward: 50, progress: 15, target: 30, unit: "min" },
   { name: "Play 1 hour today", reward: 100, progress: 15, target: 60, unit: "min" },
@@ -29,12 +36,11 @@ const missions = [
 ];
 
 const Dashboard = () => {
-  const { profile } = useOutletContext<{ profile: any }>();
+  const { profile } = useOutletContext<{ profile: DashboardProfile | null }>();
   const { currentStreak, longestStreak, freezeTokens } = useStreak();
 
-  const tier = profile?.tier || "bronze";
+  const tier = (profile?.tier ?? "bronze") as Tier;
   const totalXP = profile?.total_xp || 0;
-  // @ts-ignore
   const currentTierRange = tierXP[tier] || tierXP.bronze;
   const xpProgress = ((totalXP - currentTierRange.min) / (currentTierRange.max - currentTierRange.min)) * 100;
   const xpToNext = currentTierRange.max - totalXP;

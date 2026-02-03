@@ -11,14 +11,15 @@ import {
   getPaidBillsToday,
   markBillAsPaid,
   getTodayRevenue,
-  getDurationMinutes
+  getDurationMinutes,
+  type BillWithInfo
 } from "@/services";
 
 const AdminBilling = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
-  const [pendingBills, setPendingBills] = useState<any[]>([]);
-  const [paidBills, setPaidBills] = useState<any[]>([]);
+  const [pendingBills, setPendingBills] = useState<BillWithInfo[]>([]);
+  const [paidBills, setPaidBills] = useState<BillWithInfo[]>([]);
   const [todayRevenue, setTodayRevenue] = useState(0);
 
   const fetchBillingData = async () => {
@@ -32,8 +33,9 @@ const AdminBilling = () => {
       setPendingBills(pending);
       setPaidBills(paid);
       setTodayRevenue(revenue);
-    } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to load billing data.";
+      toast({ title: "Error", description: message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -51,8 +53,9 @@ const AdminBilling = () => {
         description: `Bill marked as paid via ${method}`,
       });
       fetchBillingData();
-    } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to record payment.";
+      toast({ title: "Error", description: message, variant: "destructive" });
     }
   };
 

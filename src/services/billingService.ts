@@ -4,6 +4,7 @@
  */
 
 import { supabase } from "@/integrations/supabase/client";
+import type { Profile } from "./profileService";
 
 export interface Bill {
     id: string;
@@ -14,6 +15,25 @@ export interface Bill {
     payment_method?: string;
     paid_at?: string;
     created_at: string;
+}
+
+type ProfileSummary = Pick<Profile, "user_id" | "display_name" | "username">;
+
+interface SessionStationInfo {
+    name: string | null;
+    station_type?: string | null;
+}
+
+interface SessionInfo {
+    station_id: string | null;
+    started_at?: string | null;
+    ended_at?: string | null;
+    stations?: SessionStationInfo | null;
+}
+
+export interface BillWithInfo extends Bill {
+    sessions?: SessionInfo | null;
+    profiles?: ProfileSummary | null;
 }
 
 /**
@@ -50,7 +70,7 @@ export async function getTodayRevenue(): Promise<number> {
 /**
  * Get bills paid today with profile info (Manual Join)
  */
-export async function getPaidBillsToday(): Promise<any[]> {
+export async function getPaidBillsToday(): Promise<BillWithInfo[]> {
     const today = new Date().toISOString().split("T")[0];
     
     // 1. Fetch bills
@@ -76,14 +96,15 @@ export async function getPaidBillsToday(): Promise<any[]> {
     // 3. Map together
     return bills.map(bill => ({
         ...bill,
-        profiles: profiles?.find(p => p.user_id === bill.user_id) || null
+        amount: Number(bill.amount),
+        profiles: profiles?.find(p => p.user_id === bill.user_id) || null,
     }));
 }
 
 /**
  * Get pending bills with profile info (Manual Join)
  */
-export async function getPendingBillsWithInfo(): Promise<any[]> {
+export async function getPendingBillsWithInfo(): Promise<BillWithInfo[]> {
     // 1. Fetch bills
     const { data: bills, error: bError } = await supabase
         .from("bills")
@@ -106,7 +127,8 @@ export async function getPendingBillsWithInfo(): Promise<any[]> {
     // 3. Map together
     return bills.map(bill => ({
         ...bill,
-        profiles: profiles?.find(p => p.user_id === bill.user_id) || null
+        amount: Number(bill.amount),
+        profiles: profiles?.find(p => p.user_id === bill.user_id) || null,
     }));
 }
 

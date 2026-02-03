@@ -117,8 +117,9 @@ const AdminStations = () => {
       });
       setActionDialog(null);
       setSelectedUserId("");
-    } catch (error: any) {
-      toast({ title: "Failed to start", description: error.message, variant: "destructive" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to start session.";
+      toast({ title: "Failed to start", description: message, variant: "destructive" });
     } finally {
       setProcessing(false);
     }
@@ -148,8 +149,9 @@ const AdminStations = () => {
         description: "Bill generated and device shutting down.",
       });
       setActionDialog(null);
-    } catch (error: any) {
-      toast({ title: "Failed to end", description: error.message, variant: "destructive" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to end session.";
+      toast({ title: "Failed to end", description: message, variant: "destructive" });
     } finally {
       setProcessing(false);
     }

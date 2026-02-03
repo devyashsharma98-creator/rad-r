@@ -9,7 +9,8 @@ import { useToast } from "@/hooks/use-toast";
 import {
   getAllRedemptions,
   updateRedemptionStatus,
-  type Redemption
+  type Redemption,
+  type RedemptionWithInfo
 } from "@/services";
 
 const statusConfig = {
@@ -22,15 +23,16 @@ const statusConfig = {
 const AdminRedemptions = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
-  const [redemptions, setRedemptions] = useState<any[]>([]);
+  const [redemptions, setRedemptions] = useState<RedemptionWithInfo[]>([]);
 
   const fetchRedemptionsData = async () => {
     setLoading(true);
     try {
       const data = await getAllRedemptions();
       setRedemptions(data);
-    } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to load redemptions.";
+      toast({ title: "Error", description: message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -40,7 +42,7 @@ const AdminRedemptions = () => {
     fetchRedemptionsData();
   }, []);
 
-  const handleStatusUpdate = async (redemption: any, status: Redemption["status"]) => {
+  const handleStatusUpdate = async (redemption: RedemptionWithInfo, status: Redemption["status"]) => {
     try {
       await updateRedemptionStatus(redemption.id, status);
       toast({
@@ -48,8 +50,9 @@ const AdminRedemptions = () => {
         description: `${redemption.rewards?.name} for ${redemption.profiles?.display_name || redemption.profiles?.username}`,
       });
       fetchRedemptionsData();
-    } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to update redemption.";
+      toast({ title: "Error", description: message, variant: "destructive" });
     }
   };
 

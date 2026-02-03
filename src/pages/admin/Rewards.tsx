@@ -30,8 +30,9 @@ const AdminRewards = () => {
     try {
       const data = await getAllRewards(true);
       setRewards(data);
-    } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to load rewards.";
+      toast({ title: "Error", description: message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -54,8 +55,9 @@ const AdminRewards = () => {
       setEditReward(null);
       setIsCreating(false);
       fetchRewardsData();
-    } catch (error: any) {
-      toast({ title: "Error saving reward", description: error.message, variant: "destructive" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to save reward.";
+      toast({ title: "Error saving reward", description: message, variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -72,8 +74,9 @@ const AdminRewards = () => {
         variant: "destructive",
       });
       fetchRewardsData();
-    } catch (error: any) {
-      toast({ title: "Error deleting reward", description: error.message, variant: "destructive" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to delete reward.";
+      toast({ title: "Error deleting reward", description: message, variant: "destructive" });
     }
   };
 
@@ -81,8 +84,9 @@ const AdminRewards = () => {
     try {
       await toggleRewardStatus(id, enabled);
       fetchRewardsData();
-    } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to update reward.";
+      toast({ title: "Error", description: message, variant: "destructive" });
     }
   };
 
@@ -229,7 +233,7 @@ const AdminRewards = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-sm text-muted-foreground">Category</label>
-                  <Select value={editReward.category} onValueChange={(v: any) => setEditReward({ ...editReward, category: v })}>
+                  <Select value={editReward.category} onValueChange={(value) => setEditReward({ ...editReward, category: value as Reward["category"] })}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>

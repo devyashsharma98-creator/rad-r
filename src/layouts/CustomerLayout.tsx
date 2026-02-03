@@ -21,14 +21,14 @@ const navItems = [
   { icon: History, label: "History", href: "/app/history" },
 ];
 
-import { getProfileByUserId } from "@/services";
+import { getProfileByUserId, type Profile } from "@/services";
 
 const CustomerLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
   const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { notifications, unreadCount, markAsRead, clearAll } = useNotifications();

@@ -41,10 +41,13 @@ const Login = () => {
       });
 
       navigate("/app/dashboard");
-    } catch (error: any) {
+    } catch (error) {
+      const message = error instanceof Error
+        ? error.message
+        : "Please check your credentials and try again.";
       toast({
         title: "Login failed",
-        description: error.message || "Please check your credentials and try again.",
+        description: message,
         variant: "destructive",
       });
     } finally {
@@ -77,10 +80,11 @@ const Login = () => {
       });
 
       navigate("/app/dashboard");
-    } catch (error: any) {
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Please try again.";
       toast({
         title: "Signup failed",
-        description: error.message || "Please try again.",
+        description: message,
         variant: "destructive",
       });
     } finally {
@@ -183,10 +187,11 @@ const Login = () => {
       });
 
       navigate(role === "customer" ? "/app/dashboard" : "/admin/overview");
-    } catch (error: any) {
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Please try again.";
       toast({
         title: "Demo login failed",
-        description: error.message || "Please try again.",
+        description: message,
         variant: "destructive",
       });
     } finally {
