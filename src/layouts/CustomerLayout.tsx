@@ -48,16 +48,13 @@ const CustomerLayout = () => {
         return;
       }
 
+      setLoading(false);
       try {
         const profileData = await getProfileByUserId(sessionUser.id);
         if (!isMounted) return;
         setProfile(profileData);
       } catch (error) {
         console.error("Error fetching profile:", error);
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
       }
     };
 
