@@ -5,44 +5,128 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Coins, Lock, Flame, Coffee, Zap, Pizza, Clock, Gift, Shirt, Check } from "lucide-react";
+import { Coins, Lock, Flame, Coffee, Zap, Pizza, Clock, Gift, Shirt, Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { useRewards } from "@/hooks/useRewards";
+import { supabase } from "@/integrations/supabase/client";
 import type { Profile } from "@/services";
+import type { Reward } from "@/services/rewardsService";
+import type { User } from "@supabase/supabase-js";
 
-const rewards = [
-  { id: 1, name: "Coffee", description: "Hot brewed coffee", coins: 100, category: "drinks", popular: true, icon: Coffee, stock: -1 },
-  { id: 2, name: "Energy Drink", description: "Red Bull or Monster", coins: 150, category: "drinks", popular: true, icon: Zap, stock: 50 },
-  { id: 3, name: "Sandwich", description: "Grilled chicken sandwich", coins: 200, category: "snacks", popular: false, icon: Gift, stock: 30 },
-  { id: 4, name: "Pizza Slice", description: "Cheesy pepperoni slice", coins: 180, category: "snacks", popular: true, icon: Pizza, stock: 20 },
-  { id: 5, name: "30 Min Bonus", description: "Extra 30 minutes playtime", coins: 300, category: "playtime", popular: true, icon: Clock, stock: -1 },
-  { id: 6, name: "1 Hour Bonus", description: "Extra 1 hour playtime", coins: 500, category: "playtime", popular: false, icon: Clock, stock: -1 },
-  { id: 7, name: "Gaming Mousepad", description: "RGB gaming mousepad", coins: 1000, category: "merch", popular: false, icon: Gift, stock: 10 },
-  { id: 8, name: "Arcade T-Shirt", description: "Exclusive Arcade OS tee", coins: 2000, category: "merch", popular: false, icon: Shirt, stock: 5 },
-];
+// Icon mapping for reward categories
+const categoryIcons: Record<string, React.ElementType> = {
+  drinks: Coffee,
+  snacks: Pizza,
+  playtime: Clock,
+  merch: Shirt,
+};
+
+const getRewardIcon = (category: string): React.ElementType => {
+  return categoryIcons[category] || Gift;
+};
 
 const Rewards = () => {
-  const { profile } = useOutletContext<{ profile: Profile | null }>();
+  const { profile, user } = useOutletContext<{ profile: Profile | null; user: User | null }>();
   const { toast } = useToast();
-  const [selectedReward, setSelectedReward] = useState<typeof rewards[0] | null>(null);
+  const { data: dbRewards, isLoading: rewardsLoading } = useRewards();
+  const [selectedReward, setSelectedReward] = useState<Reward | null>(null);
   const [activeTab, setActiveTab] = useState("all");
+  const [isRedeeming, setIsRedeeming] = useState(false);
 
   const coinBalance = profile?.coin_balance || 0;
 
   const filteredRewards = activeTab === "all"
-    ? rewards
-    : rewards.filter((r) => r.category === activeTab);
+    ? (dbRewards || [])
+    : (dbRewards || []).filter((r) => r.category === activeTab);
 
-  const handleRedeem = () => {
-    if (!selectedReward) return;
+  const handleRedeem = async () => {
+    if (!selectedReward || !user || !profile) return;
 
-    // This would be a real Supabase mutation
-    toast({
-      title: "Redemption submitted! 🎉",
-      description: `Your ${selectedReward.name} request is pending approval.`,
-    });
-    setSelectedReward(null);
+    if (coinBalance < selectedReward.coin_cost) {
+      toast({
+        title: "Not enough coins",
+        description: `You need ${selectedReward.coin_cost - coinBalance} more coins.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsRedeeming(true);
+
+    try {
+      // 1. Create redemption record
+      const { error: redeemError } = await supabase
+        .from("redemptions")
+        .insert({
+          reward_id: selectedReward.id,
+          user_id: user.id,
+          status: "pending",
+        });
+
+      if (redeemError) throw redeemError;
+
+      // 2. Deduct coins from profile
+      const newBalance = coinBalance - selectedReward.coin_cost;
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({ coin_balance: newBalance })
+        .eq("user_id", user.id);
+
+      if (profileError) throw profileError;
+
+      // 3. Record the transaction
+      const { error: txError } = await supabase
+        .from("transactions")
+        .insert({
+          user_id: user.id,
+          type: "spend",
+          amount: -selectedReward.coin_cost,
+          balance_after: newBalance,
+          reference_type: "redemption",
+          description: `Redeemed ${selectedReward.name} for ${selectedReward.coin_cost} coins`,
+        });
+
+      if (txError) throw txError;
+
+      // 4. Update stock if not unlimited
+      if (selectedReward.stock_count > 0) {
+        await supabase
+          .from("rewards")
+          .update({ stock_count: selectedReward.stock_count - 1 })
+          .eq("id", selectedReward.id);
+      }
+
+      // Update local profile balance (will refresh on next query)
+      if (profile) {
+        profile.coin_balance = newBalance;
+      }
+
+      toast({
+        title: "Redemption submitted! 🎉",
+        description: `Your ${selectedReward.name} request is pending approval. ${selectedReward.coin_cost} coins deducted.`,
+      });
+
+      setSelectedReward(null);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Something went wrong";
+      toast({
+        title: "Redemption failed",
+        description: message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsRedeeming(false);
+    }
   };
+
+  if (rewardsLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -70,11 +154,20 @@ const Rewards = () => {
         </TabsList>
       </Tabs>
 
+      {/* Empty state */}
+      {filteredRewards.length === 0 && (
+        <div className="text-center py-12 text-muted-foreground">
+          <Gift className="w-12 h-12 mx-auto mb-4 opacity-30" />
+          <p>No rewards available in this category</p>
+        </div>
+      )}
+
       {/* Rewards grid */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {filteredRewards.map((reward) => {
-          const canAfford = coinBalance >= reward.coins;
-          const inStock = reward.stock === -1 || reward.stock > 0;
+          const canAfford = coinBalance >= reward.coin_cost;
+          const inStock = reward.stock_count === -1 || reward.stock_count > 0;
+          const RewardIcon = getRewardIcon(reward.category);
 
           return (
             <Card
@@ -87,7 +180,7 @@ const Rewards = () => {
               onClick={() => canAfford && inStock && setSelectedReward(reward)}
             >
               {/* Popular badge */}
-              {reward.popular && (
+              {reward.is_popular && (
                 <Badge className="absolute -top-2 -right-2 bg-primary/90 text-primary-foreground">
                   <Flame className="w-3 h-3 mr-1" />
                   Hot
@@ -100,7 +193,7 @@ const Rewards = () => {
                   "w-14 h-14 rounded-xl flex items-center justify-center mb-4",
                   canAfford ? "bg-primary/10" : "bg-muted"
                 )}>
-                  <reward.icon className={cn(
+                  <RewardIcon className={cn(
                     "w-7 h-7",
                     canAfford ? "text-primary" : "text-muted-foreground"
                   )} />
@@ -115,14 +208,14 @@ const Rewards = () => {
                   <div className="flex items-center gap-1">
                     <Coins className={cn("w-5 h-5", canAfford ? "text-primary" : "text-muted-foreground")} />
                     <span className={cn("font-bold text-lg", canAfford ? "text-primary" : "text-muted-foreground")}>
-                      {reward.coins}
+                      {reward.coin_cost}
                     </span>
                   </div>
                   {!inStock ? (
                     <Badge variant="destructive">Out of stock</Badge>
                   ) : (
                     <span className="text-xs text-muted-foreground">
-                      {reward.stock === -1 ? "Unlimited" : `${reward.stock} left`}
+                      {reward.stock_count === -1 ? "Unlimited" : `${reward.stock_count} left`}
                     </span>
                   )}
                 </div>
@@ -131,7 +224,7 @@ const Rewards = () => {
                 {!canAfford && (
                   <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
                     <Lock className="w-4 h-4" />
-                    <span>Need {reward.coins - coinBalance} more coins</span>
+                    <span>Need {reward.coin_cost - coinBalance} more coins</span>
                   </div>
                 )}
               </CardContent>
@@ -141,7 +234,7 @@ const Rewards = () => {
       </div>
 
       {/* Confirmation Dialog */}
-      <Dialog open={!!selectedReward} onOpenChange={() => setSelectedReward(null)}>
+      <Dialog open={!!selectedReward} onOpenChange={() => !isRedeeming && setSelectedReward(null)}>
         <DialogContent className="glass-card">
           <DialogHeader>
             <DialogTitle>Confirm Redemption</DialogTitle>
@@ -150,7 +243,10 @@ const Rewards = () => {
             <div className="space-y-4">
               <div className="flex items-center gap-4 p-4 rounded-xl bg-secondary/30">
                 <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <selectedReward.icon className="w-6 h-6 text-primary" />
+                  {(() => {
+                    const Icon = getRewardIcon(selectedReward.category);
+                    return <Icon className="w-6 h-6 text-primary" />;
+                  })()}
                 </div>
                 <div>
                   <div className="font-semibold">{selectedReward.name}</div>
@@ -162,23 +258,32 @@ const Rewards = () => {
                 <span className="text-muted-foreground">Cost</span>
                 <div className="flex items-center gap-2">
                   <Coins className="w-5 h-5 text-primary" />
-                  <span className="font-bold text-primary">{selectedReward.coins}</span>
+                  <span className="font-bold text-primary">{selectedReward.coin_cost}</span>
                 </div>
               </div>
 
               <div className="flex justify-between items-center p-4 rounded-xl bg-muted">
                 <span className="text-muted-foreground">Balance after</span>
-                <span className="font-bold">{coinBalance - selectedReward.coins} coins</span>
+                <span className="font-bold">{coinBalance - selectedReward.coin_cost} coins</span>
               </div>
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setSelectedReward(null)}>
+            <Button variant="outline" onClick={() => setSelectedReward(null)} disabled={isRedeeming}>
               Cancel
             </Button>
-            <Button onClick={handleRedeem} className="neon-glow">
-              <Check className="w-4 h-4 mr-2" />
-              Confirm Redemption
+            <Button onClick={handleRedeem} className="neon-glow" disabled={isRedeeming}>
+              {isRedeeming ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Processing...
+                </>
+              ) : (
+                <>
+                  <Check className="w-4 h-4 mr-2" />
+                  Confirm Redemption
+                </>
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>

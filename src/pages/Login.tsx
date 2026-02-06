@@ -171,14 +171,38 @@ const Login = () => {
           toast({
             title: `Demo ${role} account created! 🎮`,
             description: role === "customer"
-              ? "Welcome! You've received 50 bonus coins."
+              ? "Welcome! You've received 500 demo coins."
               : "Welcome, Admin! You now have full access.",
           });
+
+          // Give demo customer extra coins to test rewards
+          if (role === "customer" && signUpData.user) {
+            await supabase
+              .from("profiles")
+              .update({ coin_balance: 500 })
+              .eq("user_id", signUpData.user.id);
+          }
 
           navigate(role === "customer" ? "/app/dashboard" : "/admin/overview");
           return;
         }
         throw error;
+      }
+
+      // Top up demo customer if balance is low (for testing rewards)
+      if (role === "customer" && data.user) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("coin_balance")
+          .eq("user_id", data.user.id)
+          .single();
+
+        if (profile && (profile.coin_balance || 0) < 200) {
+          await supabase
+            .from("profiles")
+            .update({ coin_balance: 500 })
+            .eq("user_id", data.user.id);
+        }
       }
 
       toast({
