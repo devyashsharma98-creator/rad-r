@@ -41,7 +41,7 @@ export function useSessionDetails(session: Session | undefined, stationType = "P
     return useMemo(() => {
         if (!session) return null;
 
-        const durationMinutes = getDurationMinutes(session.startTime);
+        const durationMinutes = getDurationMinutes(new Date(session.started_at));
         const { bill, coins } = calculateBill(stationType, durationMinutes);
 
         return {

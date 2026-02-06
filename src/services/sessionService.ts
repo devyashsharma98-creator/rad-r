@@ -23,6 +23,57 @@ const activeSessions = new Map<string, Session>();
 let timerInterval: ReturnType<typeof setInterval> | null = null;
 const listeners = new Set<(sessions: Session[]) => void>();
 let initialized = false;
+let realtimeChannel: ReturnType<typeof supabase.channel> | null = null;
+
+/**
+ * Initialize Supabase Realtime subscription for sessions
+ * Syncs local cache when sessions change from other tabs/devices
+ */
+function initRealtimeSync(): void {
+    if (realtimeChannel) return;
+
+    realtimeChannel = supabase
+        .channel("sessions-realtime")
+        .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "sessions" },
+            (payload) => {
+                const record = payload.new as Record<string, unknown> | null;
+                const oldRecord = payload.old as Record<string, unknown> | null;
+
+                if (payload.eventType === "INSERT" || payload.eventType === "UPDATE") {
+                    if (record) {
+                        const status = record.status as string;
+                        const id = record.id as string;
+
+                        if (status === "running" || status === "paused") {
+                            // Add or update in cache (only if we don't already have it from optimistic update)
+                            if (!activeSessions.has(id)) {
+                                activeSessions.set(id, {
+                                    id,
+                                    station_id: record.station_id as string,
+                                    user_id: record.user_id as string,
+                                    started_at: record.started_at as string,
+                                    paused_at: record.paused_at as string | undefined,
+                                    coins_earned: (record.coins_earned as number) || 0,
+                                    bill_amount: Number(record.bill_amount) || 0,
+                                    status: status as "running" | "paused",
+                                });
+                                startGlobalTimer();
+                            }
+                        } else if (status === "completed") {
+                            activeSessions.delete(id);
+                        }
+                        notifyListeners();
+                    }
+                } else if (payload.eventType === "DELETE" && oldRecord) {
+                    activeSessions.delete(oldRecord.id as string);
+                    notifyListeners();
+                }
+            }
+        )
+        .subscribe();
+}
 
 /**
  * Fetch all running/paused sessions from DB to initialize local state (Manual Join)
@@ -136,6 +187,9 @@ export function subscribeToSessions(
 ): () => void {
     listeners.add(callback);
 
+    // Start realtime sync on first subscriber
+    initRealtimeSync();
+
     if (!initialized) {
         fetchActiveSessions().catch(console.error);
     } else {
@@ -146,6 +200,11 @@ export function subscribeToSessions(
         listeners.delete(callback);
         if (listeners.size === 0) {
             stopGlobalTimer();
+            // Clean up realtime when no listeners
+            if (realtimeChannel) {
+                supabase.removeChannel(realtimeChannel);
+                realtimeChannel = null;
+            }
         }
     };
 }
@@ -238,6 +297,41 @@ export async function endSession(
     await supabase.from("stations").update({
         current_session_id: null
     }).eq("id", session.station_id);
+
+    // Create bill record for the billing page
+    await supabase.from("bills").insert({
+        user_id: session.user_id,
+        session_id: sessionId,
+        amount: bill,
+        status: "pending",
+    });
+
+    // Award coins to user profile
+    if (coins > 0) {
+        const { data: profile } = await supabase
+            .from("profiles")
+            .select("coin_balance")
+            .eq("user_id", session.user_id)
+            .single();
+
+        const newBalance = (profile?.coin_balance || 0) + coins;
+
+        await supabase
+            .from("profiles")
+            .update({ coin_balance: newBalance })
+            .eq("user_id", session.user_id);
+
+        // Record the transaction
+        await supabase.from("transactions").insert({
+            user_id: session.user_id,
+            type: "earn",
+            amount: coins,
+            balance_after: newBalance,
+            reference_type: "session",
+            reference_id: sessionId,
+            description: `Earned ${coins} coins from ${duration} min session`,
+        });
+    }
 
     return completedSession;
 }

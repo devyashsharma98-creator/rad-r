@@ -174,7 +174,7 @@ export function getRewardsByCategory(category: Reward["category"]): Reward[] {
  * Get popular rewards
  */
 export function getPopularRewards(): Reward[] {
-    return allRewardsSorted.filter((r) => r.isPopular);
+    return allRewardsSorted.filter((r) => r.is_popular);
 }
 
 /**

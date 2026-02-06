@@ -64,7 +64,7 @@ export function usePopularRewards() {
 
     const popular = useMemo(() => {
         if (!rewards) return [];
-        return rewards.filter((r) => r.isPopular);
+        return rewards.filter((r) => r.is_popular);
     }, [rewards]);
 
     return { data: popular, ...rest };
@@ -89,7 +89,7 @@ export function useRedeemReward() {
                 .insert({
                     reward_id: rewardId,
                     user_id: userId,
-                    status: "PENDING",
+                    status: "pending",
                 })
                 .select()
                 .single();
@@ -120,12 +120,12 @@ export function useUpsertReward() {
                     id: reward.id,
                     name: reward.name,
                     description: reward.description,
-                    coin_cost: reward.coinCost,
+                    coin_cost: reward.coin_cost,
                     category: reward.category,
-                    image_url: reward.imageUrl,
-                    stock: reward.stock,
-                    is_popular: reward.isPopular,
-                    is_enabled: reward.isEnabled ?? true,
+                    image_url: reward.image_url,
+                    stock_count: reward.stock_count,
+                    is_popular: reward.is_popular,
+                    is_enabled: reward.is_enabled ?? true,
                 })
                 .select()
                 .single();

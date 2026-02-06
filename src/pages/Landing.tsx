@@ -151,7 +151,7 @@ const Landing = () => {
               <Link to="/login" className="hover:text-foreground transition-colors">Login</Link>
             </div>
             <div className="text-sm text-muted-foreground text-center md:text-right">
-              © 2024 RAD ROOM. All rights reserved.
+              © {new Date().getFullYear()} RAD ROOM. All rights reserved.
             </div>
           </div>
         </div>
