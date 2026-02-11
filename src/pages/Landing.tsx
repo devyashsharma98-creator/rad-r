@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Gamepad2, Gift, MapPin, ChevronRight, Zap, Trophy, Users } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Gamepad2, Gift, MapPin, ChevronRight, Zap, Trophy, Users, Clock, ArrowRight } from "lucide-react";
 import { LiveStatusBar } from "@/components/landing/LiveStatusBar";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { RewardsTeaser } from "@/components/landing/RewardsTeaser";
@@ -11,6 +12,27 @@ import { SplineScene } from "@/components/landing/SplineScene";
 const Landing = () => {
   return (
     <div className="min-h-screen bg-background">
+      {/* Pre-Launch Banner */}
+      <div className="bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 border-b border-primary/30">
+        <div className="container mx-auto px-4 py-3">
+          <div className="flex items-center justify-center gap-4 flex-wrap">
+            <Badge className="bg-primary text-primary-foreground">
+              <Clock className="w-3 h-3 mr-1" />
+              Coming Soon
+            </Badge>
+            <span className="text-sm">
+              Pre-register now for <span className="font-bold text-primary">100 bonus coins</span> + VIP early access!
+            </span>
+            <Button asChild size="sm" variant="outline" className="border-primary/50 text-primary hover:bg-primary/10">
+              <Link to="/pre-register">
+                Join Waitlist
+                <ArrowRight className="w-4 h-4 ml-1" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+
       {/* Live Status Bar */}
       <LiveStatusBar />
 
@@ -29,9 +51,9 @@ const Landing = () => {
                     className="h-16 md:h-20 logo-glow"
                   />
                 </div>
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
-                  <Zap className="w-4 h-4 text-primary" />
-                  <span className="text-sm font-medium text-primary">Now Open 24/7</span>
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/30">
+                  <Zap className="w-4 h-4 text-accent" />
+                  <span className="text-sm font-medium text-accent">Pre-Registration Open</span>
                 </div>
                 <h1 className="text-5xl md:text-7xl font-black tracking-tight">
                   <span className="gradient-text">PLAY.</span>
@@ -41,30 +63,30 @@ const Landing = () => {
                   <span className="text-accent">DOMINATE.</span>
                 </h1>
                 <p className="text-xl text-muted-foreground max-w-md">
-                  Earn coins per minute. Redeem snacks. Unlock ranks.
-                  The ultimate gaming cafe rewards experience.
+                  Join the waitlist and earn 100 bonus coins before we open. 
+                  Be first to experience the ultimate gaming cafe.
                 </p>
               </div>
 
               {/* CTAs */}
               <div className="flex flex-wrap gap-4">
                 <Button asChild size="lg" className="neon-glow text-lg px-8 py-6">
-                  <Link to="/login">
+                  <Link to="/pre-register">
                     <Gamepad2 className="mr-2 h-5 w-5" />
-                    Enter Arena
+                    Get Early Access
                   </Link>
                 </Button>
                 <Button asChild variant="outline" size="lg" className="text-lg px-8 py-6">
-                  <Link to="/rewards-preview">
-                    <Gift className="mr-2 h-5 w-5" />
-                    View Rewards
+                  <Link to="/challenges">
+                    <Trophy className="mr-2 h-5 w-5" />
+                    Earn Coins
                   </Link>
                 </Button>
                 <Button asChild variant="ghost" size="lg" className="text-lg px-8 py-6">
-                  <a href="#stations">
-                    <MapPin className="mr-2 h-5 w-5" />
-                    Check Live Seats
-                  </a>
+                  <Link to="/waitlist">
+                    <Users className="mr-2 h-5 w-5" />
+                    View Leaderboard
+                  </Link>
                 </Button>
               </div>
 
@@ -72,15 +94,15 @@ const Landing = () => {
               <div className="flex gap-8 pt-4">
                 <div className="space-y-1">
                   <div className="text-3xl font-bold text-foreground">100+</div>
-                  <div className="text-sm text-muted-foreground">Active Gamers</div>
+                  <div className="text-sm text-muted-foreground">Pre-Registered</div>
                 </div>
                 <div className="space-y-1">
-                  <div className="text-3xl font-bold text-accent">50K+</div>
-                  <div className="text-sm text-muted-foreground">Coins Earned</div>
+                  <div className="text-3xl font-bold text-accent">10K+</div>
+                  <div className="text-sm text-muted-foreground">Coins Reserved</div>
                 </div>
                 <div className="space-y-1">
-                  <div className="text-3xl font-bold text-primary">24/7</div>
-                  <div className="text-sm text-muted-foreground">Always Open</div>
+                  <div className="text-3xl font-bold text-primary">30</div>
+                  <div className="text-sm text-muted-foreground">Days to Launch</div>
                 </div>
               </div>
             </div>

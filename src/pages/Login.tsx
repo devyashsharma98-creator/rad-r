@@ -94,8 +94,8 @@ const Login = () => {
 
   const handleDemoLogin = async (role: "customer" | "owner") => {
     const credentials = {
-      customer: { email: "demo@customer.arcade", password: "demo123456" },
-      owner: { email: "demo@owner.arcade", password: "demo123456" },
+      customer: { email: "demo+customer@radroom.app", password: "demo123456" },
+      owner: { email: "demo+owner@radroom.app", password: "demo123456" },
     };
 
     const { email, password } = credentials[role];
@@ -135,83 +135,104 @@ const Login = () => {
 
     try {
       // Try to sign in first
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
-      if (error) {
-        // If user doesn't exist, create the demo account
-        if (error.message.includes("Invalid login credentials")) {
-          const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              emailRedirectTo: window.location.origin,
-              data: {
-                username: role === "customer" ? "DemoGamer" : "ArcadeOwner",
-                display_name: role === "customer" ? "Demo Gamer" : "Arcade Owner",
-              },
-            },
-          });
+      // If login successful, proceed
+      if (!signInError && signInData.user) {
+        // Top up demo customer if balance is low (for testing rewards)
+        if (role === "customer") {
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("coin_balance")
+            .eq("id", signInData.user.id)
+            .single();
 
-          if (signUpError) throw signUpError;
-
-          // For owner, we need to add admin role
-          if (role === "owner" && signUpData.user) {
-            const { error: roleError } = await supabase
-              .from("user_roles")
-              .insert({ user_id: signUpData.user.id, role: "admin" });
-
-            if (roleError) {
-              console.error("Failed to set admin role:", roleError);
-            }
-          }
-
-          toast({
-            title: `Demo ${role} account created! 🎮`,
-            description: role === "customer"
-              ? "Welcome! You've received 500 demo coins."
-              : "Welcome, Admin! You now have full access.",
-          });
-
-          // Give demo customer extra coins to test rewards
-          if (role === "customer" && signUpData.user) {
+          if (profile && (profile.coin_balance || 0) < 200) {
             await supabase
               .from("profiles")
               .update({ coin_balance: 500 })
-              .eq("user_id", signUpData.user.id);
+              .eq("id", signInData.user.id);
           }
+        }
 
+        toast({
+          title: `Welcome back, Demo ${role === "customer" ? "Gamer" : "Owner"}!`,
+          description: "Signed in successfully.",
+        });
+
+        navigate(role === "customer" ? "/app/dashboard" : "/admin/overview");
+        return;
+      }
+
+      // If user doesn't exist or invalid credentials, create the demo account
+      console.log("Creating demo account...", role);
+      
+      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            username: role === "customer" ? "DemoGamer" : "ArcadeOwner",
+            display_name: role === "customer" ? "Demo Gamer" : "Arcade Owner",
+            role: role,
+          },
+        },
+      });
+
+      if (signUpError) {
+        // If user already exists but we got here, try signing in again
+        if (signUpError.message.includes("User already registered")) {
+          const { data: retryData, error: retryError } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
+          
+          if (retryError) throw retryError;
+          
+          toast({
+            title: `Welcome back, Demo ${role === "customer" ? "Gamer" : "Owner"}!`,
+            description: "Signed in successfully.",
+          });
+          
           navigate(role === "customer" ? "/app/dashboard" : "/admin/overview");
           return;
         }
-        throw error;
+        throw signUpError;
       }
 
-      // Top up demo customer if balance is low (for testing rewards)
-      if (role === "customer" && data.user) {
-        const { data: profile } = await supabase
+      // Account created successfully
+      if (signUpData.user) {
+        // Wait a moment for the trigger to create the profile
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        // Update the profile with demo data
+        const { error: updateError } = await supabase
           .from("profiles")
-          .select("coin_balance")
-          .eq("user_id", data.user.id)
-          .single();
+          .update({ 
+            coin_balance: role === "customer" ? 500 : 0,
+            display_name: role === "customer" ? "Demo Gamer" : "Demo Owner",
+            username: role === "customer" ? "DemoGamer" : "DemoOwner"
+          })
+          .eq("id", signUpData.user.id);
 
-        if (profile && (profile.coin_balance || 0) < 200) {
-          await supabase
-            .from("profiles")
-            .update({ coin_balance: 500 })
-            .eq("user_id", data.user.id);
+        if (updateError) {
+          console.error("Failed to update profile:", updateError);
         }
+
+        toast({
+          title: `Demo ${role} account created! 🎮`,
+          description: role === "customer"
+            ? "Welcome! You've received 500 demo coins."
+            : "Welcome, Owner! You now have full access.",
+        });
+
+        navigate(role === "customer" ? "/app/dashboard" : "/admin/overview");
       }
-
-      toast({
-        title: `Welcome back, Demo ${role === "customer" ? "Gamer" : "Owner"}!`,
-        description: "Signed in successfully.",
-      });
-
-      navigate(role === "customer" ? "/app/dashboard" : "/admin/overview");
     } catch (error) {
+      console.error("Demo login error:", error);
       const message = error instanceof Error ? error.message : "Please try again.";
       toast({
         title: "Demo login failed",

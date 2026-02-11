@@ -12,6 +12,9 @@ const Landing = lazy(() => import("./pages/Landing"));
 const Login = lazy(() => import("./pages/Login"));
 const RewardsPreview = lazy(() => import("./pages/RewardsPreview"));
 const Events = lazy(() => import("./pages/Events"));
+const PreRegister = lazy(() => import("./pages/PreRegister"));
+const Waitlist = lazy(() => import("./pages/Waitlist"));
+const Challenges = lazy(() => import("./pages/Challenges"));
 
 // Customer pages
 const CustomerLayout = lazy(() => import("./layouts/CustomerLayout"));
@@ -64,6 +67,9 @@ const App = () => (
               <Route path="/login" element={<Login />} />
               <Route path="/rewards-preview" element={<RewardsPreview />} />
               <Route path="/events" element={<Events />} />
+              <Route path="/pre-register" element={<PreRegister />} />
+              <Route path="/waitlist" element={<Waitlist />} />
+              <Route path="/challenges" element={<Challenges />} />
 
               {/* Customer app routes — auth handled inside CustomerLayout */}
               <Route path="/app" element={<CustomerLayout />}>

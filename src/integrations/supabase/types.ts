@@ -56,6 +56,53 @@ export type Database = {
         }
         Relationships: []
       }
+      activity_feed: {
+        Row: {
+          city: string | null
+          country: string | null
+          created_at: string | null
+          description: string | null
+          id: string
+          is_public: boolean | null
+          metadata: Json | null
+          title: string
+          type: string
+          user_id: string | null
+        }
+        Insert: {
+          city?: string | null
+          country?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_public?: boolean | null
+          metadata?: Json | null
+          title: string
+          type: string
+          user_id?: string | null
+        }
+        Update: {
+          city?: string | null
+          country?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_public?: boolean | null
+          metadata?: Json | null
+          title?: string
+          type?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_feed_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "pre_registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bills: {
         Row: {
           amount: number
@@ -293,6 +340,282 @@ export type Database = {
           },
         ]
       }
+      launch_config: {
+        Row: {
+          data_type: string | null
+          description: string | null
+          id: string
+          key: string
+          updated_at: string | null
+          updated_by: string | null
+          value: string
+        }
+        Insert: {
+          data_type?: string | null
+          description?: string | null
+          id?: string
+          key: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value: string
+        }
+        Update: {
+          data_type?: string | null
+          description?: string | null
+          id?: string
+          key?: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "launch_config_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          channel: string
+          clicked_at: string | null
+          content: string | null
+          created_at: string | null
+          delivered_at: string | null
+          error_message: string | null
+          id: string
+          opened_at: string | null
+          retry_count: number | null
+          scheduled_at: string | null
+          sent_at: string | null
+          status: string | null
+          subject: string | null
+          template_data: Json | null
+          template_id: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          channel: string
+          clicked_at?: string | null
+          content?: string | null
+          created_at?: string | null
+          delivered_at?: string | null
+          error_message?: string | null
+          id?: string
+          opened_at?: string | null
+          retry_count?: number | null
+          scheduled_at?: string | null
+          sent_at?: string | null
+          status?: string | null
+          subject?: string | null
+          template_data?: Json | null
+          template_id?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          channel?: string
+          clicked_at?: string | null
+          content?: string | null
+          created_at?: string | null
+          delivered_at?: string | null
+          error_message?: string | null
+          id?: string
+          opened_at?: string | null
+          retry_count?: number | null
+          scheduled_at?: string | null
+          sent_at?: string | null
+          status?: string | null
+          subject?: string | null
+          template_data?: Json | null
+          template_id?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "pre_registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pre_launch_challenges: {
+        Row: {
+          badge_url: string | null
+          cooldown_hours: number | null
+          created_at: string | null
+          description: string | null
+          difficulty: string | null
+          end_date: string | null
+          icon_name: string | null
+          id: string
+          is_active: boolean | null
+          is_repeatable: boolean | null
+          max_repeats: number | null
+          requirement_count: number | null
+          requirement_type: string | null
+          reward_coins: number | null
+          reward_xp: number | null
+          sort_order: number | null
+          start_date: string | null
+          title: string
+          type: string
+        }
+        Insert: {
+          badge_url?: string | null
+          cooldown_hours?: number | null
+          created_at?: string | null
+          description?: string | null
+          difficulty?: string | null
+          end_date?: string | null
+          icon_name?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_repeatable?: boolean | null
+          max_repeats?: number | null
+          requirement_count?: number | null
+          requirement_type?: string | null
+          reward_coins?: number | null
+          reward_xp?: number | null
+          sort_order?: number | null
+          start_date?: string | null
+          title: string
+          type: string
+        }
+        Update: {
+          badge_url?: string | null
+          cooldown_hours?: number | null
+          created_at?: string | null
+          description?: string | null
+          difficulty?: string | null
+          end_date?: string | null
+          icon_name?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_repeatable?: boolean | null
+          max_repeats?: number | null
+          requirement_count?: number | null
+          requirement_type?: string | null
+          reward_coins?: number | null
+          reward_xp?: number | null
+          sort_order?: number | null
+          start_date?: string | null
+          title?: string
+          type?: string
+        }
+        Relationships: []
+      }
+      pre_registrations: {
+        Row: {
+          bonus_coins: number | null
+          challenge_count: number | null
+          city: string | null
+          converted_at: string | null
+          country: string | null
+          created_at: string | null
+          email: string
+          email_sent_at: string | null
+          email_verified: boolean | null
+          id: string
+          ip_address: unknown
+          last_active_at: string | null
+          name: string
+          notify_methods: Json | null
+          phone: string | null
+          phone_verified: boolean | null
+          position: number
+          referral_code: string
+          referral_count: number | null
+          referred_by: string | null
+          sms_sent_at: string | null
+          social_shares: number | null
+          source: string | null
+          status: string | null
+          total_coins_earned: number | null
+          updated_at: string | null
+          user_agent: string | null
+          username: string | null
+          utm_campaign: string | null
+        }
+        Insert: {
+          bonus_coins?: number | null
+          challenge_count?: number | null
+          city?: string | null
+          converted_at?: string | null
+          country?: string | null
+          created_at?: string | null
+          email: string
+          email_sent_at?: string | null
+          email_verified?: boolean | null
+          id?: string
+          ip_address?: unknown
+          last_active_at?: string | null
+          name: string
+          notify_methods?: Json | null
+          phone?: string | null
+          phone_verified?: boolean | null
+          position: number
+          referral_code: string
+          referral_count?: number | null
+          referred_by?: string | null
+          sms_sent_at?: string | null
+          social_shares?: number | null
+          source?: string | null
+          status?: string | null
+          total_coins_earned?: number | null
+          updated_at?: string | null
+          user_agent?: string | null
+          username?: string | null
+          utm_campaign?: string | null
+        }
+        Update: {
+          bonus_coins?: number | null
+          challenge_count?: number | null
+          city?: string | null
+          converted_at?: string | null
+          country?: string | null
+          created_at?: string | null
+          email?: string
+          email_sent_at?: string | null
+          email_verified?: boolean | null
+          id?: string
+          ip_address?: unknown
+          last_active_at?: string | null
+          name?: string
+          notify_methods?: Json | null
+          phone?: string | null
+          phone_verified?: boolean | null
+          position?: number
+          referral_code?: string
+          referral_count?: number | null
+          referred_by?: string | null
+          sms_sent_at?: string | null
+          social_shares?: number | null
+          source?: string | null
+          status?: string | null
+          total_coins_earned?: number | null
+          updated_at?: string | null
+          user_agent?: string | null
+          username?: string | null
+          utm_campaign?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pre_registrations_referred_by_fkey"
+            columns: ["referred_by"]
+            isOneToOne: false
+            referencedRelation: "pre_registrations"
+            referencedColumns: ["referral_code"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -480,6 +803,56 @@ export type Database = {
           },
         ]
       }
+      social_shares: {
+        Row: {
+          clicked: boolean | null
+          clicked_at: string | null
+          conversions: number | null
+          created_at: string | null
+          id: string
+          ip_address: unknown
+          platform: string
+          referrer_code: string | null
+          shared_url: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          clicked?: boolean | null
+          clicked_at?: string | null
+          conversions?: number | null
+          created_at?: string | null
+          id?: string
+          ip_address?: unknown
+          platform: string
+          referrer_code?: string | null
+          shared_url: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          clicked?: boolean | null
+          clicked_at?: string | null
+          conversions?: number | null
+          created_at?: string | null
+          id?: string
+          ip_address?: unknown
+          platform?: string
+          referrer_code?: string | null
+          shared_url?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_shares_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "pre_registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stations: {
         Row: {
           created_at: string | null
@@ -611,6 +984,69 @@ export type Database = {
           },
         ]
       }
+      user_challenges: {
+        Row: {
+          challenge_id: string
+          claim_attempts: number | null
+          completed: boolean | null
+          completed_at: string | null
+          created_at: string | null
+          id: string
+          last_claim_at: string | null
+          progress: number | null
+          reward_claimed: boolean | null
+          reward_claimed_at: string | null
+          target: number
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          challenge_id: string
+          claim_attempts?: number | null
+          completed?: boolean | null
+          completed_at?: string | null
+          created_at?: string | null
+          id?: string
+          last_claim_at?: string | null
+          progress?: number | null
+          reward_claimed?: boolean | null
+          reward_claimed_at?: string | null
+          target: number
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          challenge_id?: string
+          claim_attempts?: number | null
+          completed?: boolean | null
+          completed_at?: string | null
+          created_at?: string | null
+          id?: string
+          last_claim_at?: string | null
+          progress?: number | null
+          reward_claimed?: boolean | null
+          reward_claimed_at?: string | null
+          target?: number
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_challenges_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "pre_launch_challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_challenges_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "pre_registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_missions: {
         Row: {
           completed_at: string | null
@@ -672,9 +1108,33 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      pre_launch_stats: {
+        Row: {
+          challenges_completed: number | null
+          referral_signups: number | null
+          registrations_today: number | null
+          total_coins_distributed: number | null
+          total_registrations: number | null
+          total_social_shares: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      complete_challenge: {
+        Args: { p_challenge_id: string; p_user_id: string }
+        Returns: boolean
+      }
+      get_waitlist_status: {
+        Args: { p_user_id: string }
+        Returns: {
+          current_position: number
+          referrals_needed: number
+          tier: string
+          tier_benefits: string
+          total_registrations: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -683,6 +1143,10 @@ export type Database = {
         Returns: boolean
       }
       is_staff_or_admin: { Args: { _user_id: string }; Returns: boolean }
+      redeem_reward_atomic: {
+        Args: { p_reward_id: string; p_user_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "staff" | "customer"
