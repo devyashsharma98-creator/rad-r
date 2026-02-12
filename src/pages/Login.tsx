@@ -192,6 +192,20 @@ const Login = () => {
           
           if (retryError) throw retryError;
           
+          // If owner, ensure admin role exists
+          if (role === "owner" && retryData.user) {
+            const { error: roleError } = await supabase
+              .from("user_roles")
+              .upsert({ user_id: retryData.user.id, role: "admin" });
+            
+            if (roleError) {
+              console.error("Failed to set admin role:", roleError);
+            }
+            
+            // Wait for role to be committed before navigating
+            await new Promise(resolve => setTimeout(resolve, 500));
+          }
+          
           toast({
             title: `Welcome back, Demo ${role === "customer" ? "Gamer" : "Owner"}!`,
             description: "Signed in successfully.",
@@ -220,6 +234,20 @@ const Login = () => {
 
         if (updateError) {
           console.error("Failed to update profile:", updateError);
+        }
+
+        // For owner, add admin role to user_roles table
+        if (role === "owner") {
+          const { error: roleError } = await supabase
+            .from("user_roles")
+            .insert({ user_id: signUpData.user.id, role: "admin" });
+          
+          if (roleError) {
+            console.error("Failed to set admin role:", roleError);
+          }
+          
+          // Wait for role to be committed before navigating
+          await new Promise(resolve => setTimeout(resolve, 500));
         }
 
         toast({
