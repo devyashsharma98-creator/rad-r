@@ -297,7 +297,7 @@ const CustomerLayout = () => {
       {/* Main content */}
       <div className="flex-1 flex flex-col min-h-screen">
         {/* Mobile header */}
-        <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-lg border-b border-border lg:hidden">
+        <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-lg border-b border-border lg:hidden">
           <div className="flex items-center justify-between p-4">
             <div className="flex items-center gap-2">
               <Button
@@ -346,7 +346,7 @@ const CustomerLayout = () => {
         </div>
 
         {/* Page content */}
-        <main id="main-content" className="flex-1 p-4 md:p-6 pb-28 lg:pb-6">
+        <main id="main-content" className="flex-1 p-4 md:p-6 pt-16 pb-28 lg:pb-6">
           <Outlet context={{ user, profile, isLoadingProfile }} />
         </main>
 
