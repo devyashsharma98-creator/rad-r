@@ -1,0 +1,95 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e2]:
+  - region "Notifications (F8)":
+    - list
+  - region "Notifications alt+T"
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - link "RAD ROOM" [ref=e6] [cursor=pointer]:
+          - /url: /
+          - img "RAD ROOM" [ref=e7]
+        - generic [ref=e8]:
+          - img [ref=e9]
+          - text: Coming Soon
+    - main [ref=e12]:
+      - generic [ref=e14]:
+        - generic [ref=e15]:
+          - generic [ref=e16]:
+            - generic [ref=e17]: 🎮 Pre-Registration Open
+            - heading "Be the First to PLAY." [level=1] [ref=e18]:
+              - text: Be the First to
+              - generic [ref=e19]: PLAY.
+            - paragraph [ref=e20]: Pre-register now and get 100 bonus coins + early access when we launch!
+          - generic [ref=e21]:
+            - generic [ref=e23]:
+              - img [ref=e25]
+              - generic [ref=e29]:
+                - generic [ref=e30]: 100 Coins
+                - generic [ref=e31]: Free on signup
+            - generic [ref=e33]:
+              - img [ref=e35]
+              - generic [ref=e41]:
+                - generic [ref=e42]: VIP Status
+                - generic [ref=e43]: Top 100 get VIP
+            - generic [ref=e45]:
+              - img [ref=e47]
+              - generic [ref=e52]:
+                - generic [ref=e53]: Refer & Earn
+                - generic [ref=e54]: 100 coins/friend
+            - generic [ref=e56]:
+              - img [ref=e58]
+              - generic [ref=e60]:
+                - generic [ref=e61]: Early Access
+                - generic [ref=e62]: Play before others
+          - generic [ref=e63]:
+            - generic [ref=e66]: 0 gamers registered
+            - generic [ref=e68]: Limited spots available
+        - generic [ref=e70]:
+          - generic [ref=e71]:
+            - heading "Pre-Register Now" [level=3] [ref=e72]
+            - paragraph [ref=e73]: Join the waitlist and secure your bonus coins
+          - generic [ref=e75]:
+            - generic [ref=e76]:
+              - generic [ref=e77]: Full Name *
+              - textbox "Full Name required" [ref=e78]:
+                - /placeholder: Enter your name
+                - text: Performance Test
+            - generic [ref=e79]:
+              - generic [ref=e80]: Email Address *
+              - textbox "Email Address required" [ref=e81]:
+                - /placeholder: you@example.com
+                - text: perf-test-1770886728428@example.com
+            - generic [ref=e82]:
+              - text: Phone Number
+              - textbox "Phone Number" [ref=e83]:
+                - /placeholder: +91 98765 43210
+            - generic [ref=e84]:
+              - text: Referral Code (Optional)
+              - textbox "Referral Code (Optional)" [ref=e85]:
+                - /placeholder: RAD-XXXXXX
+            - button "Get Early Access" [ref=e86] [cursor=pointer]:
+              - img
+              - text: Get Early Access
+            - paragraph [ref=e87]: By registering, you agree to receive updates about RAD ROOM. Unsubscribe anytime.
+    - generic [ref=e91]:
+      - generic [ref=e92]: "Launching In:"
+      - generic [ref=e93]:
+        - generic [ref=e94]:
+          - generic [ref=e95]: "16"
+          - generic [ref=e96]: Days
+        - generic [ref=e97]: ":"
+        - generic [ref=e98]:
+          - generic [ref=e99]: "9"
+          - generic [ref=e100]: Hours
+        - generic [ref=e101]: ":"
+        - generic [ref=e102]:
+          - generic [ref=e103]: "30"
+          - generic [ref=e104]: Mins
+        - generic [ref=e105]: ":"
+        - generic [ref=e106]:
+          - generic [ref=e107]: "59"
+          - generic [ref=e108]: Secs
+```
