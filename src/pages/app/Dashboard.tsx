@@ -2,7 +2,8 @@ import { useOutletContext } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Coins, Clock, Trophy, Gift, Star, Target } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Coins, Clock, Trophy, Gift, Star, Target, Loader2 } from "lucide-react";
 import ActiveSession from "@/components/customer/ActiveSession";
 import StreakBanner from "@/components/customer/StreakBanner";
 import QuickActions from "@/components/customer/QuickActions";
@@ -36,14 +37,73 @@ const missions = [
 ];
 
 const Dashboard = () => {
-  const { profile } = useOutletContext<{ profile: DashboardProfile | null }>();
+  const { profile, isLoadingProfile } = useOutletContext<{ 
+    profile: DashboardProfile | null;
+    isLoadingProfile?: boolean;
+  }>();
   const { currentStreak, longestStreak, freezeTokens } = useStreak();
 
+  const isLoading = isLoadingProfile || !profile;
   const tier = (profile?.tier ?? "bronze") as Tier;
   const totalXP = profile?.total_xp || 0;
   const currentTierRange = tierXP[tier] || tierXP.bronze;
   const xpProgress = ((totalXP - currentTierRange.min) / (currentTierRange.max - currentTierRange.min)) * 100;
   const xpToNext = currentTierRange.max - totalXP;
+
+  // Loading State
+  if (isLoading) {
+    return (
+      <div className="space-y-6 animate-fade-in">
+        {/* Skeleton Player HUD Header */}
+        <div className="flex flex-col lg:flex-row gap-6">
+          <Card className="flex-1 glass-card border-border">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-4">
+                <Skeleton className="w-16 h-16 rounded-2xl" />
+                <div className="flex-1 space-y-3">
+                  <Skeleton className="h-6 w-48" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-3 w-3/4" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="glass-card border-border">
+            <CardContent className="p-6 flex items-center gap-4">
+              <Skeleton className="w-14 h-14 rounded-2xl" />
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-8 w-16" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            <Card className="glass-card border-border">
+              <CardContent className="p-6 flex items-center justify-center h-32">
+                <Loader2 className="w-8 h-8 animate-spin text-primary" />
+              </CardContent>
+            </Card>
+            <div className="grid grid-cols-2 gap-4">
+              <Skeleton className="h-24" />
+              <Skeleton className="h-24" />
+            </div>
+          </div>
+          <div className="space-y-6">
+            <Skeleton className="h-32" />
+            <div className="grid grid-cols-2 gap-4">
+              <Skeleton className="h-24" />
+              <Skeleton className="h-24" />
+              <Skeleton className="h-24" />
+              <Skeleton className="h-24" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 animate-fade-in">

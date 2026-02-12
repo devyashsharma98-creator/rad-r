@@ -25,6 +25,7 @@ export function useRewards() {
         queryFn: () => getAllRewards(),
         staleTime: 60000, // 1 minute
         refetchOnWindowFocus: true,
+        retry: 0,
     });
 }
 

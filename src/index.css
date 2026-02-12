@@ -27,7 +27,7 @@
 
     /* Muted */
     --muted: 240 10% 15%;
-    --muted-foreground: 240 5% 55%;
+    --muted-foreground: 240 5% 75%;
 
     /* Accent: Neon Cyan */
     --accent: 187 100% 42%;
@@ -56,7 +56,7 @@
     --status-running: 187 100% 42%;
 
     /* Glass effect */
-    --glass-bg: 240 10% 8% / 0.7;
+    --glass-bg: 240 10% 8% / 0.9;
     --glass-border: 0 0% 100% / 0.1;
 
     /* Sidebar */

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -259,6 +260,7 @@ export default function PreRegister() {
           </div>
         </header>
 
+        <main id="main-content">
         <div className="container mx-auto px-4 py-12">
           <div className="max-w-2xl mx-auto">
             {/* Success Card */}
@@ -395,6 +397,7 @@ export default function PreRegister() {
             </div>
           </div>
         </div>
+        </main>
       </div>
     );
   }
@@ -415,6 +418,7 @@ export default function PreRegister() {
         </div>
       </header>
 
+      <main id="main-content">
       <div className="container mx-auto px-4 py-12">
         <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
           {/* Left: Info */}
@@ -503,31 +507,40 @@ export default function PreRegister() {
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Full Name *</label>
+                    <Label htmlFor="full-name" className="text-sm font-medium">
+                      Full Name <span aria-label="required" className="text-destructive">*</span>
+                    </Label>
                     <Input
+                      id="full-name"
                       placeholder="Enter your name"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       className="bg-secondary/30"
                       required
+                      aria-required="true"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Email Address *</label>
+                    <Label htmlFor="email" className="text-sm font-medium">
+                      Email Address <span aria-label="required" className="text-destructive">*</span>
+                    </Label>
                     <Input
+                      id="email"
                       type="email"
                       placeholder="you@example.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       className="bg-secondary/30"
                       required
+                      aria-required="true"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Phone Number</label>
+                    <Label htmlFor="phone" className="text-sm font-medium">Phone Number</Label>
                     <Input
+                      id="phone"
                       type="tel"
                       placeholder="+91 98765 43210"
                       value={formData.phone}
@@ -537,8 +550,9 @@ export default function PreRegister() {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Referral Code (Optional)</label>
+                    <Label htmlFor="referral-code" className="text-sm font-medium">Referral Code (Optional)</Label>
                     <Input
+                      id="referral-code"
                       placeholder="RAD-XXXXXX"
                       value={formData.referralCode}
                       onChange={(e) => setFormData({ ...formData, referralCode: e.target.value })}
@@ -577,6 +591,7 @@ export default function PreRegister() {
           </div>
         </div>
       </div>
+      </main>
 
       {/* Countdown Footer */}
       <div className="border-t border-border/50 mt-12">

@@ -225,7 +225,7 @@ const AdminUsers = () => {
                   <div className="flex items-center gap-3 flex-1">
                     <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-xl">
                       {user.avatar_url ? (
-                        <img src={user.avatar_url} alt="" className="w-full h-full rounded-full object-cover" />
+                        <img src={user.avatar_url} alt={`${user.display_name || user.username || "User"}'s avatar`} className="w-full h-full rounded-full object-cover" />
                       ) : (
                         "🎮"
                       )}

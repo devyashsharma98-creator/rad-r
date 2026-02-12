@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,6 +12,7 @@ import { useRewards } from "@/hooks/useRewards";
 import { supabase } from "@/integrations/supabase/client";
 import type { Profile } from "@/services";
 import type { Reward } from "@/services/rewardsService";
+import { redeemReward, validateRedemption } from "@/services/redemptionService";
 import type { User } from "@supabase/supabase-js";
 
 // Icon mapping for reward categories
@@ -29,12 +30,17 @@ const getRewardIcon = (category: string): React.ElementType => {
 const Rewards = () => {
   const { profile, user } = useOutletContext<{ profile: Profile | null; user: User | null }>();
   const { toast } = useToast();
-  const { data: dbRewards, isLoading: rewardsLoading } = useRewards();
+  const { data: dbRewards, isLoading: rewardsLoading, isError: rewardsError, refetch } = useRewards();
   const [selectedReward, setSelectedReward] = useState<Reward | null>(null);
   const [activeTab, setActiveTab] = useState("all");
   const [isRedeeming, setIsRedeeming] = useState(false);
+  const [optimisticBalance, setOptimisticBalance] = useState<number | null>(null);
 
-  const coinBalance = profile?.coin_balance || 0;
+  useEffect(() => {
+    setOptimisticBalance(null);
+  }, [profile?.coin_balance]);
+
+  const coinBalance = optimisticBalance ?? profile?.coin_balance ?? 0;
 
   const filteredRewards = activeTab === "all"
     ? (dbRewards || [])
@@ -43,10 +49,12 @@ const Rewards = () => {
   const handleRedeem = async () => {
     if (!selectedReward || !user || !profile) return;
 
-    if (coinBalance < selectedReward.coin_cost) {
+    // Pre-validation check before attempting redemption
+    const validation = validateRedemption(selectedReward, coinBalance);
+    if (validation.valid === false) {
       toast({
-        title: "Not enough coins",
-        description: `You need ${selectedReward.coin_cost - coinBalance} more coins.`,
+        title: "Cannot redeem",
+        description: validation.error,
         variant: "destructive",
       });
       return;
@@ -55,52 +63,33 @@ const Rewards = () => {
     setIsRedeeming(true);
 
     try {
-      // 1. Create redemption record
-      const { error: redeemError } = await supabase
-        .from("redemptions")
-        .insert({
-          reward_id: selectedReward.id,
-          user_id: user.id,
-          status: "pending",
+      // Use the new redemption service with transaction safety
+      const result = await redeemReward(selectedReward.id, user.id);
+
+      if (result.success === false) {
+        // Handle specific error codes with user-friendly messages
+        let errorMessage = result.error;
+        if (result.code === "CONCURRENT_MODIFICATION") {
+          errorMessage = "Someone else just redeemed this reward. Please refresh and try again.";
+        } else if (result.code === "OUT_OF_STOCK") {
+          errorMessage = "This reward just went out of stock.";
+        } else if (result.code === "INSUFFICIENT_COINS") {
+          errorMessage = "You don't have enough coins for this reward.";
+        }
+
+        toast({
+          title: "Redemption failed",
+          description: errorMessage,
+          variant: "destructive",
         });
-
-      if (redeemError) throw redeemError;
-
-      // 2. Deduct coins from profile
-      const newBalance = coinBalance - selectedReward.coin_cost;
-      const { error: profileError } = await supabase
-        .from("profiles")
-        .update({ coin_balance: newBalance })
-        .eq("user_id", user.id);
-
-      if (profileError) throw profileError;
-
-      // 3. Record the transaction
-      const { error: txError } = await supabase
-        .from("transactions")
-        .insert({
-          user_id: user.id,
-          type: "spend",
-          amount: -selectedReward.coin_cost,
-          balance_after: newBalance,
-          reference_type: "redemption",
-          description: `Redeemed ${selectedReward.name} for ${selectedReward.coin_cost} coins`,
-        });
-
-      if (txError) throw txError;
-
-      // 4. Update stock if not unlimited
-      if (selectedReward.stock_count > 0) {
-        await supabase
-          .from("rewards")
-          .update({ stock_count: selectedReward.stock_count - 1 })
-          .eq("id", selectedReward.id);
+        return;
       }
 
-      // Update local profile balance (will refresh on next query)
-      if (profile) {
-        profile.coin_balance = newBalance;
-      }
+      // Success! Update UI optimistically
+      setOptimisticBalance(result.newBalance);
+      window.dispatchEvent(
+        new CustomEvent("profile:coin-balance-updated", { detail: result.newBalance })
+      );
 
       toast({
         title: "Redemption submitted! 🎉",
@@ -124,6 +113,21 @@ const Rewards = () => {
     return (
       <div className="flex items-center justify-center h-64">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (rewardsError) {
+    return (
+      <div className="flex flex-col items-center justify-center h-64 gap-4 text-center">
+        <Gift className="w-10 h-10 text-muted-foreground/50" />
+        <div>
+          <p className="font-medium">Could not load rewards right now</p>
+          <p className="text-sm text-muted-foreground">Please retry.</p>
+        </div>
+        <Button variant="outline" onClick={() => refetch()}>
+          Retry
+        </Button>
       </div>
     );
   }

@@ -23,6 +23,23 @@ const navItems = [
 
 import { getProfileByUserId, type Profile } from "@/services";
 
+const PROFILE_FETCH_TIMEOUT_MS = 8000;
+
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutHandle = setTimeout(() => {
+      reject(new Error(`${label} timed out after ${timeoutMs}ms`));
+    }, timeoutMs);
+  });
+
+  try {
+    return await Promise.race([promise, timeoutPromise]);
+  } finally {
+    if (timeoutHandle) clearTimeout(timeoutHandle);
+  }
+}
+
 const CustomerLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -30,6 +47,7 @@ const CustomerLayout = () => {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isLoadingProfile, setIsLoadingProfile] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { notifications, unreadCount, markAsRead, clearAll } = useNotifications();
 
@@ -48,13 +66,41 @@ const CustomerLayout = () => {
         return;
       }
 
-      setLoading(false);
+      setIsLoadingProfile(true);
+      setLoading(true);
       try {
-        const profileData = await getProfileByUserId(sessionUser.id);
+        const profileData = await withTimeout(
+          getProfileByUserId(sessionUser.id),
+          PROFILE_FETCH_TIMEOUT_MS,
+          "Profile fetch"
+        );
         if (!isMounted) return;
         setProfile(profileData);
       } catch (error) {
         console.error("Error fetching profile:", error);
+        if (isMounted) {
+          setProfile(null);
+          // Show error toast to user instead of silent failure
+          const errorMessage = error instanceof Error ? error.message : "Failed to load profile";
+          if (errorMessage.includes("timeout")) {
+            toast({
+              title: "Connection slow",
+              description: "Taking longer than expected to load your profile. Please refresh if data doesn't appear.",
+              variant: "default",
+            });
+          } else {
+            toast({
+              title: "Profile load failed",
+              description: "Could not load your profile data. Please try refreshing the page.",
+              variant: "destructive",
+            });
+          }
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+          setIsLoadingProfile(false);
+        }
       }
     };
 
@@ -72,15 +118,71 @@ const CustomerLayout = () => {
       isMounted = false;
       subscription.unsubscribe();
     };
-  }, [navigate]);
+  }, [navigate, toast]);
+
+  useEffect(() => {
+    if (!user) return;
+
+    const profileChannel = supabase
+      .channel(`profile-${user.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "profiles",
+          filter: `user_id=eq.${user.id}`,
+        },
+        (payload) => {
+          const updatedProfile = payload.new as Profile;
+          setProfile((prev) => {
+            if (!prev) return updatedProfile;
+            return { ...prev, ...updatedProfile };
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(profileChannel);
+    };
+  }, [user]);
+
+  useEffect(() => {
+    const handleCoinBalanceUpdate = (event: Event) => {
+      const customEvent = event as CustomEvent<number>;
+      if (typeof customEvent.detail !== "number") return;
+
+      setProfile((prev) => {
+        if (!prev) return prev;
+        return { ...prev, coin_balance: customEvent.detail };
+      });
+    };
+
+    window.addEventListener("profile:coin-balance-updated", handleCoinBalanceUpdate);
+    return () => {
+      window.removeEventListener("profile:coin-balance-updated", handleCoinBalanceUpdate);
+    };
+  }, []);
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    toast({
-      title: "Logged out",
-      description: "See you next time!",
-    });
-    navigate("/");
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      
+      toast({
+        title: "Logged out",
+        description: "See you next time!",
+      });
+      navigate("/");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to logout";
+      toast({
+        title: "Logout failed",
+        description: message,
+        variant: "destructive",
+      });
+    }
   };
 
   if (loading) {
@@ -93,6 +195,13 @@ const CustomerLayout = () => {
 
   return (
     <div className="min-h-screen flex bg-background">
+      {/* Skip to main content link for accessibility */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md"
+      >
+        Skip to main content
+      </a>
       {/* Sidebar */}
       <aside
         className={cn(
@@ -134,7 +243,7 @@ const CustomerLayout = () => {
           )}
 
           {/* Navigation */}
-          <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+          <nav className="flex-1 p-4 space-y-1 overflow-y-auto" aria-label="Main navigation">
             {navItems.map((item) => (
               <Link
                 key={item.href}
@@ -146,8 +255,9 @@ const CustomerLayout = () => {
                     ? "bg-sidebar-accent text-sidebar-accent-foreground"
                     : "text-sidebar-foreground hover:bg-sidebar-accent/50"
                 )}
+                aria-current={location.pathname === item.href ? "page" : undefined}
               >
-                <item.icon className="w-5 h-5" />
+                <item.icon className="w-5 h-5" aria-hidden="true" />
                 <span>{item.label}</span>
               </Link>
             ))}
@@ -185,6 +295,7 @@ const CustomerLayout = () => {
                 variant="ghost"
                 size="icon"
                 onClick={() => setSidebarOpen(true)}
+                aria-label="Open menu"
               >
                 <Menu className="w-6 h-6" />
               </Button>
@@ -202,6 +313,15 @@ const CustomerLayout = () => {
                 onMarkRead={markAsRead}
                 onClearAll={clearAll}
               />
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleLogout}
+                aria-label="Logout"
+                title="Logout"
+              >
+                <LogOut className="w-5 h-5" />
+              </Button>
             </div>
           </div>
         </header>
@@ -216,12 +336,12 @@ const CustomerLayout = () => {
         </div>
 
         {/* Page content */}
-        <main className="flex-1 p-4 md:p-6 pb-24 lg:pb-6">
-          <Outlet context={{ user, profile }} />
+        <main id="main-content" className="flex-1 p-4 md:p-6 pb-24 lg:pb-6">
+          <Outlet context={{ user, profile, isLoadingProfile }} />
         </main>
 
         {/* Mobile Bottom Navigation */}
-        <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-lg border-t border-border lg:hidden safe-area-inset-bottom">
+        <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-lg border-t border-border lg:hidden safe-area-inset-bottom" aria-label="Mobile navigation">
           <div className="flex justify-around items-center h-16 px-2">
             {navItems.map((item) => (
               <Link
@@ -233,11 +353,13 @@ const CustomerLayout = () => {
                     ? "text-primary"
                     : "text-muted-foreground"
                 )}
+                aria-current={location.pathname === item.href ? "page" : undefined}
+                aria-label={item.label}
               >
                 <item.icon className={cn(
                   "w-5 h-5",
                   location.pathname === item.href && "drop-shadow-[0_0_8px_hsl(var(--primary))]"
-                )} />
+                )} aria-hidden="true" />
                 <span className="text-[10px] font-medium">{item.label}</span>
               </Link>
             ))}

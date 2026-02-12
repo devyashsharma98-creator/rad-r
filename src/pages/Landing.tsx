@@ -36,8 +36,9 @@ const Landing = () => {
       {/* Live Status Bar */}
       <LiveStatusBar />
 
-      {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center hero-gradient">
+      <main id="main-content">
+        {/* Hero Section */}
+        <section className="relative min-h-[90vh] flex items-center hero-gradient">
         <div className="container mx-auto px-4 py-20">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             {/* Left: Text + CTAs */}
@@ -159,6 +160,7 @@ const Landing = () => {
           </Button>
         </div>
       </section>
+      </main>
 
       {/* Footer */}
       <footer className="py-8 border-t border-border">

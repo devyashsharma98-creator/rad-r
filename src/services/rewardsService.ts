@@ -63,6 +63,22 @@ const rewardCache = new LRUCache<string, Reward>(100);
 let allRewardsSorted: Reward[] = [];
 let cacheTimestamp = 0;
 const CACHE_TTL = 60000; // 1 minute
+const REWARDS_QUERY_TIMEOUT_MS = 8000;
+
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+    let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+        timeoutHandle = setTimeout(() => {
+            reject(new Error(`${label} timed out after ${timeoutMs}ms`));
+        }, timeoutMs);
+    });
+
+    try {
+        return await Promise.race([promise, timeoutPromise]);
+    } finally {
+        if (timeoutHandle) clearTimeout(timeoutHandle);
+    }
+}
 
 /**
  * Binary search for rewards by coin cost threshold
@@ -133,11 +149,15 @@ export async function getAllRewards(forceRefresh = false): Promise<Reward[]> {
         return allRewardsSorted;
     }
 
-    const { data, error } = await supabase
-        .from("rewards")
-        .select("*")
-        .eq("is_enabled", true)
-        .order("coin_cost", { ascending: true });
+    const { data, error } = await withTimeout(
+        supabase
+            .from("rewards")
+            .select("*")
+            .eq("is_enabled", true)
+            .order("coin_cost", { ascending: true }),
+        REWARDS_QUERY_TIMEOUT_MS,
+        "Rewards query"
+    );
 
     if (error) throw error;
 

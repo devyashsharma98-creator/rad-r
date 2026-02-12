@@ -154,6 +154,13 @@ const AdminLayout = () => {
 
   return (
     <div className="min-h-screen flex bg-background">
+      {/* Skip to main content link for accessibility */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md"
+      >
+        Skip to main content
+      </a>
       {/* Sidebar */}
       <aside
         className={cn(
@@ -183,7 +190,7 @@ const AdminLayout = () => {
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+          <nav className="flex-1 p-4 space-y-1 overflow-y-auto" aria-label="Admin navigation">
             {navItems.map((item) => (
               <Link
                 key={item.href}
@@ -195,8 +202,9 @@ const AdminLayout = () => {
                     ? "bg-sidebar-accent text-sidebar-accent-foreground"
                     : "text-sidebar-foreground hover:bg-sidebar-accent/50"
                 )}
+                aria-current={location.pathname === item.href ? "page" : undefined}
               >
-                <item.icon className="w-5 h-5" />
+                <item.icon className="w-5 h-5" aria-hidden="true" />
                 <span>{item.label}</span>
               </Link>
             ))}
@@ -240,23 +248,27 @@ const AdminLayout = () => {
               variant="ghost"
               size="icon"
               onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
             >
               <Menu className="w-6 h-6" />
             </Button>
             <div className="flex items-center gap-2">
               <img src="/logo.png" alt="RAD ROOM" className="h-6 logo-glow" />
             </div>
-            <div className={cn(
-              "px-2 py-1 rounded-full text-xs font-semibold",
-              isAdmin ? "bg-primary/10 text-primary" : "bg-accent/10 text-accent"
-            )}>
-              {isAdmin ? "Owner" : "Staff"}
-            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleLogout}
+              aria-label="Logout"
+              title="Logout"
+            >
+              <LogOut className="w-5 h-5" />
+            </Button>
           </div>
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-4 md:p-6">
+        <main id="main-content" className="flex-1 p-4 md:p-6">
           <Outlet context={{ user, isAdmin }} />
         </main>
       </div>
