@@ -36,7 +36,7 @@ BEGIN
         -- Ensure customer has no admin access (customer role only)
         DELETE FROM user_roles 
         WHERE user_id = customer_id 
-        AND role IN ('admin', 'staff', 'owner');
+        AND role IN ('admin', 'staff');
         
         RAISE NOTICE 'Ensured demo customer has no admin access: %', customer_id;
     END IF;
