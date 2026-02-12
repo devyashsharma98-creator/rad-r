@@ -52,10 +52,10 @@ const AdminLayout = () => {
 
     const fetchRoles = async (session: Session) => {
       try {
-        const { data, error } = await withTimeout(
-          supabase.from("user_roles").select("role").eq("user_id", session.user.id),
-          5000
-        );
+        const { data, error } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", session.user.id);
 
         if (!error && data) return data;
       } catch {

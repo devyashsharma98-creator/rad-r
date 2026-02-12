@@ -290,27 +290,27 @@ const Login = () => {
               <img
                 src="/logo.png"
                 alt="RAD ROOM"
-                className="h-14 logo-glow"
+                className="h-12 sm:h-14 logo-glow"
               />
             </div>
-            <CardTitle className="text-2xl">Enter the Arena</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-xl sm:text-2xl">Enter the Arena</CardTitle>
+            <CardDescription className="text-sm">
               Sign in to start earning coins and rewards
             </CardDescription>
           </CardHeader>
 
           <CardContent>
             <Tabs defaultValue="login" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-6">
-                <TabsTrigger value="login">Login</TabsTrigger>
-                <TabsTrigger value="signup">Sign Up</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 mb-4 sm:mb-6">
+                <TabsTrigger value="login" className="text-sm">Login</TabsTrigger>
+                <TabsTrigger value="signup" className="text-sm">Sign Up</TabsTrigger>
               </TabsList>
 
               {/* Login Form */}
               <TabsContent value="login">
-                <form onSubmit={handleLogin} className="space-y-4">
+                <form onSubmit={handleLogin} className="space-y-3 sm:space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="login-email">Email</Label>
+                    <Label htmlFor="login-email" className="text-sm">Email</Label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
@@ -318,7 +318,7 @@ const Login = () => {
                         name="email"
                         type="email"
                         placeholder="gamer@arcade.os"
-                        className="pl-10"
+                        className="pl-10 py-5 text-base"  // Increased padding for better touch targets
                         autoComplete="email"
                         value={loginEmail}
                         onChange={(e) => setLoginEmail(e.target.value)}
@@ -328,7 +328,7 @@ const Login = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="login-password">Password</Label>
+                    <Label htmlFor="login-password" className="text-sm">Password</Label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
@@ -336,7 +336,7 @@ const Login = () => {
                         name="password"
                         type="password"
                         placeholder="••••••••"
-                        className="pl-10"
+                        className="pl-10 py-5 text-base"  // Increased padding for better touch targets
                         autoComplete="current-password"
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
@@ -345,7 +345,7 @@ const Login = () => {
                     </div>
                   </div>
 
-                  <Button type="submit" className="w-full neon-glow" disabled={isLoading}>
+                  <Button type="submit" className="w-full neon-glow py-5 text-base" disabled={isLoading}>  // Increased padding for better touch targets
                     {isLoading ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -360,9 +360,9 @@ const Login = () => {
 
               {/* Signup Form */}
               <TabsContent value="signup">
-                <form onSubmit={handleSignup} className="space-y-4">
+                <form onSubmit={handleSignup} className="space-y-3 sm:space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="signup-username">Username</Label>
+                    <Label htmlFor="signup-username" className="text-sm">Username</Label>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
@@ -370,7 +370,7 @@ const Login = () => {
                         name="username"
                         type="text"
                         placeholder="ProGamer123"
-                        className="pl-10"
+                        className="pl-10 py-5 text-base"  // Increased padding for better touch targets
                         autoComplete="username"
                         value={signupUsername}
                         onChange={(e) => setSignupUsername(e.target.value)}
@@ -380,7 +380,7 @@ const Login = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="signup-email">Email</Label>
+                    <Label htmlFor="signup-email" className="text-sm">Email</Label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
@@ -388,7 +388,7 @@ const Login = () => {
                         name="email"
                         type="email"
                         placeholder="gamer@arcade.os"
-                        className="pl-10"
+                        className="pl-10 py-5 text-base"  // Increased padding for better touch targets
                         autoComplete="email"
                         value={signupEmail}
                         onChange={(e) => setSignupEmail(e.target.value)}
@@ -398,7 +398,7 @@ const Login = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="signup-password">Password</Label>
+                    <Label htmlFor="signup-password" className="text-sm">Password</Label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
@@ -406,7 +406,7 @@ const Login = () => {
                         name="password"
                         type="password"
                         placeholder="••••••••"
-                        className="pl-10"
+                        className="pl-10 py-5 text-base"  // Increased padding for better touch targets
                         autoComplete="new-password"
                         value={signupPassword}
                         onChange={(e) => setSignupPassword(e.target.value)}
@@ -419,14 +419,14 @@ const Login = () => {
                   {/* Bonus indicator */}
                   <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
                     <div className="flex items-center gap-2 text-sm">
-                      <span className="text-2xl">🎁</span>
-                      <span className="text-primary font-medium">
+                      <span className="text-xl sm:text-2xl">🎁</span>
+                      <span className="text-primary font-medium text-sm sm:text-base">
                         Get 50 bonus coins on signup!
                       </span>
                     </div>
                   </div>
 
-                  <Button type="submit" className="w-full neon-glow" disabled={isLoading}>
+                  <Button type="submit" className="w-full neon-glow py-5 text-base" disabled={isLoading}>  // Increased padding for better touch targets
                     {isLoading ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -441,27 +441,27 @@ const Login = () => {
             </Tabs>
           </CardContent>
 
-          <CardFooter className="flex flex-col gap-4">
+          <CardFooter className="flex flex-col gap-3 sm:gap-4">
             {/* Demo Login Section */}
             <div className="w-full space-y-3">
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t border-border" />
                 </div>
-                <div className="relative flex justify-center text-xs uppercase">
+                <div className="relative flex justify-center text-xs sm:text-xs uppercase">
                   <span className="bg-card px-2 text-muted-foreground">
                     Or try a demo
                   </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2 sm:gap-3">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => handleDemoLogin("customer")}
                   disabled={isLoading}
-                  className="w-full"
+                  className="w-full py-5 text-base"  // Increased padding for better touch targets
                 >
                   <Gamepad2 className="w-4 h-4 mr-2" />
                   Demo Player
@@ -471,7 +471,7 @@ const Login = () => {
                   variant="outline"
                   onClick={() => handleDemoLogin("owner")}
                   disabled={isLoading}
-                  className="w-full"
+                  className="w-full py-5 text-base"  // Increased padding for better touch targets
                 >
                   <Crown className="w-4 h-4 mr-2" />
                   Demo Owner
@@ -479,7 +479,7 @@ const Login = () => {
               </div>
             </div>
 
-            <p className="text-center text-sm text-muted-foreground">
+            <p className="text-center text-xs sm:text-sm text-muted-foreground px-2">
               By continuing, you agree to our Terms of Service and Privacy Policy.
             </p>
           </CardFooter>

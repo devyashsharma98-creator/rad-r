@@ -91,25 +91,25 @@ const Leaderboard = () => {
                 <div
                   key={player.rank}
                   className={cn(
-                    "flex items-center gap-4 p-4 rounded-xl transition-all",
+                    "flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl transition-all",
                     player.rank <= 3 ? "bg-primary/5 border border-primary/20" : "bg-secondary/30",
                     "hover:bg-secondary/50"
                   )}
                 >
                   {/* Rank */}
-                  <div className="w-10 flex justify-center">
+                  <div className="w-8 sm:w-10 flex justify-center">
                     {getRankIcon(player.rank)}
                   </div>
 
                   {/* Avatar */}
-                  <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-xl">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-secondary flex items-center justify-center text-base sm:text-xl">
                     {player.avatar}
                   </div>
 
                   {/* Name */}
-                  <div className="flex-1">
-                    <div className="font-semibold">{player.name}</div>
-                    <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-sm sm:text-base truncate">{player.name}</div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />
                         {Math.floor(player.playtime / 60)}h {player.playtime % 60}m
@@ -120,15 +120,15 @@ const Leaderboard = () => {
                   {/* Coins */}
                   <div className="flex items-center gap-1 text-primary">
                     <Coins className="w-4 h-4" />
-                    <span className="font-bold">{player.coins}</span>
+                    <span className="font-bold text-sm sm:text-base">{player.coins}</span>
                   </div>
 
                   {/* Change */}
-                  <div className="flex items-center gap-1 w-12 justify-end">
+                  <div className="flex items-center gap-1 w-10 sm:w-12 justify-end">
                     {getChangeIcon(player.change)}
                     {player.change !== 0 && (
                       <span className={cn(
-                        "text-sm font-medium",
+                        "text-xs sm:text-sm font-medium",
                         player.change > 0 ? "text-green-400" : "text-red-400"
                       )}>
                         {Math.abs(player.change)}

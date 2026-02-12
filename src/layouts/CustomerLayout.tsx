@@ -346,19 +346,19 @@ const CustomerLayout = () => {
         </div>
 
         {/* Page content */}
-        <main id="main-content" className="flex-1 p-4 md:p-6 pb-24 lg:pb-6">
+        <main id="main-content" className="flex-1 p-4 md:p-6 pb-28 lg:pb-6">
           <Outlet context={{ user, profile, isLoadingProfile }} />
         </main>
 
         {/* Mobile Bottom Navigation */}
         <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-lg border-t border-border lg:hidden safe-area-inset-bottom" aria-label="Mobile navigation">
-          <div className="flex justify-around items-center h-16 px-2">
+          <div className="flex justify-around items-center h-16 px-2 overflow-x-auto">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 to={item.href}
                 className={cn(
-                  "flex flex-col items-center justify-center flex-1 py-2 gap-1 transition-colors touch-target no-tap-highlight",
+                  "flex flex-col items-center justify-center min-w-max px-2 py-1 gap-0.5 transition-colors touch-target no-tap-highlight",
                   location.pathname === item.href
                     ? "text-primary"
                     : "text-muted-foreground"
@@ -370,7 +370,7 @@ const CustomerLayout = () => {
                   "w-5 h-5",
                   location.pathname === item.href && "drop-shadow-[0_0_8px_hsl(var(--primary))]"
                 )} aria-hidden="true" />
-                <span className="text-[10px] font-medium">{item.label}</span>
+                <span className="text-[8px] font-medium leading-tight mt-0.5">{item.label}</span>
               </Link>
             ))}
           </div>

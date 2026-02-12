@@ -156,7 +156,7 @@ const Dashboard = () => {
         </Card>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Column */}
         <div className="lg:col-span-2 space-y-6">
           {/* Active Session Widget */}
@@ -167,7 +167,7 @@ const Dashboard = () => {
 
           {/* Daily Missions */}
           <Card className="glass-card border-border">
-            <CardContent className="p-6 space-y-4">
+            <CardContent className="p-4 sm:p-6 space-y-4">
               <div className="flex items-center gap-2 mb-4">
                 <Target className="w-5 h-5 text-primary" />
                 <h3 className="font-semibold text-lg">Daily Missions</h3>
@@ -175,17 +175,17 @@ const Dashboard = () => {
               {missions.map((mission, index) => (
                 <div
                   key={index}
-                  className="p-4 rounded-xl bg-secondary/30 border border-border hover-lift transition-all"
+                  className="p-3 sm:p-4 rounded-xl bg-secondary/30 border border-border hover-lift transition-all"
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-medium">{mission.name}</span>
+                    <span className="font-medium text-sm sm:text-base">{mission.name}</span>
                     <div className="flex items-center gap-1 text-primary">
                       <Coins className="w-4 h-4" />
-                      <span className="font-bold">+{mission.reward}</span>
+                      <span className="font-bold text-sm">+{mission.reward}</span>
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <div className="flex justify-between text-sm text-muted-foreground">
+                    <div className="flex justify-between text-xs sm:text-sm text-muted-foreground">
                       <span>
                         {mission.progress}/{mission.target} {mission.unit}
                       </span>
@@ -212,33 +212,33 @@ const Dashboard = () => {
           />
 
           {/* Quick Stats Grid */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <Card className="glass-card border-border">
-              <CardContent className="p-4 text-center">
-                <Clock className="w-6 h-6 mx-auto mb-2 text-muted-foreground" />
-                <div className="text-xl font-bold">{profile?.total_playtime_minutes || 0}</div>
-                <div className="text-xs text-muted-foreground">Minutes</div>
+              <CardContent className="p-3 sm:p-4 text-center">
+                <Clock className="w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-1 sm:mb-2 text-muted-foreground" />
+                <div className="text-lg sm:text-xl font-bold">{profile?.total_playtime_minutes || 0}</div>
+                <div className="text-xs sm:text-xs text-muted-foreground">Minutes</div>
               </CardContent>
             </Card>
             <Card className="glass-card border-border">
-              <CardContent className="p-4 text-center">
-                <Gift className="w-6 h-6 mx-auto mb-2 text-muted-foreground" />
-                <div className="text-xl font-bold">0</div>
-                <div className="text-xs text-muted-foreground">Rewards</div>
+              <CardContent className="p-3 sm:p-4 text-center">
+                <Gift className="w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-1 sm:mb-2 text-muted-foreground" />
+                <div className="text-lg sm:text-xl font-bold">0</div>
+                <div className="text-xs sm:text-xs text-muted-foreground">Rewards</div>
               </CardContent>
             </Card>
             <Card className="glass-card border-border">
-              <CardContent className="p-4 text-center">
-                <Trophy className="w-6 h-6 mx-auto mb-2 text-muted-foreground" />
-                <div className="text-xl font-bold">0</div>
-                <div className="text-xs text-muted-foreground">Badges</div>
+              <CardContent className="p-3 sm:p-4 text-center">
+                <Trophy className="w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-1 sm:mb-2 text-muted-foreground" />
+                <div className="text-lg sm:text-xl font-bold">0</div>
+                <div className="text-xs sm:text-xs text-muted-foreground">Badges</div>
               </CardContent>
             </Card>
             <Card className="glass-card border-border">
-              <CardContent className="p-4 text-center">
-                <Star className="w-6 h-6 mx-auto mb-2 text-muted-foreground" />
-                <div className="text-xl font-bold">{totalXP}</div>
-                <div className="text-xs text-muted-foreground">Total XP</div>
+              <CardContent className="p-3 sm:p-4 text-center">
+                <Star className="w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-1 sm:mb-2 text-muted-foreground" />
+                <div className="text-lg sm:text-xl font-bold">{totalXP}</div>
+                <div className="text-xs sm:text-xs text-muted-foreground">Total XP</div>
               </CardContent>
             </Card>
           </div>

@@ -19,6 +19,7 @@ export interface UserRole {
 }
 
 export interface AdminUser extends Profile {
+    id: string;
     roles: UserRole[];
     redemption_count: number;
     total_playtime_minutes: number;

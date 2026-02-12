@@ -167,7 +167,7 @@ const Rewards = () => {
       )}
 
       {/* Rewards grid */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
         {filteredRewards.map((reward) => {
           const canAfford = coinBalance >= reward.coin_cost;
           const inStock = reward.stock_count === -1 || reward.stock_count > 0;
@@ -185,40 +185,40 @@ const Rewards = () => {
             >
               {/* Popular badge */}
               {reward.is_popular && (
-                <Badge className="absolute -top-2 -right-2 bg-primary/90 text-primary-foreground">
+                <Badge className="absolute -top-2 -right-2 bg-primary/90 text-primary-foreground text-xs">
                   <Flame className="w-3 h-3 mr-1" />
                   Hot
                 </Badge>
               )}
 
-              <CardContent className="p-6">
+              <CardContent className="p-4 sm:p-6">
                 {/* Icon */}
                 <div className={cn(
-                  "w-14 h-14 rounded-xl flex items-center justify-center mb-4",
+                  "w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center mb-3 sm:mb-4",
                   canAfford ? "bg-primary/10" : "bg-muted"
                 )}>
                   <RewardIcon className={cn(
-                    "w-7 h-7",
+                    "w-6 h-6 sm:w-7 sm:h-7",
                     canAfford ? "text-primary" : "text-muted-foreground"
                   )} />
                 </div>
 
                 {/* Content */}
-                <h3 className="font-semibold text-lg mb-1">{reward.name}</h3>
-                <p className="text-sm text-muted-foreground mb-4">{reward.description}</p>
+                <h3 className="font-semibold text-base sm:text-lg mb-1">{reward.name}</h3>
+                <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">{reward.description}</p>
 
                 {/* Cost and stock */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1">
-                    <Coins className={cn("w-5 h-5", canAfford ? "text-primary" : "text-muted-foreground")} />
-                    <span className={cn("font-bold text-lg", canAfford ? "text-primary" : "text-muted-foreground")}>
+                    <Coins className={cn("w-4 h-4 sm:w-5 sm:h-5", canAfford ? "text-primary" : "text-muted-foreground")} />
+                    <span className={cn("font-bold text-base sm:text-lg", canAfford ? "text-primary" : "text-muted-foreground")}>
                       {reward.coin_cost}
                     </span>
                   </div>
                   {!inStock ? (
-                    <Badge variant="destructive">Out of stock</Badge>
+                    <Badge variant="destructive" className="text-xs">Out of stock</Badge>
                   ) : (
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-[10px] sm:text-xs text-muted-foreground">
                       {reward.stock_count === -1 ? "Unlimited" : `${reward.stock_count} left`}
                     </span>
                   )}
@@ -226,8 +226,8 @@ const Rewards = () => {
 
                 {/* Locked state */}
                 {!canAfford && (
-                  <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-                    <Lock className="w-4 h-4" />
+                  <div className="mt-3 sm:mt-4 flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
+                    <Lock className="w-3 h-3 sm:w-4 sm:h-4" />
                     <span>Need {reward.coin_cost - coinBalance} more coins</span>
                   </div>
                 )}

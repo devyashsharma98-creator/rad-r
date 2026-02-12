@@ -67,20 +67,20 @@ export function QuickActions() {
                 </CardTitle>
             </CardHeader>
             <CardContent>
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
                     {actions.map((action) => (
                         <Link
                             key={action.label}
                             to={action.href}
                             className={`
-                p-4 rounded-xl border border-border transition-all
+                p-3 sm:p-4 rounded-xl border border-border transition-all
                 hover-lift cursor-pointer
                 ${action.color}
               `}
                         >
-                            <action.icon className="w-6 h-6 mb-2" />
-                            <div className="font-medium text-foreground">{action.label}</div>
-                            <div className="text-xs text-muted-foreground">{action.description}</div>
+                            <action.icon className="w-5 h-5 sm:w-6 sm:h-6 mb-1 sm:mb-2" />
+                            <div className="font-medium text-sm sm:text-foreground">{action.label}</div>
+                            <div className="text-[10px] sm:text-xs text-muted-foreground">{action.description}</div>
                         </Link>
                     ))}
                 </div>

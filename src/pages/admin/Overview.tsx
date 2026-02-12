@@ -165,21 +165,21 @@ const AdminOverview = () => {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {kpis.map((kpi, index) => (
           <Link key={index} to={kpi.href}>
             <Card className="glass-card border-border hover-lift cursor-pointer group">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center", kpi.bg)}>
-                    <kpi.icon className={cn("w-6 h-6", kpi.color)} />
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex items-center justify-between mb-3 sm:mb-4">
+                  <div className={cn("w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center", kpi.bg)}>
+                    <kpi.icon className={cn("w-5 h-5 sm:w-6 sm:h-6", kpi.color)} />
                   </div>
                   <ArrowRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
-                <div className="text-2xl font-bold">{kpi.value}</div>
-                <div className="text-sm text-muted-foreground">{kpi.label}</div>
+                <div className="text-xl sm:text-2xl font-bold">{kpi.value}</div>
+                <div className="text-xs sm:text-sm text-muted-foreground">{kpi.label}</div>
                 {kpi.subtext && (
-                  <div className="text-xs text-muted-foreground mt-1">{kpi.subtext}</div>
+                  <div className="text-[10px] sm:text-xs text-muted-foreground mt-1">{kpi.subtext}</div>
                 )}
               </CardContent>
             </Card>
@@ -201,27 +201,27 @@ const AdminOverview = () => {
           </Link>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2 sm:gap-3">
             {stations.slice(0, 16).map((station) => {
               const isActive = !!station.current_session_id;
               const isOnline = station.status === "online";
-              
+
               return (
                 <div
                   key={station.id}
                   className={cn(
-                    "p-3 rounded-xl border text-center transition-all",
-                    isActive 
-                      ? "bg-green-500/10 border-green-500/30" 
-                      : isOnline 
-                        ? "bg-secondary/30 border-border" 
+                    "p-2 sm:p-3 rounded-xl border text-center transition-all",
+                    isActive
+                      ? "bg-green-500/10 border-green-500/30"
+                      : isOnline
+                        ? "bg-secondary/30 border-border"
                         : "bg-red-500/10 border-red-500/30 opacity-60"
                   )}
                 >
-                  <div className="text-xs text-muted-foreground mb-1">{station.station_type}</div>
-                  <div className="font-bold text-lg">{station.station_number}</div>
+                  <div className="text-[10px] sm:text-xs text-muted-foreground mb-1">{station.station_type}</div>
+                  <div className="font-bold text-base sm:text-lg">{station.station_number}</div>
                   <div className={cn(
-                    "text-[10px] font-medium mt-1",
+                    "text-[8px] sm:text-[10px] font-medium mt-1",
                     isActive ? "text-green-400" : isOnline ? "text-muted-foreground" : "text-red-400"
                   )}>
                     {isActive ? "ACTIVE" : isOnline ? "IDLE" : "OFFLINE"}
@@ -238,13 +238,13 @@ const AdminOverview = () => {
         {/* Revenue Chart */}
         <Card className="glass-card border-border">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-primary" />
+            <CardTitle className="flex items-center gap-2 text-sm sm:text-base">
+              <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
               Weekly Revenue
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-[200px]">
+            <div className="h-[150px] sm:h-[200px]">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={revenueData}>
                   <defs>
@@ -253,22 +253,23 @@ const AdminOverview = () => {
                       <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickFormatter={(value) => `₹${value/1000}k`} />
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--card))', 
+                  <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10, angle: -45, textAnchor: 'end' }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} tickFormatter={(value) => `₹${value/1000}k`} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--card))',
                       border: '1px solid hsl(var(--border))',
-                      borderRadius: '8px'
+                      borderRadius: '8px',
+                      fontSize: '12px'
                     }}
                     formatter={(value: number) => [`₹${value.toLocaleString()}`, 'Revenue']}
                   />
-                  <Area 
-                    type="monotone" 
-                    dataKey="revenue" 
-                    stroke="hsl(var(--primary))" 
+                  <Area
+                    type="monotone"
+                    dataKey="revenue"
+                    stroke="hsl(var(--primary))"
                     strokeWidth={2}
-                    fill="url(#revenueGradient)" 
+                    fill="url(#revenueGradient)"
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -279,22 +280,23 @@ const AdminOverview = () => {
         {/* Station Usage Chart */}
         <Card className="glass-card border-border">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Monitor className="w-5 h-5 text-accent" />
+            <CardTitle className="flex items-center gap-2 text-sm sm:text-base">
+              <Monitor className="w-4 h-4 sm:w-5 sm:h-5 text-accent" />
               Station Usage Today
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-[200px]">
+            <div className="h-[150px] sm:h-[200px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={usageData}>
-                  <XAxis dataKey="hour" axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--card))', 
+                  <XAxis dataKey="hour" axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10, angle: -45, textAnchor: 'end' }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--card))',
                       border: '1px solid hsl(var(--border))',
-                      borderRadius: '8px'
+                      borderRadius: '8px',
+                      fontSize: '12px'
                     }}
                   />
                   <Bar dataKey="pc" name="PC" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
@@ -302,12 +304,12 @@ const AdminOverview = () => {
                 </BarChart>
               </ResponsiveContainer>
             </div>
-            <div className="flex justify-center gap-6 mt-4">
-              <div className="flex items-center gap-2 text-sm">
+            <div className="flex flex-wrap justify-center gap-3 sm:gap-6 mt-3 sm:mt-4">
+              <div className="flex items-center gap-2 text-xs sm:text-sm">
                 <div className="w-3 h-3 rounded-full bg-primary" />
                 <span className="text-muted-foreground">PC</span>
               </div>
-              <div className="flex items-center gap-2 text-sm">
+              <div className="flex items-center gap-2 text-xs sm:text-sm">
                 <div className="w-3 h-3 rounded-full bg-accent" />
                 <span className="text-muted-foreground">PlayStation</span>
               </div>
@@ -321,17 +323,17 @@ const AdminOverview = () => {
         {/* Active Sessions */}
         <Card className="glass-card border-border">
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-2">
-              <Play className="w-5 h-5 text-green-400" />
+            <CardTitle className="flex items-center gap-2 text-sm sm:text-base">
+              <Play className="w-4 h-4 sm:w-5 sm:h-5 text-green-400" />
               Active Sessions
             </CardTitle>
-            <Badge variant="secondary">{activeSessions.length} running</Badge>
+            <Badge variant="secondary" className="text-xs">{activeSessions.length} running</Badge>
           </CardHeader>
           <CardContent className="space-y-3">
             {activeSessions.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
-                <Monitor className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                <p>No active sessions</p>
+              <div className="text-center py-6 sm:py-8 text-muted-foreground">
+                <Monitor className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2 opacity-30" />
+                <p className="text-sm">No active sessions</p>
               </div>
             ) : (
               activeSessions.slice(0, 5).map((session) => {
@@ -342,24 +344,24 @@ const AdminOverview = () => {
                 return (
                   <div
                     key={session.id}
-                    className="flex items-center gap-4 p-3 rounded-lg bg-secondary/30"
+                    className="flex items-center gap-3 sm:gap-4 p-3 rounded-lg bg-secondary/30"
                   >
-                    <div className="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
-                      <Play className="w-5 h-5 text-green-400" />
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
+                      <Play className="w-4 h-4 sm:w-5 sm:h-5 text-green-400" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="font-medium truncate">
+                      <div className="font-medium text-sm truncate">
                         {station?.name || `Station ${station?.station_number}`}
                       </div>
-                      <div className="text-sm text-muted-foreground">
+                      <div className="text-xs sm:text-sm text-muted-foreground">
                         {station?.station_type}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-mono text-sm text-green-400">
+                      <div className="font-mono text-xs sm:text-sm text-green-400">
                         {Math.floor(duration / 60)}h {duration % 60}m
                       </div>
-                      <div className="text-xs text-muted-foreground">running</div>
+                      <div className="text-[10px] sm:text-xs text-muted-foreground">running</div>
                     </div>
                   </div>
                 );
