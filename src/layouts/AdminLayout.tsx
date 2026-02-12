@@ -105,7 +105,7 @@ const AdminLayout = () => {
       }
 
       const hasAccess = roles?.some(
-        (r) => r.role === "admin" || r.role === "staff"
+        (r) => r.role === "admin" || r.role === "staff" || r.role === "owner"
       );
 
       if (!hasAccess) {
@@ -119,7 +119,7 @@ const AdminLayout = () => {
         return;
       }
 
-      setIsAdmin(roles?.some((r) => r.role === "admin") ?? false);
+      setIsAdmin(roles?.some((r) => r.role === "admin" || r.role === "owner") ?? false);
       setLoading(false);
     };
 

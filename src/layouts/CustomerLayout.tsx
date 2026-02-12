@@ -269,7 +269,7 @@ const CustomerLayout = () => {
           </nav>
 
           {/* Logout */}
-          <div className="p-4 border-t border-sidebar-border">
+          <div className="p-4 border-t border-sidebar-border flex-shrink-0">
             <Button
               variant="ghost"
               className="w-full justify-start gap-3"
