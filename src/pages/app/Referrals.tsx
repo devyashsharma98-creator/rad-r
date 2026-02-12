@@ -70,10 +70,10 @@ const Referrals = () => {
                             <label htmlFor="referral-link" className="text-sm font-medium mb-2 text-muted-foreground">Your Referral Link</label>
                             <div className="flex gap-2">
                                 <Input id="referral-link" name="referralLink" value={referralLink} readOnly className="bg-background/50 font-mono" />
-                                <Button onClick={copyToClipboard} size="icon" variant="outline">
+                                <Button onClick={copyToClipboard} size="icon" variant="outline" aria-label={copied ? "Copied" : "Copy referral link"}>
                                     {copied ? <Check className="h-4 w-4 text-green-400" /> : <Copy className="h-4 w-4" />}
                                 </Button>
-                                <Button onClick={handleShare} size="icon" className="bg-primary hover:bg-primary/90">
+                                <Button onClick={handleShare} size="icon" className="bg-primary hover:bg-primary/90" aria-label="Share referral link">
                                     <Share2 className="h-4 w-4" />
                                 </Button>
                             </div>

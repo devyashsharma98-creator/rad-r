@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Outlet, Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { type Session, User } from "@supabase/supabase-js";
@@ -49,6 +49,7 @@ const CustomerLayout = () => {
   const [loading, setLoading] = useState(true);
   const [isLoadingProfile, setIsLoadingProfile] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const { notifications, unreadCount, markAsRead, clearAll } = useNotifications();
 
   useEffect(() => {
@@ -248,7 +249,11 @@ const CustomerLayout = () => {
               <Link
                 key={item.href}
                 to={item.href}
-                onClick={() => setSidebarOpen(false)}
+                onClick={() => {
+                  setSidebarOpen(false);
+                  // Return focus to menu button after navigation
+                  setTimeout(() => menuButtonRef.current?.focus(), 100);
+                }}
                 className={cn(
                   "flex items-center gap-3 px-4 py-3 rounded-lg transition-colors",
                   location.pathname === item.href
@@ -281,7 +286,11 @@ const CustomerLayout = () => {
       {sidebarOpen && (
         <div
           className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
+          onClick={() => {
+            setSidebarOpen(false);
+            // Return focus to menu button after closing
+            setTimeout(() => menuButtonRef.current?.focus(), 100);
+          }}
         />
       )}
 
@@ -292,6 +301,7 @@ const CustomerLayout = () => {
           <div className="flex items-center justify-between p-4">
             <div className="flex items-center gap-2">
               <Button
+                ref={menuButtonRef}
                 variant="ghost"
                 size="icon"
                 onClick={() => setSidebarOpen(true)}

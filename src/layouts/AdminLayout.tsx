@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Outlet, Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
@@ -32,6 +32,7 @@ const AdminLayout = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const withTimeout = async <T,>(promise: Promise<T>, ms: number): Promise<T> => {
@@ -195,7 +196,10 @@ const AdminLayout = () => {
               <Link
                 key={item.href}
                 to={item.href}
-                onClick={() => setSidebarOpen(false)}
+                onClick={() => {
+                  setSidebarOpen(false);
+                  setTimeout(() => menuButtonRef.current?.focus(), 100);
+                }}
                 className={cn(
                   "flex items-center gap-3 px-4 py-3 rounded-lg transition-colors",
                   location.pathname === item.href
@@ -235,7 +239,10 @@ const AdminLayout = () => {
       {sidebarOpen && (
         <div
           className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
+          onClick={() => {
+            setSidebarOpen(false);
+            setTimeout(() => menuButtonRef.current?.focus(), 100);
+          }}
         />
       )}
 
@@ -245,6 +252,7 @@ const AdminLayout = () => {
         <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-lg border-b border-border lg:hidden">
           <div className="flex items-center justify-between p-4">
             <Button
+              ref={menuButtonRef}
               variant="ghost"
               size="icon"
               onClick={() => setSidebarOpen(true)}

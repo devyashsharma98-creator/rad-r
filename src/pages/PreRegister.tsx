@@ -343,7 +343,7 @@ export default function PreRegister() {
                     readOnly
                     className="bg-secondary/30 font-mono text-sm"
                   />
-                  <Button onClick={copyReferralLink} variant="outline" size="icon">
+                  <Button onClick={copyReferralLink} variant="outline" size="icon" aria-label="Copy referral link">
                     <Copy className="w-4 h-4" />
                   </Button>
                 </div>

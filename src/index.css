@@ -169,19 +169,19 @@
   }
 
   .status-online {
-    @apply bg-emerald-500/20 text-emerald-400 border border-emerald-500/30;
+    @apply bg-emerald-500/30 text-emerald-300 border border-emerald-500/40;
   }
 
   .status-offline {
-    @apply bg-red-500/20 text-red-400 border border-red-500/30;
+    @apply bg-red-500/30 text-red-300 border border-red-500/40;
   }
 
   .status-idle {
-    @apply bg-yellow-500/20 text-yellow-400 border border-yellow-500/30;
+    @apply bg-yellow-500/30 text-yellow-300 border border-yellow-500/40;
   }
 
   .status-running {
-    @apply bg-cyan-500/20 text-cyan-400 border border-cyan-500/30;
+    @apply bg-cyan-500/30 text-cyan-300 border border-cyan-500/40;
   }
 
   /* Card hover lift effect */
