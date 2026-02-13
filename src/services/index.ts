@@ -32,6 +32,7 @@ export {
 export {
     type Reward,
     getAllRewards,
+    getAllRewardsForAdmin,
     getRewardById,
     getRewardsByCategory,
     getAffordableRewards,

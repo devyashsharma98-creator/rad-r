@@ -184,6 +184,35 @@ export async function getAllRewards(forceRefresh = false): Promise<Reward[]> {
 }
 
 /**
+ * Admin/staff: Fetch all rewards (including disabled) for management UI.
+ * This intentionally does NOT touch the public/customer reward caches.
+ */
+export async function getAllRewardsForAdmin(): Promise<Reward[]> {
+    const { data, error } = await withTimeout(
+        supabase
+            .from("rewards")
+            .select("*")
+            .order("coin_cost", { ascending: true }),
+        REWARDS_QUERY_TIMEOUT_MS,
+        "Rewards admin query"
+    );
+
+    if (error) throw error;
+
+    return (data || []).map((row) => ({
+        id: row.id,
+        name: row.name,
+        description: row.description || "",
+        coin_cost: row.coin_cost,
+        category: row.category as Reward["category"],
+        image_url: row.image_url,
+        stock_count: row.stock_count,
+        is_popular: row.is_popular || false,
+        is_enabled: row.is_enabled,
+    }));
+}
+
+/**
  * Get rewards by category - uses pre-sorted array
  */
 export function getRewardsByCategory(category: Reward["category"]): Reward[] {

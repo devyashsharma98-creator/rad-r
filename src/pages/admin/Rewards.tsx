@@ -10,7 +10,7 @@ import { Gift, Plus, Edit, Trash2, Coins, Flame, Package, Loader2 } from "lucide
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import {
-  getAllRewards,
+  getAllRewardsForAdmin,
   saveReward,
   deleteReward,
   toggleRewardStatus,
@@ -28,7 +28,7 @@ const AdminRewards = () => {
   const fetchRewardsData = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await getAllRewards(true);
+      const data = await getAllRewardsForAdmin();
       setRewards(data);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Failed to load rewards.";
