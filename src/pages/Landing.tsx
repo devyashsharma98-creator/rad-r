@@ -8,7 +8,6 @@ import { RewardsTeaser } from "@/components/landing/RewardsTeaser";
 import { SocialProof } from "@/components/landing/SocialProof";
 import { BookingWidget } from "@/components/landing/BookingWidget";
 import { SplineScene } from "@/components/landing/SplineScene";
-import { BackgroundMusic } from "@/components/landing/BackgroundMusic";
 
 const Landing = () => {
   return (
@@ -36,7 +35,6 @@ const Landing = () => {
 
       {/* Live Status Bar */}
       <LiveStatusBar />
-      <BackgroundMusic />
 
       <main id="main-content">
         {/* Hero Section */}
