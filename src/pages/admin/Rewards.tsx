@@ -176,7 +176,7 @@ const AdminRewards = () => {
               <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
                 <span>Stock: {reward.stock_count === -1 ? "Unlimited" : reward.stock_count}</span>
                 <div className="flex items-center gap-2">
-                  <span>Active</span>
+                  <span>{reward.is_enabled ? "Active" : "Disabled"}</span>
                   <Switch 
                     checked={reward.is_enabled} 
                     onCheckedChange={(v) => handleToggleStatus(reward.id, v)}
