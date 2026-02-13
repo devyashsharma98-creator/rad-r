@@ -32,6 +32,27 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: str
   }
 }
 
+async function firstFulfilled<T>(promises: Promise<T>[]): Promise<T> {
+  if (promises.length === 0) {
+    throw new Error("firstFulfilled requires at least one promise");
+  }
+
+  return new Promise((resolve, reject) => {
+    let pending = promises.length;
+    const errors: unknown[] = [];
+
+    promises.forEach((p) => {
+      p.then(resolve).catch((err) => {
+        errors.push(err);
+        pending -= 1;
+        if (pending === 0) {
+          reject(errors[0] ?? new Error("all_promises_failed"));
+        }
+      });
+    });
+  });
+}
+
 const navItems = [
   { icon: LayoutDashboard, label: "Overview", href: "/admin/overview" },
   { icon: Monitor, label: "Stations", href: "/admin/stations" },
@@ -52,25 +73,29 @@ const AdminLayout = () => {
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const accessCheckSeqRef = useRef(0);
 
   useEffect(() => {
     let isMounted = true;
 
-    const fetchRoles = async (session: Session) => {
-      try {
-        const { data, error } = await withTimeout(
-          supabase
-            .from("user_roles")
-            .select("role")
-            .eq("user_id", session.user.id),
-          ROLE_FETCH_TIMEOUT_MS,
-          "Roles query"
-        );
+    const hasStaffOrAdmin = (roles: RoleRow[]) => roles.some((r) => r.role === "admin" || r.role === "staff");
 
-        if (!error && data) return data as RoleRow[];
-      } catch {
-        // Fall through to direct REST fetch below.
-      }
+    const fetchRolesSupabase = async (session: Session): Promise<RoleRow[]> => {
+      const { data, error } = await withTimeout(
+        supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", session.user.id),
+        ROLE_FETCH_TIMEOUT_MS,
+        "Roles query"
+      );
+
+      if (error) throw error;
+      return (data ?? []) as RoleRow[];
+    };
+
+    const fetchRolesRest = async (session: Session): Promise<RoleRow[]> => {
+      if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) throw new Error("supabase_env_missing");
 
       const response = await withTimeout(
         fetch(`${SUPABASE_URL}/rest/v1/user_roles?select=role&user_id=eq.${session.user.id}`, {
@@ -83,17 +108,28 @@ const AdminLayout = () => {
         "Roles REST fetch"
       );
 
-      if (!response.ok) {
-        throw new Error("role_fetch_failed");
-      }
-
-      return response.json() as Promise<RoleRow[]>;
+      if (!response.ok) throw new Error("role_fetch_failed");
+      return (await response.json()) as RoleRow[];
     };
 
-    const applyRoles = (roles: RoleRow[]) => {
-      const hasAccess = roles.some((r) => r.role === "admin" || r.role === "staff");
+    const fetchRoles = async (session: Session, opts: { allowRestFallback: boolean }): Promise<RoleRow[]> => {
+      const supPromise = fetchRolesSupabase(session);
+
+      // Avoid a second request unless we're in a "must verify now" state.
+      if (!opts.allowRestFallback || !SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+        return await supPromise;
+      }
+
+      const restPromise = fetchRolesRest(session);
+      return await firstFulfilled([supPromise, restPromise]);
+    };
+
+    const applyRoles = (roles: RoleRow[], opts?: { allowNavigateOnDeny?: boolean }) => {
+      const allowNavigateOnDeny = opts?.allowNavigateOnDeny ?? true;
+      const hasAccess = hasStaffOrAdmin(roles);
 
       if (!hasAccess) {
+        if (!allowNavigateOnDeny) return false;
         toast({
           title: "Access denied",
           description: "You don't have permission to access the admin panel.",
@@ -109,7 +145,7 @@ const AdminLayout = () => {
 
     const readCachedRoles = (userId: string): RoleRow[] | null => {
       try {
-        const raw = sessionStorage.getItem(`${ROLE_CACHE_KEY_PREFIX}${userId}`);
+        const raw = localStorage.getItem(`${ROLE_CACHE_KEY_PREFIX}${userId}`);
         if (!raw) return null;
         const parsed = JSON.parse(raw) as { ts: number; roles: RoleRow[] };
         if (!parsed?.ts || !Array.isArray(parsed.roles)) return null;
@@ -122,13 +158,14 @@ const AdminLayout = () => {
 
     const writeCachedRoles = (userId: string, roles: RoleRow[]) => {
       try {
-        sessionStorage.setItem(`${ROLE_CACHE_KEY_PREFIX}${userId}`, JSON.stringify({ ts: Date.now(), roles }));
+        localStorage.setItem(`${ROLE_CACHE_KEY_PREFIX}${userId}`, JSON.stringify({ ts: Date.now(), roles }));
       } catch {
         // Non-critical; ignore storage failures.
       }
     };
 
     const verifyAccess = async (session: Session | null) => {
+      const seq = ++accessCheckSeqRef.current;
       if (!isMounted) return;
 
       const sessionUser = session?.user ?? null;
@@ -143,18 +180,20 @@ const AdminLayout = () => {
 
       // Fast-path: use cached roles to avoid blocking the UI on every load.
       const cached = readCachedRoles(sessionUser.id);
+      const cachedHasAccess = cached ? hasStaffOrAdmin(cached) : false;
       if (cached) {
-        const ok = applyRoles(cached);
+        const ok = applyRoles(cached, { allowNavigateOnDeny: false });
         if (ok) setLoading(false);
+        else setLoading(true);
       } else {
         setLoading(true);
       }
 
       let roles: RoleRow[] | null = null;
       try {
-        roles = await fetchRoles(session);
+        roles = await fetchRoles(session, { allowRestFallback: !cached });
       } catch {
-        if (!cached) {
+        if (!cachedHasAccess) {
           toast({
             title: "Access check failed",
             description: "Unable to verify your admin access right now.",
@@ -166,10 +205,10 @@ const AdminLayout = () => {
         return;
       }
 
-      if (!isMounted) return;
+      if (!isMounted || seq !== accessCheckSeqRef.current) return;
 
       writeCachedRoles(sessionUser.id, roles);
-      applyRoles(roles);
+      applyRoles(roles, { allowNavigateOnDeny: true });
       setLoading(false);
     };
 
@@ -194,7 +233,10 @@ const AdminLayout = () => {
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
   }, [navigate, toast]);
 
   const handleLogout = async () => {
