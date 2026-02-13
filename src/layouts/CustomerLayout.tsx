@@ -106,8 +106,20 @@ const CustomerLayout = () => {
     };
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        await loadSession(session);
+      async (event, session) => {
+        if (event === "SIGNED_OUT") {
+          if (isMounted) {
+            setUser(null);
+            setProfile(null);
+            setLoading(false);
+            setIsLoadingProfile(false);
+          }
+          return;
+        }
+
+        if (event === "SIGNED_IN" || event === "USER_UPDATED") {
+          await loadSession(session);
+        }
       }
     );
 

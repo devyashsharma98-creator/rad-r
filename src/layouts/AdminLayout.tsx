@@ -13,6 +13,25 @@ import { useToast } from "@/hooks/use-toast";
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
+const ROLE_CACHE_KEY_PREFIX = "rad-room:roles:";
+const ROLE_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const ROLE_FETCH_TIMEOUT_MS = 4000;
+
+type RoleRow = { role: string };
+
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutHandle = setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)), timeoutMs);
+  });
+
+  try {
+    return await Promise.race([promise, timeoutPromise]);
+  } finally {
+    if (timeoutHandle) clearTimeout(timeoutHandle);
+  }
+}
+
 const navItems = [
   { icon: LayoutDashboard, label: "Overview", href: "/admin/overview" },
   { icon: Monitor, label: "Stations", href: "/admin/stations" },
@@ -35,78 +54,44 @@ const AdminLayout = () => {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const withTimeout = async <T,>(promise: Promise<T>, ms: number): Promise<T> => {
-      return new Promise<T>((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error("timeout")), ms);
-        promise
-          .then((value) => {
-            clearTimeout(timer);
-            resolve(value);
-          })
-          .catch((error) => {
-            clearTimeout(timer);
-            reject(error);
-          });
-      });
-    };
+    let isMounted = true;
 
     const fetchRoles = async (session: Session) => {
       try {
-        const { data, error } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", session.user.id);
+        const { data, error } = await withTimeout(
+          supabase
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", session.user.id),
+          ROLE_FETCH_TIMEOUT_MS,
+          "Roles query"
+        );
 
-        if (!error && data) return data;
+        if (!error && data) return data as RoleRow[];
       } catch {
         // Fall through to direct REST fetch below.
       }
 
-      const response = await fetch(
-        `${SUPABASE_URL}/rest/v1/user_roles?select=role&user_id=eq.${session.user.id}`,
-        {
+      const response = await withTimeout(
+        fetch(`${SUPABASE_URL}/rest/v1/user_roles?select=role&user_id=eq.${session.user.id}`, {
           headers: {
             apikey: SUPABASE_PUBLISHABLE_KEY,
             Authorization: `Bearer ${session.access_token}`,
           },
-        }
+        }),
+        ROLE_FETCH_TIMEOUT_MS,
+        "Roles REST fetch"
       );
 
       if (!response.ok) {
         throw new Error("role_fetch_failed");
       }
 
-      return response.json() as Promise<Array<{ role: string }>>;
+      return response.json() as Promise<RoleRow[]>;
     };
 
-    const verifyAccess = async (session: Session | null) => {
-      setLoading(true);
-      setUser(session?.user ?? null);
-
-      if (!session?.user) {
-        setLoading(false);
-        navigate("/login");
-        return;
-      }
-
-      let roles: Array<{ role: string }> | null = null;
-
-      try {
-        roles = await fetchRoles(session);
-      } catch (error) {
-        toast({
-          title: "Access check failed",
-          description: "Unable to verify your admin access right now.",
-          variant: "destructive",
-        });
-        setLoading(false);
-        navigate("/app/dashboard");
-        return;
-      }
-
-      const hasAccess = roles?.some(
-        (r) => r.role === "admin" || r.role === "staff" || r.role === "owner"
-      );
+    const applyRoles = (roles: RoleRow[]) => {
+      const hasAccess = roles.some((r) => r.role === "admin" || r.role === "staff");
 
       if (!hasAccess) {
         toast({
@@ -114,23 +99,99 @@ const AdminLayout = () => {
           description: "You don't have permission to access the admin panel.",
           variant: "destructive",
         });
-        setLoading(false);
         navigate("/app/dashboard");
+        return false;
+      }
+
+      setIsAdmin(roles.some((r) => r.role === "admin"));
+      return true;
+    };
+
+    const readCachedRoles = (userId: string): RoleRow[] | null => {
+      try {
+        const raw = sessionStorage.getItem(`${ROLE_CACHE_KEY_PREFIX}${userId}`);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw) as { ts: number; roles: RoleRow[] };
+        if (!parsed?.ts || !Array.isArray(parsed.roles)) return null;
+        if (Date.now() - parsed.ts > ROLE_CACHE_TTL_MS) return null;
+        return parsed.roles;
+      } catch {
+        return null;
+      }
+    };
+
+    const writeCachedRoles = (userId: string, roles: RoleRow[]) => {
+      try {
+        sessionStorage.setItem(`${ROLE_CACHE_KEY_PREFIX}${userId}`, JSON.stringify({ ts: Date.now(), roles }));
+      } catch {
+        // Non-critical; ignore storage failures.
+      }
+    };
+
+    const verifyAccess = async (session: Session | null) => {
+      if (!isMounted) return;
+
+      const sessionUser = session?.user ?? null;
+      setUser(sessionUser);
+
+      if (!sessionUser) {
+        setIsAdmin(false);
+        setLoading(false);
+        navigate("/login");
         return;
       }
 
-      setIsAdmin(roles?.some((r) => r.role === "admin" || r.role === "owner") ?? false);
+      // Fast-path: use cached roles to avoid blocking the UI on every load.
+      const cached = readCachedRoles(sessionUser.id);
+      if (cached) {
+        const ok = applyRoles(cached);
+        if (ok) setLoading(false);
+      } else {
+        setLoading(true);
+      }
+
+      let roles: RoleRow[] | null = null;
+      try {
+        roles = await fetchRoles(session);
+      } catch {
+        if (!cached) {
+          toast({
+            title: "Access check failed",
+            description: "Unable to verify your admin access right now.",
+            variant: "destructive",
+          });
+          setLoading(false);
+          navigate("/app/dashboard");
+        }
+        return;
+      }
+
+      if (!isMounted) return;
+
+      writeCachedRoles(sessionUser.id, roles);
+      applyRoles(roles);
       setLoading(false);
     };
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        await verifyAccess(session);
-      }
-    );
-
+    // Initial check (only once) + react to sign-in / sign-out without re-running on token refresh.
     supabase.auth.getSession().then(({ data: { session } }) => {
       void verifyAccess(session);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        setUser(null);
+        setIsAdmin(false);
+        setLoading(false);
+        navigate("/login");
+        return;
+      }
+
+      if (event === "SIGNED_IN" || event === "USER_UPDATED") {
+        void verifyAccess(session);
+      }
     });
 
     return () => subscription.unsubscribe();
