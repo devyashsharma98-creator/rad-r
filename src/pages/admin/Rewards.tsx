@@ -21,6 +21,7 @@ const AdminRewards = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [rewards, setRewards] = useState<Reward[]>([]);
+  const [togglingById, setTogglingById] = useState<Record<string, boolean>>({});
   const [editReward, setEditReward] = useState<Partial<Reward> | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -81,12 +82,25 @@ const AdminRewards = () => {
   };
 
   const handleToggleStatus = async (id: string, enabled: boolean) => {
+    if (togglingById[id]) return;
+
+    // Optimistic UI: keep the grid stable (no full refetch/loading flash) and update the one card.
+    setRewards((prev) => prev.map((r) => (r.id === id ? { ...r, is_enabled: enabled } : r)));
+    setTogglingById((prev) => ({ ...prev, [id]: true }));
+
     try {
       await toggleRewardStatus(id, enabled);
-      fetchRewardsData();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Failed to update reward.";
       toast({ title: "Error", description: message, variant: "destructive" });
+      // Revert optimistic change on failure.
+      setRewards((prev) => prev.map((r) => (r.id === id ? { ...r, is_enabled: !enabled } : r)));
+    } finally {
+      setTogglingById((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
     }
   };
 
@@ -177,9 +191,11 @@ const AdminRewards = () => {
                 <span>Stock: {reward.stock_count === -1 ? "Unlimited" : reward.stock_count}</span>
                 <div className="flex items-center gap-2">
                   <span>{reward.is_enabled ? "Active" : "Disabled"}</span>
+                  {togglingById[reward.id] && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
                   <Switch 
                     checked={reward.is_enabled} 
                     onCheckedChange={(v) => handleToggleStatus(reward.id, v)}
+                    disabled={!!togglingById[reward.id]}
                   />
                 </div>
               </div>
