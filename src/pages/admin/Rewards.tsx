@@ -187,18 +187,25 @@ const AdminRewards = () => {
                 <Badge variant="outline" className="capitalize">{reward.category}</Badge>
               </div>
 
-              <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
-                <span>Stock: {reward.stock_count === -1 ? "Unlimited" : reward.stock_count}</span>
-                <div className="flex items-center gap-2">
-                  <span>{reward.is_enabled ? "Active" : "Disabled"}</span>
-                  {togglingById[reward.id] && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
-                  <Switch 
-                    checked={reward.is_enabled} 
-                    onCheckedChange={(v) => handleToggleStatus(reward.id, v)}
-                    disabled={!!togglingById[reward.id]}
-                  />
+                <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
+                  <span>Stock: {reward.stock_count === -1 ? "Unlimited" : reward.stock_count}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="w-20 text-right">{reward.is_enabled ? "Active" : "Disabled"}</span>
+                    <span className="inline-flex w-4 justify-center" aria-hidden="true">
+                      <Loader2
+                        className={cn(
+                          "w-4 h-4 text-muted-foreground",
+                          togglingById[reward.id] ? "animate-spin opacity-100" : "opacity-0"
+                        )}
+                      />
+                    </span>
+                    <Switch 
+                      checked={reward.is_enabled} 
+                      onCheckedChange={(v) => handleToggleStatus(reward.id, v)}
+                      disabled={!!togglingById[reward.id]}
+                    />
+                  </div>
                 </div>
-              </div>
 
               <div className="flex gap-2">
                 <Button
