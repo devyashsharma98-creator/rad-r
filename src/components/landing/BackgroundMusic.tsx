@@ -84,8 +84,8 @@ const BackgroundMusic = () => {
 
     if (!analyserRef.current) {
       const analyser = audioContextRef.current.createAnalyser();
-      analyser.fftSize = 1024;
-      analyser.smoothingTimeConstant = 0.85;
+      analyser.fftSize = 512;
+      analyser.smoothingTimeConstant = 0.8;
       sourceRef.current.connect(analyser);
       analyser.connect(audioContextRef.current.destination);
       analyserRef.current = analyser;
@@ -97,7 +97,13 @@ const BackgroundMusic = () => {
     const analyser = analyserRef.current;
     const data = new Uint8Array(analyser.frequencyBinCount);
 
-    const tick = () => {
+    let lastTs = 0;
+    const tick = (ts: number) => {
+      if (ts - lastTs < 33) {
+        rafRef.current = requestAnimationFrame(tick);
+        return;
+      }
+      lastTs = ts;
       analyser.getByteFrequencyData(data);
       let sum = 0;
       let lowSum = 0;
@@ -161,32 +167,14 @@ const BackgroundMusic = () => {
     <>
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-[-10%] z-40 transition-opacity duration-500"
+        className="pointer-events-none fixed inset-0 z-40 transition-opacity duration-500"
         style={{
           opacity: isPlaying ? 1 : 0,
-          mixBlendMode: "screen",
-          filter: "blur(24px) saturate(150%)",
-          transform: "scale(calc(1 + var(--music-beat) * 0.08))",
+          transform: "scale(calc(1 + var(--music-beat) * 0.05))",
+          willChange: "opacity, transform",
           background:
-            "radial-gradient(800px 520px at 80% 80%, hsl(var(--accent) / calc(0.12 + var(--music-beat) * 0.55)), transparent 60%)," +
-            "radial-gradient(900px 620px at 20% 15%, hsl(var(--primary) / calc(0.1 + var(--music-pulse) * 0.45)), transparent 62%)," +
-            "radial-gradient(420px 320px at 50% 50%, hsl(var(--primary) / calc(0.08 + var(--music-beat) * 0.35)), transparent 65%)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-[-20%] z-30 transition-opacity duration-500"
-        style={{
-          opacity: isPlaying ? 0.9 : 0,
-          mixBlendMode: "plus-lighter",
-          filter: "blur(40px) saturate(180%)",
-          background:
-            "conic-gradient(from 120deg at 50% 50%, " +
-            "hsl(var(--accent) / calc(0.08 + var(--music-pulse) * 0.35)), " +
-            "transparent 25%, " +
-            "hsl(var(--primary) / calc(0.06 + var(--music-beat) * 0.4)), " +
-            "transparent 55%, " +
-            "hsl(var(--accent) / calc(0.08 + var(--music-pulse) * 0.35)))",
+            "radial-gradient(520px 340px at 82% 82%, hsl(var(--accent) / calc(0.12 + var(--music-beat) * 0.5)), transparent 60%)," +
+            "radial-gradient(760px 480px at 18% 18%, hsl(var(--primary) / calc(0.1 + var(--music-pulse) * 0.4)), transparent 65%)",
         }}
       />
       <Button
