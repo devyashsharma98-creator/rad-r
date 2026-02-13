@@ -5,6 +5,7 @@ const STORAGE_KEY = "rad-room:music-enabled";
 const AUDIO_SRC = "/audio/bg-music.mp3";
 const DEFAULT_VOLUME = 0.35;
 const PULSE_VAR = "--music-pulse";
+const BEAT_VAR = "--music-beat";
 
 const BackgroundMusic = () => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -23,10 +24,12 @@ const BackgroundMusic = () => {
     audio.volume = DEFAULT_VOLUME;
     audioRef.current = audio;
     document.documentElement.style.setProperty(PULSE_VAR, "0");
+    document.documentElement.style.setProperty(BEAT_VAR, "0");
 
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       document.documentElement.style.setProperty(PULSE_VAR, "0");
+      document.documentElement.style.setProperty(BEAT_VAR, "0");
       audio.pause();
       audioRef.current = null;
       sourceRef.current = null;
@@ -97,10 +100,19 @@ const BackgroundMusic = () => {
     const tick = () => {
       analyser.getByteFrequencyData(data);
       let sum = 0;
-      for (let i = 0; i < data.length; i += 1) sum += data[i];
+      let lowSum = 0;
+      const lowEnd = Math.max(8, Math.floor(data.length * 0.2));
+      for (let i = 0; i < data.length; i += 1) {
+        const value = data[i];
+        sum += value;
+        if (i < lowEnd) lowSum += value;
+      }
       const avg = sum / data.length;
-      const pulse = Math.min(1, (avg / 255) * 1.6);
+      const lowAvg = lowSum / lowEnd;
+      const pulse = Math.min(1, Math.pow(avg / 255, 0.6) * 1.8);
+      const beat = Math.min(1, Math.pow(lowAvg / 255, 0.5) * 2.2);
       document.documentElement.style.setProperty(PULSE_VAR, pulse.toFixed(3));
+      document.documentElement.style.setProperty(BEAT_VAR, beat.toFixed(3));
       rafRef.current = requestAnimationFrame(tick);
     };
 
@@ -112,6 +124,7 @@ const BackgroundMusic = () => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     rafRef.current = null;
     document.documentElement.style.setProperty(PULSE_VAR, "0");
+    document.documentElement.style.setProperty(BEAT_VAR, "0");
   };
 
   const startPlayback = () => {
@@ -148,12 +161,32 @@ const BackgroundMusic = () => {
     <>
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-40 transition-opacity duration-500"
+        className="pointer-events-none fixed inset-[-10%] z-40 transition-opacity duration-500"
         style={{
           opacity: isPlaying ? 1 : 0,
+          mixBlendMode: "screen",
+          filter: "blur(24px) saturate(150%)",
+          transform: "scale(calc(1 + var(--music-beat) * 0.08))",
           background:
-            "radial-gradient(640px 420px at 85% 85%, hsl(var(--accent) / calc(0.06 + var(--music-pulse) * 0.35)), transparent 62%)," +
-            "radial-gradient(720px 520px at 15% 20%, hsl(var(--primary) / calc(0.05 + var(--music-pulse) * 0.28)), transparent 60%)",
+            "radial-gradient(800px 520px at 80% 80%, hsl(var(--accent) / calc(0.12 + var(--music-beat) * 0.55)), transparent 60%)," +
+            "radial-gradient(900px 620px at 20% 15%, hsl(var(--primary) / calc(0.1 + var(--music-pulse) * 0.45)), transparent 62%)," +
+            "radial-gradient(420px 320px at 50% 50%, hsl(var(--primary) / calc(0.08 + var(--music-beat) * 0.35)), transparent 65%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-[-20%] z-30 transition-opacity duration-500"
+        style={{
+          opacity: isPlaying ? 0.9 : 0,
+          mixBlendMode: "plus-lighter",
+          filter: "blur(40px) saturate(180%)",
+          background:
+            "conic-gradient(from 120deg at 50% 50%, " +
+            "hsl(var(--accent) / calc(0.08 + var(--music-pulse) * 0.35)), " +
+            "transparent 25%, " +
+            "hsl(var(--primary) / calc(0.06 + var(--music-beat) * 0.4)), " +
+            "transparent 55%, " +
+            "hsl(var(--accent) / calc(0.08 + var(--music-pulse) * 0.35)))",
         }}
       />
       <Button
