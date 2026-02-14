@@ -16,6 +16,7 @@ const BackgroundMusic = () => {
   const pendingAutoplayRef = useRef(false);
   const desiredOnRef = useRef(false);
   const playRequestIdRef = useRef(0);
+  const startPlaybackRef = useRef<() => void>(() => {});
   const [isOn, setIsOn] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -64,7 +65,7 @@ const BackgroundMusic = () => {
     const handleFirstInteraction = () => {
       if (pendingAutoplayRef.current) {
         pendingAutoplayRef.current = false;
-        startPlayback();
+        startPlaybackRef.current();
       }
     };
 
@@ -155,6 +156,9 @@ const BackgroundMusic = () => {
       })
       .catch(() => {});
   };
+
+  // Keep a stable reference for effects that should not re-run on every render.
+  startPlaybackRef.current = startPlayback;
 
   const handleToggle = () => {
     const audio = audioRef.current;

@@ -6,8 +6,8 @@ test.describe('Mobile Responsiveness Tests', () => {
     await page.setViewportSize({ width: 375, height: 812 }); // iPhone X dimensions
   });
 
-  test('should display mobile bottom navigation without overlap', async ({ page }) => {
-    await page.goto('http://localhost:3000');
+  test('should display mobile bottom navigation without overlap', async ({ page }, testInfo) => {
+    await page.goto('/');
     
     // Try logging in as a customer first
     await page.getByRole('link', { name: 'Get Started Free' }).click().catch(() => {});
@@ -27,11 +27,11 @@ test.describe('Mobile Responsiveness Tests', () => {
     await expect(mainContent).toBeVisible();
     
     // Take a screenshot to visually verify
-    await page.screenshot({ path: 'mobile-view-test.png', fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath('mobile-view-test.png'), fullPage: true });
   });
 
   test('should have responsive grid layouts on dashboard', async ({ page }) => {
-    await page.goto('http://localhost:3000');
+    await page.goto('/');
     
     // Try logging in as a customer first
     await page.getByRole('link', { name: 'Get Started Free' }).click().catch(() => {});
@@ -43,7 +43,7 @@ test.describe('Mobile Responsiveness Tests', () => {
     }
     
     // Navigate to dashboard
-    await page.goto('http://localhost:3000/app/dashboard');
+    await page.goto('/app/dashboard');
     
     // Check that grid layouts adapt to mobile screen
     const dashboardGrid = page.locator('.grid').first();
@@ -54,8 +54,8 @@ test.describe('Mobile Responsiveness Tests', () => {
     await expect(headings.first()).toBeVisible();
   });
 
-  test('should display login form properly on mobile', async ({ page }) => {
-    await page.goto('http://localhost:3000/login');
+  test('should display login form properly on mobile', async ({ page }, testInfo) => {
+    await page.goto('/login');
     
     // Check that login form is properly sized for mobile
     const loginForm = page.locator('form').first();
@@ -68,6 +68,6 @@ test.describe('Mobile Responsiveness Tests', () => {
     await expect(passwordInput).toBeVisible();
     
     // Take a screenshot of the mobile login
-    await page.screenshot({ path: 'mobile-login-test.png' });
+    await page.screenshot({ path: testInfo.outputPath('mobile-login-test.png') });
   });
 });

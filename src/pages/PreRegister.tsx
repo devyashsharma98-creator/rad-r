@@ -71,7 +71,22 @@ export default function PreRegister() {
     // Check if user already registered (from localStorage)
     const savedReg = localStorage.getItem('rad_room_pre_registration');
     if (savedReg) {
-      setRegistration(JSON.parse(savedReg));
+      try {
+        const parsed = JSON.parse(savedReg) as Partial<PreRegistrationData>;
+        if (parsed?.id && parsed.email && parsed.name && parsed.referral_code) {
+          setRegistration({
+            id: String(parsed.id),
+            email: String(parsed.email),
+            name: String(parsed.name),
+            referral_code: String(parsed.referral_code),
+            position: Number(parsed.position ?? 0),
+            bonus_coins: Number(parsed.bonus_coins ?? 0),
+            referral_count: Number(parsed.referral_count ?? 0),
+          });
+        }
+      } catch {
+        // Ignore invalid/stale localStorage data
+      }
     }
   }, []);
 
@@ -109,11 +124,18 @@ export default function PreRegister() {
       .in('key', ['launch_date', 'pre_launch_mode']);
     
     if (data) {
-      const config = data.reduce((acc, item) => {
+      const configMap = data.reduce<Record<string, string>>((acc, item) => {
         acc[item.key] = item.value;
         return acc;
-      }, {} as any);
-      setLaunchConfig(config);
+      }, {});
+
+      const preLaunchRaw = configMap.pre_launch_mode ?? "false";
+      const preLaunch = preLaunchRaw === "true" || preLaunchRaw === "1";
+
+      setLaunchConfig({
+        launch_date: configMap.launch_date ?? "",
+        pre_launch_mode: preLaunch,
+      });
     }
   };
 
@@ -172,8 +194,18 @@ export default function PreRegister() {
           .single();
           
         if (existingData) {
-          localStorage.setItem('rad_room_pre_registration', JSON.stringify(existingData));
-          setRegistration(existingData);
+          const normalized: PreRegistrationData = {
+            id: existingData.id,
+            email: existingData.email,
+            name: existingData.name,
+            referral_code: existingData.referral_code,
+            position: existingData.position,
+            bonus_coins: existingData.bonus_coins ?? 0,
+            referral_count: existingData.referral_count ?? 0,
+          };
+
+          localStorage.setItem('rad_room_pre_registration', JSON.stringify(normalized));
+          setRegistration(normalized);
         }
         
         setIsSubmitting(false);
@@ -191,7 +223,7 @@ export default function PreRegister() {
           status: 'registered',
           position: 0,
           referral_code: ''
-        } as any)
+        })
         .select('id, email, name, referral_code, position, bonus_coins, referral_count')
         .single();
 
@@ -200,15 +232,29 @@ export default function PreRegister() {
         throw error;
       }
 
+      if (!data) {
+        throw new Error("Registration insert returned no data");
+      }
+
+      const normalized: PreRegistrationData = {
+        id: data.id,
+        email: data.email,
+        name: data.name,
+        referral_code: data.referral_code,
+        position: data.position,
+        bonus_coins: data.bonus_coins ?? 0,
+        referral_count: data.referral_count ?? 0,
+      };
+
       // Save to localStorage immediately
-      localStorage.setItem('rad_room_pre_registration', JSON.stringify(data));
+      localStorage.setItem('rad_room_pre_registration', JSON.stringify(normalized));
       
       // Update UI immediately (don't wait for stats)
-      setRegistration(data);
+      setRegistration(normalized);
 
       toast({
         title: "🎉 Welcome to RAD ROOM!",
-        description: `You're #${data.position} on the waitlist!`,
+        description: `You're #${normalized.position} on the waitlist!`,
       });
 
       // Update stats in background (non-blocking)

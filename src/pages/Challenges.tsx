@@ -45,19 +45,25 @@ interface UserChallenge {
   completed_at: string | null;
 }
 
+interface PreRegistrationEntry {
+  id: string;
+  referral_code: string;
+  bonus_coins?: number | null;
+}
+
 export default function Challenges() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [userChallenges, setUserChallenges] = useState<Record<string, UserChallenge>>({});
-  const [userEntry, setUserEntry] = useState<any>(null);
+  const [userEntry, setUserEntry] = useState<PreRegistrationEntry | null>(null);
   const [totalCoins, setTotalCoins] = useState(0);
 
   useEffect(() => {
     // Check if user is registered
     const savedReg = localStorage.getItem('rad_room_pre_registration');
     if (savedReg) {
-      const data = JSON.parse(savedReg);
+      const data: PreRegistrationEntry = JSON.parse(savedReg);
       setUserEntry(data);
       setTotalCoins(data.bonus_coins || 0);
     }
@@ -79,7 +85,7 @@ export default function Challenges() {
     // Load user's challenge progress if registered
     const savedReg = localStorage.getItem('rad_room_pre_registration');
     if (savedReg) {
-      const userData = JSON.parse(savedReg);
+      const userData: PreRegistrationEntry = JSON.parse(savedReg);
       const { data: progressData } = await supabase
         .from('user_challenges')
         .select('*')
@@ -87,9 +93,14 @@ export default function Challenges() {
 
       if (progressData) {
         const progressMap: Record<string, UserChallenge> = {};
-        progressData.forEach((uc: any) => {
-          progressMap[uc.challenge_id] = uc;
-        });
+        for (const uc of progressData) {
+          progressMap[uc.challenge_id] = {
+            challenge_id: uc.challenge_id,
+            completed: Boolean(uc.completed),
+            progress: uc.progress ?? 0,
+            completed_at: uc.completed_at,
+          };
+        }
         setUserChallenges(progressMap);
       }
     }
@@ -140,7 +151,7 @@ export default function Challenges() {
 
     // Handle different challenge types
     switch (challenge.type) {
-      case 'share':
+      case 'share': {
         // Open share dialog
         const shareText = `Join RAD ROOM Gaming Cafe! Pre-register now for 100 bonus coins! 🎮 rad-room-planner.vercel.app/pre-register?ref=${userEntry.referral_code}`;
         if (navigator.share) {
@@ -154,6 +165,7 @@ export default function Challenges() {
           toast({ title: "Copied!", description: "Share text copied to clipboard" });
         }
         break;
+      }
 
       case 'follow':
         // Open social media
@@ -182,7 +194,7 @@ export default function Challenges() {
           completed: false,
           progress: existingProgress ? existingProgress.progress + 1 : 1,
           target: challenge.requirement_count || 1
-        } as any);
+        });
 
     loadChallenges();
   };
