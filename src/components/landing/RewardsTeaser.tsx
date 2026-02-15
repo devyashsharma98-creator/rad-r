@@ -15,16 +15,18 @@ const rewards = [
 
 export const RewardsTeaser = () => {
   return (
-    <section className="py-20 bg-secondary/30">
+    <section className="py-20 bg-black/50">
       <div className="container mx-auto px-4">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-4">
           <div>
-            <h2 className="text-4xl font-bold mb-2">Rewards Store</h2>
+            <h2 className="text-4xl font-display font-bold mb-2">
+              REWARDS <span className="gradient-text">STORE</span>
+            </h2>
             <p className="text-muted-foreground">
               Earn coins and redeem for real rewards
             </p>
           </div>
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" className="border-primary/50 hover:border-primary hover:bg-primary/10">
             <Link to="/rewards-preview">
               View All Rewards
               <ChevronRight className="ml-2 h-4 w-4" />

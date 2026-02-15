@@ -30,13 +30,13 @@ const stats = [
 
 export const SocialProof = () => {
   return (
-    <section className="py-20 bg-background">
+    <section className="py-20 cyber-gradient grid-pattern">
       <div className="container mx-auto px-4">
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16">
           {stats.map((stat, index) => (
             <div key={index} className="text-center">
-              <div className="text-4xl md:text-5xl font-black gradient-text mb-2">
+              <div className="text-4xl md:text-5xl font-display font-black gradient-text mb-2">
                 {stat.value}
               </div>
               <div className="text-muted-foreground">{stat.label}</div>
@@ -46,7 +46,9 @@ export const SocialProof = () => {
 
         {/* Testimonials */}
         <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold mb-4">What Gamers Say</h2>
+          <h2 className="text-4xl font-display font-bold mb-4">
+            WHAT GAMERS <span className="text-accent">SAY</span>
+          </h2>
           <p className="text-muted-foreground">Join our community of satisfied players</p>
         </div>
 
@@ -54,14 +56,14 @@ export const SocialProof = () => {
           {testimonials.map((testimonial, index) => (
             <div
               key={index}
-              className="p-6 rounded-2xl glass-card hover-lift border border-border"
+              className="p-6 rounded-2xl glass-card hover-lift border border-border hover:border-primary/30 transition-all duration-300"
             >
               <Quote className="w-8 h-8 text-primary/30 mb-4" />
               <p className="text-muted-foreground mb-6 line-clamp-4">
                 "{testimonial.text}"
               </p>
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center text-2xl">
+                <div className="w-12 h-12 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-2xl">
                   {testimonial.avatar}
                 </div>
                 <div>
@@ -80,12 +82,12 @@ export const SocialProof = () => {
 
         {/* Photo gallery placeholder */}
         <div className="mt-16">
-          <h3 className="text-2xl font-bold text-center mb-8">Our Gaming Space</h3>
+          <h3 className="text-2xl font-display font-bold text-center mb-8">OUR GAMING SPACE</h3>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {[...Array(6)].map((_, i) => (
               <div
                 key={i}
-                className="aspect-square rounded-xl bg-secondary/50 border border-border flex items-center justify-center text-4xl hover-lift cursor-pointer"
+                className="aspect-square rounded-xl bg-card/50 border border-border hover:border-primary/30 flex items-center justify-center text-4xl hover-lift cursor-pointer transition-all duration-300"
               >
                 {["🎮", "🖥️", "🎧", "🕹️", "⌨️", "🖱️"][i]}
               </div>
