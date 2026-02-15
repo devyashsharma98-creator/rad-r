@@ -2,47 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Arcade OS Design System - Dark gaming aesthetic with neon accents */
+/* Cyber Gaming Zone Design System
+   Dark theme with neon accents - Magenta, Cyan, Electric Blue, Gold
+   All colors in HSL format
+*/
 
 @layer base {
   :root {
-    /* Core dark background */
-    --background: 240 10% 4%;
+    /* Dark cyber theme - always dark */
+    --background: 240 10% 6%;
     --foreground: 0 0% 95%;
 
-    /* Cards with glass effect */
-    --card: 240 10% 8%;
+    --card: 240 10% 10%;
     --card-foreground: 0 0% 95%;
 
     --popover: 240 10% 8%;
     --popover-foreground: 0 0% 95%;
 
-    /* Primary: Neon Red/Orange */
+    /* Neon Red as primary */
     --primary: 0 84% 60%;
     --primary-foreground: 0 0% 100%;
 
-    /* Secondary: Deep dark */
-    --secondary: 240 10% 12%;
-    --secondary-foreground: 0 0% 95%;
+    /* Electric Blue as secondary */
+    --secondary: 210 100% 50%;
+    --secondary-foreground: 0 0% 100%;
 
-    /* Muted */
-    --muted: 240 10% 15%;
-    --muted-foreground: 240 5% 75%;
+    /* Muted dark purple */
+    --muted: 260 20% 18%;
+    --muted-foreground: 240 5% 65%;
 
-    /* Accent: Neon Cyan */
-    --accent: 187 100% 42%;
-    --accent-foreground: 0 0% 100%;
+    /* Cyan accent */
+    --accent: 180 100% 50%;
+    --accent-foreground: 240 10% 6%;
 
+    /* Gold for coins/rewards */
+    --gold: 45 100% 50%;
+    --gold-foreground: 240 10% 6%;
+
+    /* Success green */
+    --success: 142 76% 45%;
+    --success-foreground: 0 0% 100%;
+
+    /* Destructive red */
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 240 10% 18%;
-    --input: 240 10% 18%;
+    --border: 260 20% 25%;
+    --input: 260 20% 20%;
     --ring: 0 84% 60%;
 
     --radius: 0.75rem;
 
-    /* Custom colors for Arcade OS */
+    /* Glow effects */
+    --glow-primary: 0 0 20px hsl(0 84% 60% / 0.5);
+    --glow-secondary: 0 0 20px hsl(210 100% 50% / 0.5);
+    --glow-accent: 0 0 20px hsl(180 100% 50% / 0.5);
+    --glow-gold: 0 0 20px hsl(45 100% 50% / 0.5);
+
+    /* Neon palette */
     --neon-red: 0 84% 60%;
     --neon-orange: 25 95% 53%;
     --neon-cyan: 187 100% 42%;
@@ -60,44 +77,44 @@
     --glass-border: 0 0% 100% / 0.1;
 
     /* Sidebar */
-    --sidebar-background: 240 10% 6%;
+    --sidebar-background: 240 10% 8%;
     --sidebar-foreground: 0 0% 95%;
     --sidebar-primary: 0 84% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 10% 12%;
+    --sidebar-accent: 260 20% 18%;
     --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 240 10% 15%;
+    --sidebar-border: 260 20% 25%;
     --sidebar-ring: 0 84% 60%;
   }
 
+  /* No light mode - always dark */
   .dark {
-    /* Same as root - Arcade OS is always dark */
-    --background: 240 10% 4%;
+    --background: 240 10% 6%;
     --foreground: 0 0% 95%;
-    --card: 240 10% 8%;
+    --card: 240 10% 10%;
     --card-foreground: 0 0% 95%;
     --popover: 240 10% 8%;
     --popover-foreground: 0 0% 95%;
     --primary: 0 84% 60%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 10% 12%;
-    --secondary-foreground: 0 0% 95%;
-    --muted: 240 10% 15%;
-    --muted-foreground: 240 5% 55%;
-    --accent: 187 100% 42%;
-    --accent-foreground: 0 0% 100%;
+    --secondary: 210 100% 50%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 260 20% 18%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 180 100% 50%;
+    --accent-foreground: 240 10% 6%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 10% 18%;
-    --input: 240 10% 18%;
+    --border: 260 20% 25%;
+    --input: 260 20% 20%;
     --ring: 0 84% 60%;
-    --sidebar-background: 240 10% 6%;
+    --sidebar-background: 240 10% 8%;
     --sidebar-foreground: 0 0% 95%;
     --sidebar-primary: 0 84% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 10% 12%;
+    --sidebar-accent: 260 20% 18%;
     --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 240 10% 15%;
+    --sidebar-border: 260 20% 25%;
     --sidebar-ring: 0 84% 60%;
   }
 }
@@ -109,21 +126,26 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    font-family: 'Inter', system-ui, sans-serif;
   }
 
-  /* Subtle noise texture */
-  body::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0.015;
-    z-index: -1;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted));
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.5);
   }
 }
 
@@ -132,6 +154,31 @@
   /* Glass card effect */
   .glass-card {
     @apply bg-card/70 backdrop-blur-xl border border-white/10 rounded-xl;
+  }
+
+  /* Neon glow card - Red theme */
+  .neon-card {
+    @apply relative overflow-hidden rounded-xl border border-red-900/30 bg-black/40 p-6;
+    box-shadow: inset 0 1px 0 0 rgb(239 68 68 / 0.1);
+  }
+
+  .neon-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      rgb(239 68 68 / 0.3),
+      transparent 50%,
+      rgb(220 38 38 / 0.2)
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
   }
 
   /* Neon glow effects */
@@ -145,6 +192,27 @@
       0 0 40px hsl(var(--accent) / 0.1);
   }
 
+  /* Glow buttons */
+  .glow-button {
+    @apply relative overflow-hidden transition-all duration-300;
+  }
+
+  .glow-button:hover {
+    box-shadow: var(--glow-primary);
+  }
+
+  .glow-button-secondary:hover {
+    box-shadow: var(--glow-secondary);
+  }
+
+  .glow-button-accent:hover {
+    box-shadow: var(--glow-accent);
+  }
+
+  .glow-button-gold:hover {
+    box-shadow: var(--glow-gold);
+  }
+
   /* RAD ROOM logo glow effect */
   .logo-glow {
     filter: drop-shadow(0 0 10px hsl(0 84% 60% / 0.8)) drop-shadow(0 0 25px hsl(0 84% 60% / 0.5)) drop-shadow(0 0 40px hsl(0 84% 60% / 0.3));
@@ -152,7 +220,6 @@
   }
 
   @keyframes logo-pulse {
-
     0%,
     100% {
       filter: drop-shadow(0 0 10px hsl(0 84% 60% / 0.8)) drop-shadow(0 0 25px hsl(0 84% 60% / 0.5)) drop-shadow(0 0 40px hsl(0 84% 60% / 0.3));
@@ -163,25 +230,77 @@
     }
   }
 
+  /* Coin display */
+  .coin-display {
+    @apply inline-flex items-center gap-2 rounded-full px-4 py-2 font-bold;
+    background: linear-gradient(135deg, hsl(45 100% 40%), hsl(45 100% 60%));
+    color: hsl(240 10% 6%);
+    box-shadow: 0 0 20px hsl(45 100% 50% / 0.3);
+  }
+
+  /* Status indicator */
+  .status-online {
+    @apply relative flex h-3 w-3;
+  }
+
+  .status-online::before {
+    content: '';
+    @apply absolute inset-0 animate-ping rounded-full;
+    background: hsl(var(--success));
+  }
+
+  .status-online::after {
+    content: '';
+    @apply absolute inset-0 rounded-full;
+    background: hsl(var(--success));
+  }
+
   /* Status chips */
   .status-chip {
     @apply px-2 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider;
   }
 
-  .status-online {
-    @apply bg-emerald-500/30 text-emerald-300 border border-emerald-500/40;
+  /* Rank badge */
+  .rank-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider;
   }
 
-  .status-offline {
-    @apply bg-red-500/30 text-red-300 border border-red-500/40;
+  .rank-bronze {
+    background: linear-gradient(135deg, hsl(30 50% 40%), hsl(30 50% 50%));
+    color: white;
   }
 
-  .status-idle {
-    @apply bg-yellow-500/30 text-yellow-300 border border-yellow-500/40;
+  .rank-silver {
+    background: linear-gradient(135deg, hsl(0 0% 60%), hsl(0 0% 75%));
+    color: hsl(240 10% 10%);
   }
 
-  .status-running {
-    @apply bg-cyan-500/30 text-cyan-300 border border-cyan-500/40;
+  .rank-gold {
+    background: linear-gradient(135deg, hsl(45 100% 45%), hsl(45 100% 60%));
+    color: hsl(240 10% 10%);
+  }
+
+  .rank-platinum {
+    background: linear-gradient(135deg, hsl(200 30% 60%), hsl(200 30% 80%));
+    color: hsl(240 10% 10%);
+  }
+
+  .rank-diamond {
+    background: linear-gradient(135deg, hsl(200 100% 60%), hsl(280 100% 70%));
+    color: white;
+    box-shadow: 0 0 15px hsl(200 100% 60% / 0.5);
+  }
+
+  /* XP Progress bar */
+  .xp-progress {
+    @apply relative h-3 overflow-hidden rounded-full;
+    background: hsl(var(--muted));
+  }
+
+  .xp-progress-bar {
+    @apply h-full transition-all duration-500;
+    background: linear-gradient(90deg, hsl(var(--secondary)), hsl(var(--accent)));
+    box-shadow: 0 0 10px hsl(var(--accent) / 0.5);
   }
 
   /* Card hover lift effect */
@@ -192,6 +311,24 @@
   .hover-lift:hover {
     @apply -translate-y-1;
     box-shadow: 0 10px 40px -10px hsl(var(--primary) / 0.2);
+  }
+
+  /* Animated background gradient */
+  .cyber-gradient {
+    background: linear-gradient(
+      135deg,
+      hsl(240 10% 6%) 0%,
+      hsl(260 20% 12%) 50%,
+      hsl(240 10% 6%) 100%
+    );
+  }
+
+  /* Grid pattern overlay */
+  .grid-pattern {
+    background-image:
+      linear-gradient(hsl(var(--primary) / 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--primary) / 0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
   }
 
   /* XP/Progress bar glow */
@@ -213,20 +350,71 @@
     animation: shimmer 2s infinite;
   }
 
-  @keyframes shimmer {
-    0% {
-      transform: translateX(-100%);
-    }
+  /* Shimmer effect for loading */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 0%,
+      hsl(var(--muted-foreground) / 0.1) 50%,
+      hsl(var(--muted)) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
 
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* Pulse glow animation */
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 5px hsl(var(--primary) / 0.5); }
+    50% { box-shadow: 0 0 20px hsl(var(--primary) / 0.8), 0 0 30px hsl(var(--primary) / 0.4); }
+  }
+
+  .pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  /* Fade in animation for landing page */
+  @keyframes fade-in {
+    0% {
+      opacity: 0;
+      transform: translateY(20px);
+    }
     100% {
-      transform: translateX(100%);
+      opacity: 1;
+      transform: translateY(0);
     }
   }
 
-  /* Animated counter */
-  .counter-animate {
-    @apply tabular-nums;
-    transition: transform 0.3s ease-out;
+  .animate-fade-in {
+    animation: fade-in 0.8s ease-out forwards;
+    opacity: 0;
+  }
+
+  /* Glitch effect */
+  @keyframes glitch {
+    0% {
+      text-shadow: 0.05em 0 0 hsl(var(--primary)), -0.05em -0.025em 0 hsl(var(--accent));
+    }
+    15% {
+      text-shadow: -0.05em -0.025em 0 hsl(var(--primary)), 0.025em 0.025em 0 hsl(var(--accent));
+    }
+    50% {
+      text-shadow: 0.025em 0.05em 0 hsl(var(--primary)), 0.05em 0 0 hsl(var(--accent));
+    }
+    100% {
+      text-shadow: -0.025em 0 0 hsl(var(--primary)), -0.025em -0.025em 0 hsl(var(--accent));
+    }
+  }
+
+  /* Neon glow text */
+  .text-neon-glow {
+    text-shadow: 0 0 10px hsl(var(--primary) / 0.8),
+                 0 0 20px hsl(var(--primary) / 0.6),
+                 0 0 30px hsl(var(--primary) / 0.4);
   }
 
   /* Gradient text */
@@ -239,6 +427,19 @@
     background: radial-gradient(ellipse 80% 50% at 50% -20%,
         hsl(var(--primary) / 0.15),
         transparent);
+  }
+
+  /* Epic hover effect */
+  .hover-epic:hover {
+    transform: scale(1.05) rotate(-1deg);
+    box-shadow: 0 20px 40px hsl(var(--primary) / 0.4),
+                0 0 50px hsl(var(--accent) / 0.3);
+  }
+
+  /* Animated counter */
+  .counter-animate {
+    @apply tabular-nums;
+    transition: transform 0.3s ease-out;
   }
 }
 
@@ -330,4 +531,9 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Display font */
+.font-display {
+  font-family: 'Orbitron', monospace;
 }

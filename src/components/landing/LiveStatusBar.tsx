@@ -2,12 +2,12 @@ import { Monitor, Clock, Gift, Calendar } from "lucide-react";
 
 export const LiveStatusBar = () => {
   return (
-    <div className="sticky top-0 z-50 bg-background/80 backdrop-blur-lg border-b border-border">
+    <div className="sticky top-0 z-50 bg-black/80 backdrop-blur-lg border-b border-red-900/30">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between py-3 gap-6 overflow-x-auto scrollbar-hide">
           {/* Stations Available */}
           <div className="flex items-center gap-2 shrink-0">
-            <div className="w-2 h-2 rounded-full bg-status-online pulse-dot" />
+            <div className="w-2 h-2 rounded-full bg-emerald-500 pulse-dot" />
             <Monitor className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm">
               <span className="font-semibold text-foreground">5/12</span>

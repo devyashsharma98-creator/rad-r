@@ -7,25 +7,31 @@ const steps = [
     icon: UserPlus,
     title: "Sign Up",
     description: "Create your account and get 50 bonus coins instantly",
-    color: "text-primary",
-    bgColor: "bg-primary/10",
-    borderColor: "border-primary/30",
+    color: "text-red-500",
+    bgColor: "bg-red-950/50",
+    borderColor: "border-red-600",
+    hoverBorder: "border-red-500",
+    shadowColor: "shadow-red-900/30",
   },
   {
     icon: Gamepad2,
     title: "Start Gaming",
     description: "Play at any station and earn 1 coin per minute",
-    color: "text-accent",
-    bgColor: "bg-accent/10",
-    borderColor: "border-accent/30",
+    color: "text-orange-500",
+    bgColor: "bg-red-950/50",
+    borderColor: "border-orange-500",
+    hoverBorder: "border-orange-500",
+    shadowColor: "shadow-orange-900/30",
   },
   {
     icon: Gift,
     title: "Claim Rewards",
     description: "Redeem your coins for snacks, drinks, and exclusive merch",
-    color: "text-neon-green",
-    bgColor: "bg-emerald-500/10",
-    borderColor: "border-emerald-500/30",
+    color: "text-red-500",
+    bgColor: "bg-red-950/50",
+    borderColor: "border-red-500",
+    hoverBorder: "border-red-500",
+    shadowColor: "shadow-red-900/30",
   },
 ];
 
@@ -33,10 +39,12 @@ export const HowItWorks = () => {
   const [activeStep, setActiveStep] = useState(0);
 
   return (
-    <section className="py-20 bg-background">
+    <section className="py-20 cyber-gradient grid-pattern">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold mb-4">How It Works</h2>
+          <h2 className="text-4xl font-display font-bold mb-4">
+            HOW IT <span className="text-red-500">WORKS</span>
+          </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Start earning rewards in just 3 simple steps
           </p>
@@ -68,10 +76,13 @@ export const HowItWorks = () => {
                 )}
               >
                 {/* Step number */}
-                <div className="absolute -top-4 -left-2 w-8 h-8 rounded-full bg-background border border-border flex items-center justify-center">
-                  <span className="text-sm font-bold text-muted-foreground">
-                    {index + 1}
-                  </span>
+                <div className={cn(
+                  "absolute -top-4 -left-2 w-8 h-8 rounded-full flex items-center justify-center font-display font-bold text-sm",
+                  activeStep === index
+                    ? `bg-red-950/50 border-2 ${step.borderColor} ${step.color}`
+                    : "bg-background border border-border text-muted-foreground"
+                )}>
+                  {index + 1}
                 </div>
 
                 {/* Icon */}
@@ -92,7 +103,7 @@ export const HowItWorks = () => {
                 </div>
 
                 {/* Content */}
-                <h3 className="text-xl font-bold mb-2">{step.title}</h3>
+                <h3 className="text-xl font-display font-bold mb-2">{step.title}</h3>
                 <p className="text-muted-foreground">{step.description}</p>
 
                 {/* Animated indicator */}
