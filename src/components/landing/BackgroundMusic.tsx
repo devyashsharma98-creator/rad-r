@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Disc3 } from "lucide-react";
 
 const STORAGE_KEY = "rad-room:music-enabled";
 const AUDIO_SRC = "/audio/bg-music.mp3";
@@ -18,7 +19,6 @@ const BackgroundMusic = () => {
   const playRequestIdRef = useRef(0);
   const startPlaybackRef = useRef<() => void>(() => {});
   const [isOn, setIsOn] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
     const audio = new Audio(AUDIO_SRC);
@@ -151,7 +151,6 @@ const BackgroundMusic = () => {
           audio.pause();
           return;
         }
-        setIsPlaying(true);
         startVisualizer();
       })
       .catch(() => {});
@@ -175,7 +174,6 @@ const BackgroundMusic = () => {
       playRequestIdRef.current += 1;
       audio.pause();
       stopVisualizer();
-      setIsPlaying(false);
     }
   };
 
@@ -184,7 +182,7 @@ const BackgroundMusic = () => {
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-40 transition-opacity duration-500"
-        style={{ opacity: isPlaying ? 1 : 0 }}
+        style={{ opacity: isOn ? 1 : 0 }}
       >
         <div
           className="absolute inset-0"
@@ -219,13 +217,17 @@ const BackgroundMusic = () => {
       </div>
       <Button
         type="button"
-        variant="secondary"
         size="sm"
-        className="fixed bottom-4 right-4 z-50 shadow-lg"
+        className={`hidden fixed bottom-4 right-4 z-50 shadow-lg border transition-all duration-300 ${
+          isOn
+            ? "bg-gradient-to-br from-primary/80 to-accent/60 border-primary/60 hover:from-primary hover:to-accent/80 text-white shadow-[0_0_16px_hsl(var(--primary)/0.5)]"
+            : "bg-red-950/80 border-red-900/50 hover:bg-red-900/80 hover:border-red-500/50 text-white/60"
+        }`}
         onClick={handleToggle}
         aria-pressed={isOn}
+        aria-label={isOn ? "Mute background music" : "Unmute background music"}
       >
-        {isOn ? "Sound ON" : "Sound OFF"}
+        <Disc3 className={`w-7 h-7 ${isOn ? "animate-spin [animation-duration:3s]" : ""}`} />
       </Button>
     </>
   );
