@@ -35,12 +35,31 @@ const Login = () => {
 
       if (error) throw error;
 
+      const userId = data.user?.id ?? data.session?.user?.id;
+      let destination = "/app/dashboard";
+
+      if (userId) {
+        const { data: roles, error: rolesError } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", userId);
+
+        if (!rolesError) {
+          const isAdminOrStaff = (roles ?? []).some(
+            (roleRow) => roleRow.role === "admin" || roleRow.role === "staff"
+          );
+          if (isAdminOrStaff) {
+            destination = "/admin/overview";
+          }
+        }
+      }
+
       toast({
         title: "Welcome back!",
         description: "You've successfully logged in.",
       });
 
-      navigate("/app/dashboard");
+      navigate(destination);
     } catch (error) {
       const message = error instanceof Error
         ? error.message
