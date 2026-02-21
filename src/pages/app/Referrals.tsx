@@ -66,7 +66,7 @@ const Referrals = () => {
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6">
-                        <div className="p-4 rounded-xl bg-secondary/30 border border-border">
+                        <div className="p-4 rounded-xl bg-red-950/30 border border-border">
                             <label htmlFor="referral-link" className="text-sm font-medium mb-2 text-muted-foreground">Your Referral Link</label>
                             <div className="flex gap-2">
                                 <Input id="referral-link" name="referralLink" value={referralLink} readOnly className="bg-background/50 font-mono" />
@@ -141,21 +141,21 @@ const Referrals = () => {
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3">
-                            <div className="flex items-center justify-between p-2 rounded-lg bg-secondary/20">
+                            <div className="flex items-center justify-between p-2 rounded-lg bg-red-950/20">
                                 <div className="flex items-center gap-3">
                                     <Users className="w-4 h-4 text-muted-foreground" />
                                     <span className="text-sm">Invite 5 friends</span>
                                 </div>
                                 <Badge variant="secondary" className="bg-green-500/10 text-green-400 border-green-500/20">Completed</Badge>
                             </div>
-                            <div className="flex items-center justify-between p-2 rounded-lg bg-secondary/20 opacity-50">
+                            <div className="flex items-center justify-between p-2 rounded-lg bg-red-950/20 opacity-50">
                                 <div className="flex items-center gap-3">
                                     <Users className="w-4 h-4 text-muted-foreground" />
                                     <span className="text-sm">Invite 20 friends</span>
                                 </div>
                                 <div className="text-xs text-muted-foreground">12/20</div>
                             </div>
-                            <div className="flex items-center justify-between p-2 rounded-lg bg-secondary/20 opacity-50">
+                            <div className="flex items-center justify-between p-2 rounded-lg bg-red-950/20 opacity-50">
                                 <div className="flex items-center gap-3">
                                     <Users className="w-4 h-4 text-muted-foreground" />
                                     <span className="text-sm">Invite 50 friends</span>

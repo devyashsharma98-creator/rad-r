@@ -30,7 +30,7 @@ const AdminSettings = () => {
 
       {/* Tabs */}
       <Tabs defaultValue="general">
-        <TabsList className="bg-secondary">
+        <TabsList className="bg-red-950/50">
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="pricing">Pricing</TabsTrigger>
           <TabsTrigger value="power">Power Policies</TabsTrigger>
@@ -137,7 +137,7 @@ const AdminSettings = () => {
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-4">
-                <div className="flex items-center justify-between p-4 rounded-xl bg-secondary/30">
+                <div className="flex items-center justify-between p-4 rounded-xl bg-red-950/30">
                   <div>
                     <label htmlFor="power-on-session" className="font-medium">Power ON with Session Start</label>
                     <div id="power-on-session-description" className="text-sm text-muted-foreground">
@@ -152,7 +152,7 @@ const AdminSettings = () => {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 rounded-xl bg-secondary/30">
+                <div className="flex items-center justify-between p-4 rounded-xl bg-red-950/30">
                   <div>
                     <label htmlFor="auto-power-off" className="font-medium">Auto Power OFF</label>
                     <div id="auto-power-off-description" className="text-sm text-muted-foreground">
@@ -167,7 +167,7 @@ const AdminSettings = () => {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 rounded-xl bg-secondary/30">
+                <div className="flex items-center justify-between p-4 rounded-xl bg-red-950/30">
                   <div>
                     <label htmlFor="allow-overtime" className="font-medium">Allow Overtime</label>
                     <div id="allow-overtime-description" className="text-sm text-muted-foreground">
@@ -182,7 +182,7 @@ const AdminSettings = () => {
                   />
                 </div>
 
-                <div className="p-4 rounded-xl bg-secondary/30">
+                <div className="p-4 rounded-xl bg-red-950/30">
                   <div className="flex items-center justify-between mb-2">
                     <label htmlFor="grace-period" className="font-medium">Grace Period</label>
                   </div>
@@ -220,7 +220,7 @@ const AdminSettings = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="p-4 rounded-xl bg-secondary/30">
+              <div className="p-4 rounded-xl bg-red-950/30">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
                     <Shield className="w-5 h-5 text-primary" />

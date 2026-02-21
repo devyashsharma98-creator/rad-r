@@ -65,7 +65,7 @@ const Achievements = () => {
 
       {/* Achievements by category */}
       <Tabs defaultValue="all">
-        <TabsList className="bg-secondary">
+        <TabsList className="bg-red-950/50">
           <TabsTrigger value="all">All</TabsTrigger>
           <TabsTrigger value="easy">Easy</TabsTrigger>
           <TabsTrigger value="weekly">Weekly</TabsTrigger>

@@ -125,7 +125,7 @@ export default function Challenges() {
       case 'medium': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
       case 'hard': return 'bg-orange-500/20 text-orange-400 border-orange-500/30';
       case 'epic': return 'bg-purple-500/20 text-purple-400 border-purple-500/30';
-      default: return 'bg-secondary';
+      default: return 'bg-red-950';
     }
   };
 
@@ -241,7 +241,7 @@ export default function Challenges() {
 
           {/* Stats Bar */}
           <div className="grid grid-cols-3 gap-4 mb-12">
-            <Card className="glass-card border-primary/30">
+            <Card className="glass-card border-red-900/30">
               <CardContent className="p-4 text-center">
                 <div className="text-3xl font-bold text-primary">{completedCount}</div>
                 <div className="text-xs text-muted-foreground">Completed</div>
@@ -272,7 +272,7 @@ export default function Challenges() {
                 <Card 
                   key={challenge.id} 
                   className={cn(
-                    "glass-card border-border transition-all hover:border-primary/50",
+                    "glass-card border-border transition-all hover:border-red-900/50",
                     isCompleted && "border-green-500/50 bg-green-500/5"
                   )}
                 >

@@ -71,7 +71,7 @@ const Leaderboard = () => {
 
       {/* Tabs */}
       <Tabs defaultValue="weekly">
-        <TabsList className="bg-secondary">
+        <TabsList className="bg-red-950/50">
           <TabsTrigger value="weekly">Weekly</TabsTrigger>
           <TabsTrigger value="hall-of-fame">Hall of Fame</TabsTrigger>
         </TabsList>
@@ -92,8 +92,8 @@ const Leaderboard = () => {
                   key={player.rank}
                   className={cn(
                     "flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl transition-all",
-                    player.rank <= 3 ? "bg-primary/5 border border-primary/20" : "bg-secondary/30",
-                    "hover:bg-secondary/50"
+                    player.rank <= 3 ? "bg-primary/5 border border-primary/20" : "bg-red-950/30",
+                    "hover:bg-red-950/50"
                   )}
                 >
                   {/* Rank */}
@@ -102,7 +102,7 @@ const Leaderboard = () => {
                   </div>
 
                   {/* Avatar */}
-                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-secondary flex items-center justify-center text-base sm:text-xl">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-red-950 flex items-center justify-center text-base sm:text-xl">
                     {player.avatar}
                   </div>
 

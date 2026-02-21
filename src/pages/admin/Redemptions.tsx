@@ -91,7 +91,7 @@ const AdminRedemptions = () => {
 
       {/* Tabs */}
       <Tabs defaultValue="pending">
-        <TabsList className="bg-secondary">
+        <TabsList className="bg-red-950/50">
           <TabsTrigger value="pending">
             Pending ({pendingCount})
           </TabsTrigger>
@@ -114,7 +114,7 @@ const AdminRedemptions = () => {
               {redemptions.filter(r => r.status === "pending").map((redemption) => (
                 <div
                   key={redemption.id}
-                  className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-xl bg-secondary/30"
+                  className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-xl bg-red-950/30"
                 >
                   <div className="flex items-center gap-3 flex-1">
                     <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
@@ -178,7 +178,7 @@ const AdminRedemptions = () => {
               {redemptions.filter(r => r.status === "approved").map((redemption) => (
                 <div
                   key={redemption.id}
-                  className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-xl bg-secondary/30"
+                  className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-xl bg-red-950/30"
                 >
                   <div className="flex items-center gap-3 flex-1">
                     <div className="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center">
@@ -221,7 +221,7 @@ const AdminRedemptions = () => {
                 return (
                   <div
                     key={redemption.id}
-                    className="flex items-center gap-4 p-4 rounded-xl bg-secondary/30"
+                    className="flex items-center gap-4 p-4 rounded-xl bg-red-950/30"
                   >
                     <div className="flex items-center gap-3 flex-1">
                       <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">

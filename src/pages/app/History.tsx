@@ -70,7 +70,7 @@ const History = () => {
 
       {/* Tabs */}
       <Tabs defaultValue="sessions">
-        <TabsList className="bg-secondary">
+        <TabsList className="bg-red-950/50">
           <TabsTrigger value="sessions">Sessions</TabsTrigger>
           <TabsTrigger value="redemptions">Redemptions</TabsTrigger>
         </TabsList>
@@ -85,7 +85,7 @@ const History = () => {
               {sessions.map((session) => (
                 <div
                   key={session.id}
-                  className="flex items-center gap-4 p-4 rounded-xl bg-secondary/30 hover:bg-secondary/50 transition-colors"
+                  className="flex items-center gap-4 p-4 rounded-xl bg-red-950/30 hover:bg-red-950/50 transition-colors"
                 >
                   <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                     <Monitor className="w-5 h-5 text-primary" />
@@ -122,7 +122,7 @@ const History = () => {
                 return (
                   <div
                     key={redemption.id}
-                    className="flex items-center gap-4 p-4 rounded-xl bg-secondary/30 hover:bg-secondary/50 transition-colors"
+                    className="flex items-center gap-4 p-4 rounded-xl bg-red-950/30 hover:bg-red-950/50 transition-colors"
                   >
                     <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
                       <Gift className="w-5 h-5 text-accent" />

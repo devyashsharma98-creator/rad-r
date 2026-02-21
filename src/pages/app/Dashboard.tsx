@@ -1,12 +1,16 @@
+import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Coins, Clock, Trophy, Gift, Star, Target, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Coins, Clock, Trophy, Gift, Star, Target, Loader2, Plus, Pencil } from "lucide-react";
 import ActiveSession from "@/components/customer/ActiveSession";
 import StreakBanner from "@/components/customer/StreakBanner";
 import QuickActions from "@/components/customer/QuickActions";
+import { BuyCoinsDialog } from "@/components/customer/BuyCoinsDialog";
+import { EditProfileDialog } from "@/components/customer/EditProfileDialog";
 import { useStreak } from "@/hooks/useStreak";
 import type { Profile } from "@/services";
 
@@ -37,11 +41,18 @@ const missions = [
 ];
 
 const Dashboard = () => {
-  const { profile, isLoadingProfile } = useOutletContext<{ 
+  const { profile, isLoadingProfile } = useOutletContext<{
     profile: DashboardProfile | null;
     isLoadingProfile?: boolean;
   }>();
   const { currentStreak, longestStreak, freezeTokens } = useStreak();
+  const [buyCoinsOpen, setBuyCoinsOpen] = useState(false);
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [localDisplayName, setLocalDisplayName] = useState<string | null>(null);
+  const [localAvatar, setLocalAvatar] = useState<string | null>(null);
+
+  const displayName = localDisplayName ?? profile?.display_name ?? profile?.username ?? "Player";
+  const avatar = localAvatar ?? profile?.avatar_url ?? "🎮";
 
   const isLoading = isLoadingProfile || !profile;
   const tier = (profile?.tier ?? "bronze") as Tier;
@@ -113,17 +124,31 @@ const Dashboard = () => {
         <Card className="flex-1 glass-card border-border">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-3xl">
-                🎮
+              <div className="relative group">
+                <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-3xl">
+                  {avatar}
+                </div>
+                <button
+                  onClick={() => setEditProfileOpen(true)}
+                  className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  title="Edit profile"
+                >
+                  <Pencil className="w-3 h-3 text-white" />
+                </button>
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-xl font-bold">
-                    {profile?.display_name || profile?.username || "Player"}
-                  </h2>
+                  <h2 className="text-xl font-bold">{displayName}</h2>
                   <Badge className={`${tierColors[tier as keyof typeof tierColors]} bg-transparent border`}>
                     {tier.charAt(0).toUpperCase() + tier.slice(1)}
                   </Badge>
+                  <button
+                    onClick={() => setEditProfileOpen(true)}
+                    className="ml-auto text-muted-foreground hover:text-primary transition-colors"
+                    title="Edit profile"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
                 </div>
                 <div className="mt-2 space-y-1">
                   <div className="flex items-center justify-between text-sm">
@@ -142,16 +167,26 @@ const Dashboard = () => {
 
         {/* Coin Balance */}
         <Card className="glass-card border-border neon-glow">
-          <CardContent className="p-6 flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-primary/20 flex items-center justify-center">
-              <Coins className="w-7 h-7 text-primary animate-coin-spin" />
-            </div>
-            <div>
-              <div className="text-sm text-muted-foreground">Coin Balance</div>
-              <div className="text-3xl font-black text-primary counter-animate">
-                {profile?.coin_balance || 0}
+          <CardContent className="p-6">
+            <div className="flex items-center gap-4 mb-3">
+              <div className="w-14 h-14 rounded-2xl bg-primary/20 flex items-center justify-center">
+                <Coins className="w-7 h-7 text-primary animate-coin-spin" />
+              </div>
+              <div>
+                <div className="text-sm text-muted-foreground">Coin Balance</div>
+                <div className="text-3xl font-black text-primary counter-animate">
+                  {profile?.coin_balance || 0}
+                </div>
               </div>
             </div>
+            <Button
+              onClick={() => setBuyCoinsOpen(true)}
+              className="w-full neon-glow"
+              size="sm"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Buy Coins
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -175,7 +210,7 @@ const Dashboard = () => {
               {missions.map((mission, index) => (
                 <div
                   key={index}
-                  className="p-3 sm:p-4 rounded-xl bg-secondary/30 border border-border hover-lift transition-all"
+                  className="p-3 sm:p-4 rounded-xl bg-red-950/30 border border-border hover-lift transition-all"
                 >
                   <div className="flex items-center justify-between mb-2">
                     <span className="font-medium text-sm sm:text-base">{mission.name}</span>
@@ -244,6 +279,22 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      <BuyCoinsDialog open={buyCoinsOpen} onOpenChange={setBuyCoinsOpen} />
+
+      {profile && (
+        <EditProfileDialog
+          open={editProfileOpen}
+          onOpenChange={setEditProfileOpen}
+          userId={profile.user_id}
+          currentDisplayName={profile.display_name ?? profile.username}
+          currentAvatar={profile.avatar_url ?? null}
+          onSaved={(name, av) => {
+            setLocalDisplayName(name);
+            setLocalAvatar(av);
+          }}
+        />
+      )}
     </div>
   );
 };

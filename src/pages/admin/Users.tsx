@@ -115,7 +115,7 @@ const AdminUsers = () => {
             <RefreshCw className="w-4 h-4 mr-2" />
             Refresh
           </Button>
-          <div className="flex items-center gap-2 text-sm bg-secondary/30 px-3 py-1.5 rounded-lg">
+          <div className="flex items-center gap-2 text-sm bg-red-950/30 px-3 py-1.5 rounded-lg">
             <Users className="w-4 h-4 text-muted-foreground" />
             <span className="text-muted-foreground">{users.length} total users</span>
           </div>
@@ -219,7 +219,7 @@ const AdminUsers = () => {
               return (
                 <div
                   key={user.id}
-                  className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-xl bg-secondary/30"
+                  className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-xl bg-red-950/30"
                 >
                   {/* Avatar & Info */}
                   <div className="flex items-center gap-3 flex-1">
@@ -289,7 +289,7 @@ const AdminUsers = () => {
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="p-4 rounded-xl bg-secondary/30 text-center">
+            <div className="p-4 rounded-xl bg-red-950/30 text-center">
               <div className="text-sm text-muted-foreground">Current Balance</div>
               <div className="text-3xl font-bold text-primary">{selectedUser?.coin_balance}</div>
             </div>

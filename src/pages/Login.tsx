@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Gamepad2, Mail, Lock, User, Loader2, ChevronLeft, Crown } from "lucide-react";
+import { Mail, Lock, User, Loader2, ChevronLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -92,186 +92,6 @@ const Login = () => {
     }
   };
 
-  const handleDemoLogin = async (role: "customer" | "owner") => {
-    const credentials = {
-      customer: { email: "demo+customer@radroom.app", password: "demo123456" },
-      owner: { email: "demo+owner@radroom.app", password: "demo123456" },
-    };
-
-    const { email, password } = credentials[role];
-
-    // Autofill the login form with animation effect
-    setLoginEmail("");
-    setLoginPassword("");
-
-    // Animate typing effect for email
-    let emailIndex = 0;
-    const emailInterval = setInterval(() => {
-      if (emailIndex <= email.length) {
-        setLoginEmail(email.slice(0, emailIndex));
-        emailIndex++;
-      } else {
-        clearInterval(emailInterval);
-        // Start password animation after email is done
-        let passIndex = 0;
-        const passInterval = setInterval(() => {
-          if (passIndex <= password.length) {
-            setLoginPassword(password.slice(0, passIndex));
-            passIndex++;
-          } else {
-            clearInterval(passInterval);
-            // Auto-submit after autofill completes
-            setTimeout(() => {
-              performDemoSignIn(role, email, password);
-            }, 300);
-          }
-        }, 30);
-      }
-    }, 40);
-  };
-
-  const performDemoSignIn = async (role: "customer" | "owner", email: string, password: string) => {
-    setIsLoading(true);
-
-    try {
-      // Try to sign in first
-      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      // If login successful, proceed
-      if (!signInError && signInData.user) {
-        // Top up demo customer if balance is low (for testing rewards)
-        if (role === "customer") {
-          const { data: profile } = await supabase
-            .from("profiles")
-            .select("coin_balance")
-            .eq("id", signInData.user.id)
-            .single();
-
-          if (profile && (profile.coin_balance || 0) < 200) {
-            await supabase
-              .from("profiles")
-              .update({ coin_balance: 500 })
-              .eq("id", signInData.user.id);
-          }
-        }
-
-        toast({
-          title: `Welcome back, Demo ${role === "customer" ? "Gamer" : "Owner"}!`,
-          description: "Signed in successfully.",
-        });
-
-        navigate(role === "customer" ? "/app/dashboard" : "/admin/overview");
-        return;
-      }
-
-      // If user doesn't exist or invalid credentials, create the demo account
-      console.log("Creating demo account...", role);
-      
-      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            username: role === "customer" ? "DemoGamer" : "ArcadeOwner",
-            display_name: role === "customer" ? "Demo Gamer" : "Arcade Owner",
-            role: role,
-          },
-        },
-      });
-
-      if (signUpError) {
-        // If user already exists but we got here, try signing in again
-        if (signUpError.message.includes("User already registered")) {
-          const { data: retryData, error: retryError } = await supabase.auth.signInWithPassword({
-            email,
-            password,
-          });
-          
-          if (retryError) throw retryError;
-          
-          // If owner, ensure admin role exists
-          if (role === "owner" && retryData.user) {
-            const { error: roleError } = await supabase
-              .from("user_roles")
-              .upsert({ user_id: retryData.user.id, role: "admin" });
-            
-            if (roleError) {
-              console.error("Failed to set admin role:", roleError);
-            }
-            
-            // Wait for role to be committed before navigating
-            await new Promise(resolve => setTimeout(resolve, 500));
-          }
-          
-          toast({
-            title: `Welcome back, Demo ${role === "customer" ? "Gamer" : "Owner"}!`,
-            description: "Signed in successfully.",
-          });
-          
-          navigate(role === "customer" ? "/app/dashboard" : "/admin/overview");
-          return;
-        }
-        throw signUpError;
-      }
-
-      // Account created successfully
-      if (signUpData.user) {
-        // Wait a moment for the trigger to create the profile
-        await new Promise(resolve => setTimeout(resolve, 500));
-        
-        // Update the profile with demo data
-        const { error: updateError } = await supabase
-          .from("profiles")
-          .update({ 
-            coin_balance: role === "customer" ? 500 : 0,
-            display_name: role === "customer" ? "Demo Gamer" : "Demo Owner",
-            username: role === "customer" ? "DemoGamer" : "DemoOwner"
-          })
-          .eq("id", signUpData.user.id);
-
-        if (updateError) {
-          console.error("Failed to update profile:", updateError);
-        }
-
-        // For owner, add admin role to user_roles table
-        if (role === "owner") {
-          const { error: roleError } = await supabase
-            .from("user_roles")
-            .insert({ user_id: signUpData.user.id, role: "admin" });
-          
-          if (roleError) {
-            console.error("Failed to set admin role:", roleError);
-          }
-          
-          // Wait for role to be committed before navigating
-          await new Promise(resolve => setTimeout(resolve, 500));
-        }
-
-        toast({
-          title: `Demo ${role} account created! 🎮`,
-          description: role === "customer"
-            ? "Welcome! You've received 500 demo coins."
-            : "Welcome, Owner! You now have full access.",
-        });
-
-        navigate(role === "customer" ? "/app/dashboard" : "/admin/overview");
-      }
-    } catch (error) {
-      console.error("Demo login error:", error);
-      const message = error instanceof Error ? error.message : "Please try again.";
-      toast({
-        title: "Demo login failed",
-        description: message,
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   return (
     <div className="min-h-screen flex items-center justify-center bg-background hero-gradient px-4">
       <div className="w-full max-w-md">
@@ -318,7 +138,7 @@ const Login = () => {
                         name="email"
                         type="email"
                         placeholder="gamer@arcade.os"
-                        className="pl-10 py-5 text-base"  // Increased padding for better touch targets
+                        className="pl-10 py-5 text-base"
                         autoComplete="email"
                         value={loginEmail}
                         onChange={(e) => setLoginEmail(e.target.value)}
@@ -336,7 +156,7 @@ const Login = () => {
                         name="password"
                         type="password"
                         placeholder="••••••••"
-                        className="pl-10 py-5 text-base"  // Increased padding for better touch targets
+                        className="pl-10 py-5 text-base"
                         autoComplete="current-password"
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
@@ -345,7 +165,7 @@ const Login = () => {
                     </div>
                   </div>
 
-                  <Button type="submit" className="w-full neon-glow py-5 text-base" disabled={isLoading}>  // Increased padding for better touch targets
+                  <Button type="submit" className="w-full neon-glow py-5 text-base" disabled={isLoading}>
                     {isLoading ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -370,7 +190,7 @@ const Login = () => {
                         name="username"
                         type="text"
                         placeholder="ProGamer123"
-                        className="pl-10 py-5 text-base"  // Increased padding for better touch targets
+                        className="pl-10 py-5 text-base"
                         autoComplete="username"
                         value={signupUsername}
                         onChange={(e) => setSignupUsername(e.target.value)}
@@ -388,7 +208,7 @@ const Login = () => {
                         name="email"
                         type="email"
                         placeholder="gamer@arcade.os"
-                        className="pl-10 py-5 text-base"  // Increased padding for better touch targets
+                        className="pl-10 py-5 text-base"
                         autoComplete="email"
                         value={signupEmail}
                         onChange={(e) => setSignupEmail(e.target.value)}
@@ -406,7 +226,7 @@ const Login = () => {
                         name="password"
                         type="password"
                         placeholder="••••••••"
-                        className="pl-10 py-5 text-base"  // Increased padding for better touch targets
+                        className="pl-10 py-5 text-base"
                         autoComplete="new-password"
                         value={signupPassword}
                         onChange={(e) => setSignupPassword(e.target.value)}
@@ -426,7 +246,7 @@ const Login = () => {
                     </div>
                   </div>
 
-                  <Button type="submit" className="w-full neon-glow py-5 text-base" disabled={isLoading}>  // Increased padding for better touch targets
+                  <Button type="submit" className="w-full neon-glow py-5 text-base" disabled={isLoading}>
                     {isLoading ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -442,43 +262,6 @@ const Login = () => {
           </CardContent>
 
           <CardFooter className="flex flex-col gap-3 sm:gap-4">
-            {/* Demo Login Section */}
-            <div className="w-full space-y-3">
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t border-border" />
-                </div>
-                <div className="relative flex justify-center text-xs sm:text-xs uppercase">
-                  <span className="bg-card px-2 text-muted-foreground">
-                    Or try a demo
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => handleDemoLogin("customer")}
-                  disabled={isLoading}
-                  className="w-full py-5 text-base"  // Increased padding for better touch targets
-                >
-                  <Gamepad2 className="w-4 h-4 mr-2" />
-                  Demo Player
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => handleDemoLogin("owner")}
-                  disabled={isLoading}
-                  className="w-full py-5 text-base"  // Increased padding for better touch targets
-                >
-                  <Crown className="w-4 h-4 mr-2" />
-                  Demo Owner
-                </Button>
-              </div>
-            </div>
-
             <p className="text-center text-xs sm:text-sm text-muted-foreground px-2">
               By continuing, you agree to our Terms of Service and Privacy Policy.
             </p>

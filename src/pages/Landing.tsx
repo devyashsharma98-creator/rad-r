@@ -114,7 +114,7 @@ const Landing = () => {
                     size="lg"
                     className="bg-gradient-to-r from-red-600 via-red-500 to-orange-600 hover:from-red-700 hover:via-red-600 hover:to-orange-700 text-white font-display font-bold text-base sm:text-lg px-8 sm:px-10 py-4 sm:py-5 h-auto rounded-xl sm:rounded-2xl shadow-2xl shadow-red-900/50 hover:shadow-red-600/50 transform hover:scale-105 transition-all duration-300 border-2 border-red-500/50 w-full sm:w-auto max-w-xs mx-auto"
                   >
-                    <Link to="/pre-register">
+                    <Link to="/login">
                       <Rocket className="w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3 animate-bounce" />
                       ENTER THE ARENA
                       <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2 sm:ml-3" />

@@ -20,16 +20,16 @@
     --popover-foreground: 0 0% 95%;
 
     /* Neon Red as primary */
-    --primary: 0 84% 60%;
+    --primary: 0 100% 55%;
     --primary-foreground: 0 0% 100%;
 
     /* Electric Blue as secondary */
     --secondary: 210 100% 50%;
     --secondary-foreground: 0 0% 100%;
 
-    /* Muted dark purple */
-    --muted: 260 20% 18%;
-    --muted-foreground: 240 5% 65%;
+    /* Muted dark red/neutral */
+    --muted: 0 10% 18%;
+    --muted-foreground: 0 5% 65%;
 
     /* Cyan accent */
     --accent: 180 100% 50%;
@@ -44,23 +44,23 @@
     --success-foreground: 0 0% 100%;
 
     /* Destructive red */
-    --destructive: 0 84% 60%;
+    --destructive: 0 100% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 260 20% 25%;
-    --input: 260 20% 20%;
-    --ring: 0 84% 60%;
+    --border: 0 20% 20%;
+    --input: 0 15% 18%;
+    --ring: 0 100% 55%;
 
     --radius: 0.75rem;
 
     /* Glow effects */
-    --glow-primary: 0 0 20px hsl(0 84% 60% / 0.5);
+    --glow-primary: 0 0 20px hsl(0 100% 55% / 0.5);
     --glow-secondary: 0 0 20px hsl(210 100% 50% / 0.5);
     --glow-accent: 0 0 20px hsl(180 100% 50% / 0.5);
     --glow-gold: 0 0 20px hsl(45 100% 50% / 0.5);
 
     /* Neon palette */
-    --neon-red: 0 84% 60%;
+    --neon-red: 0 100% 55%;
     --neon-orange: 25 95% 53%;
     --neon-cyan: 187 100% 42%;
     --neon-purple: 270 91% 65%;
@@ -68,7 +68,7 @@
 
     /* Status colors */
     --status-online: 142 71% 45%;
-    --status-offline: 0 84% 60%;
+    --status-offline: 0 100% 55%;
     --status-idle: 48 96% 53%;
     --status-running: 187 100% 42%;
 
@@ -79,12 +79,12 @@
     /* Sidebar */
     --sidebar-background: 240 10% 8%;
     --sidebar-foreground: 0 0% 95%;
-    --sidebar-primary: 0 84% 60%;
+    --sidebar-primary: 0 100% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 260 20% 18%;
+    --sidebar-accent: 0 10% 18%;
     --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 260 20% 25%;
-    --sidebar-ring: 0 84% 60%;
+    --sidebar-border: 0 20% 20%;
+    --sidebar-ring: 0 100% 55%;
   }
 
   /* No light mode - always dark */
@@ -95,27 +95,27 @@
     --card-foreground: 0 0% 95%;
     --popover: 240 10% 8%;
     --popover-foreground: 0 0% 95%;
-    --primary: 0 84% 60%;
+    --primary: 0 100% 55%;
     --primary-foreground: 0 0% 100%;
     --secondary: 210 100% 50%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 260 20% 18%;
-    --muted-foreground: 240 5% 65%;
+    --muted: 0 10% 18%;
+    --muted-foreground: 0 5% 65%;
     --accent: 180 100% 50%;
     --accent-foreground: 240 10% 6%;
-    --destructive: 0 84% 60%;
+    --destructive: 0 100% 55%;
     --destructive-foreground: 0 0% 100%;
-    --border: 260 20% 25%;
-    --input: 260 20% 20%;
-    --ring: 0 84% 60%;
+    --border: 0 20% 20%;
+    --input: 0 15% 18%;
+    --ring: 0 100% 55%;
     --sidebar-background: 240 10% 8%;
     --sidebar-foreground: 0 0% 95%;
-    --sidebar-primary: 0 84% 60%;
+    --sidebar-primary: 0 100% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 260 20% 18%;
+    --sidebar-accent: 0 10% 18%;
     --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 260 20% 25%;
-    --sidebar-ring: 0 84% 60%;
+    --sidebar-border: 0 20% 20%;
+    --sidebar-ring: 0 100% 55%;
   }
 }
 
@@ -126,7 +126,7 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Rajdhani', system-ui, sans-serif;
   }
 
   /* Custom scrollbar */
@@ -215,18 +215,18 @@
 
   /* RAD ROOM logo glow effect */
   .logo-glow {
-    filter: drop-shadow(0 0 10px hsl(0 84% 60% / 0.8)) drop-shadow(0 0 25px hsl(0 84% 60% / 0.5)) drop-shadow(0 0 40px hsl(0 84% 60% / 0.3));
+    filter: drop-shadow(0 0 10px hsl(0 100% 55% / 0.3)) drop-shadow(0 0 25px hsl(0 100% 55% / 0.3)) drop-shadow(0 0 40px hsl(0 100% 55% / 0.3));
     animation: logo-pulse 2s ease-in-out infinite;
   }
 
   @keyframes logo-pulse {
     0%,
     100% {
-      filter: drop-shadow(0 0 10px hsl(0 84% 60% / 0.8)) drop-shadow(0 0 25px hsl(0 84% 60% / 0.5)) drop-shadow(0 0 40px hsl(0 84% 60% / 0.3));
+      filter: drop-shadow(0 0 10px hsl(0 100% 55% / 0.8)) drop-shadow(0 0 25px hsl(0 100% 55% / 0.5)) drop-shadow(0 0 40px hsl(0 100% 55% / 0.3));
     }
 
     50% {
-      filter: drop-shadow(0 0 15px hsl(0 84% 60% / 1)) drop-shadow(0 0 35px hsl(0 84% 60% / 0.7)) drop-shadow(0 0 55px hsl(0 84% 60% / 0.4));
+      filter: drop-shadow(0 0 15px hsl(0 100% 55% / 1)) drop-shadow(0 0 35px hsl(0 100% 55% / 0.7)) drop-shadow(0 0 55px hsl(0 100% 55% / 0.4));
     }
   }
 

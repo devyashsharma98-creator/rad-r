@@ -36,7 +36,7 @@ export const SocialProof = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16">
           {stats.map((stat, index) => (
             <div key={index} className="text-center">
-              <div className="text-4xl md:text-5xl font-display font-black gradient-text mb-2">
+              <div className="text-4xl md:text-5xl font-display font-black text-white mb-2">
                 {stat.value}
               </div>
               <div className="text-muted-foreground">{stat.label}</div>
@@ -46,8 +46,8 @@ export const SocialProof = () => {
 
         {/* Testimonials */}
         <div className="text-center mb-12">
-          <h2 className="text-4xl font-display font-bold mb-4">
-            WHAT GAMERS <span className="text-accent">SAY</span>
+          <h2 className="text-4xl font-display font-bold mb-4 text-white">
+            WHAT GAMERS SAY
           </h2>
           <p className="text-muted-foreground">Join our community of satisfied players</p>
         </div>
@@ -80,16 +80,26 @@ export const SocialProof = () => {
           ))}
         </div>
 
-        {/* Photo gallery placeholder */}
+        {/* Gaming Options */}
         <div className="mt-16">
-          <h3 className="text-2xl font-display font-bold text-center mb-8">OUR GAMING SPACE</h3>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            {[...Array(6)].map((_, i) => (
+          <h3 className="text-2xl font-display font-bold text-center mb-8 text-white">AVAILABLE OPTIONS</h3>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 max-w-5xl mx-auto">
+            {[
+              { icon: "🎮", label: "PS5", color: "from-red-600/20 to-red-900/10" },
+              { icon: "🖥️", label: "Gaming PC", color: "from-orange-600/20 to-orange-900/10" },
+              { icon: "🎮", label: "Xbox", color: "from-red-700/20 to-red-950/10" },
+              { icon: "🥽", label: "VR Station", color: "from-red-500/20 to-orange-700/10" },
+              { icon: "🎧", label: "DJ Setup", color: "from-red-600/20 to-orange-800/10" },
+              { icon: "🍕", label: "Food & Drinks", color: "from-orange-700/20 to-red-900/10" },
+            ].map((item, i) => (
               <div
                 key={i}
-                className="aspect-square rounded-xl bg-card/50 border border-border hover:border-primary/30 flex items-center justify-center text-4xl hover-lift cursor-pointer transition-all duration-300"
+                className="group relative p-6 rounded-xl bg-gradient-to-br from-red-950/30 to-black border-2 border-red-900/30 hover:border-red-500/50 flex flex-col items-center justify-center hover:scale-105 cursor-pointer transition-all duration-300 hover:shadow-xl hover:shadow-red-900/20"
               >
-                {["🎮", "🖥️", "🎧", "🕹️", "⌨️", "🖱️"][i]}
+                <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${item.color} border border-red-600/30 flex items-center justify-center text-4xl mb-3 group-hover:scale-110 transition-transform duration-300`}>
+                  {item.icon}
+                </div>
+                <div className="font-display font-bold text-white text-sm text-center">{item.label}</div>
               </div>
             ))}
           </div>

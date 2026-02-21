@@ -74,8 +74,9 @@ export const BookingWidget = () => {
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="bg-background"
+              className="bg-background cursor-pointer"
               min={new Date().toISOString().split('T')[0]}
+              required
             />
           </div>
 
@@ -91,13 +92,14 @@ export const BookingWidget = () => {
               type="time"
               value={time}
               onChange={(e) => setTime(e.target.value)}
-              className="bg-background"
+              className="bg-background cursor-pointer"
+              required
             />
           </div>
         </div>
 
         {/* Availability Preview */}
-        <div className="mt-6 p-4 rounded-xl bg-secondary/50 border border-border">
+        <div className="mt-6 p-4 rounded-xl bg-red-950/50 border border-red-900/30">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div className="space-y-1">
               <div className="text-sm text-muted-foreground">Available Slots</div>
@@ -105,7 +107,7 @@ export const BookingWidget = () => {
                 {["6:00 PM", "7:00 PM", "8:00 PM", "9:00 PM"].map((slot, i) => (
                   <span
                     key={i}
-                    className="px-3 py-1 rounded-full text-xs font-medium bg-status-online/10 text-status-online border border-status-online/30 whitespace-nowrap"
+                    className="px-3 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-500 border border-red-500/30 whitespace-nowrap"
                   >
                     {slot}
                   </span>

@@ -120,7 +120,7 @@ export default function Waitlist() {
     if (position === 1) return "bg-yellow-500/10 border-yellow-500/30";
     if (position === 2) return "bg-gray-400/10 border-gray-400/30";
     if (position === 3) return "bg-orange-400/10 border-orange-400/30";
-    return "bg-secondary/30";
+    return "bg-red-950/30";
   };
 
   return (
@@ -159,7 +159,7 @@ export default function Waitlist() {
             {/* Left: User Stats */}
             <div className="lg:col-span-1 space-y-6">
               {userEntry ? (
-                <Card className="glass-card border-primary/30">
+                <Card className="glass-card border-red-900/30">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-lg">
                       <Trophy className="w-5 h-5 text-primary" />
@@ -228,19 +228,19 @@ export default function Waitlist() {
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-4 gap-2">
-                    <div className="bg-secondary/30 rounded-lg p-2 text-center">
+                    <div className="bg-red-950/30 rounded-lg p-2 text-center">
                       <div className="text-xl font-bold">{timeLeft.days}</div>
                       <div className="text-xs text-muted-foreground">Days</div>
                     </div>
-                    <div className="bg-secondary/30 rounded-lg p-2 text-center">
+                    <div className="bg-red-950/30 rounded-lg p-2 text-center">
                       <div className="text-xl font-bold">{timeLeft.hours}</div>
                       <div className="text-xs text-muted-foreground">Hrs</div>
                     </div>
-                    <div className="bg-secondary/30 rounded-lg p-2 text-center">
+                    <div className="bg-red-950/30 rounded-lg p-2 text-center">
                       <div className="text-xl font-bold">{timeLeft.minutes}</div>
                       <div className="text-xs text-muted-foreground">Min</div>
                     </div>
-                    <div className="bg-secondary/30 rounded-lg p-2 text-center">
+                    <div className="bg-red-950/30 rounded-lg p-2 text-center">
                       <div className="text-xl font-bold">{timeLeft.seconds}</div>
                       <div className="text-xs text-muted-foreground">Sec</div>
                     </div>
@@ -298,7 +298,7 @@ export default function Waitlist() {
                         className={cn(
                           "flex items-center gap-4 p-3 rounded-xl border transition-all",
                           getRankStyle(referrer.position),
-                          userEntry?.position === referrer.position && "ring-2 ring-primary"
+                          userEntry?.position === referrer.position && "ring-2 ring-red-900"
                         )}
                       >
                         <div className="flex items-center justify-center w-10">

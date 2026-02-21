@@ -89,6 +89,21 @@ export async function getAdminUsers(): Promise<AdminUser[]> {
 }
 
 /**
+ * Update display_name and avatar_url for a user
+ */
+export async function updateProfile(
+    userId: string,
+    updates: { display_name?: string; avatar_url?: string }
+): Promise<void> {
+    const { error } = await supabase
+        .from("profiles")
+        .update(updates)
+        .eq("user_id", userId);
+
+    if (error) throw error;
+}
+
+/**
  * Adjust user coins and record transaction
  */
 export async function adjustCoins(

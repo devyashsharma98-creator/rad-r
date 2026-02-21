@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { type Session, User } from "@supabase/supabase-js";
 import {
   Gamepad2, LayoutDashboard, Gift, Trophy, BarChart3,
-  History, LogOut, Menu, X, Coins, Users
+  History, LogOut, Menu, X, Coins, Users, ShoppingCart
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,7 @@ import { useNotifications } from "@/hooks/useNotifications";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/app/dashboard" },
+  { icon: ShoppingCart, label: "Redeem", href: "/app/redeem" },
   { icon: Gift, label: "Rewards", href: "/app/rewards" },
   { icon: Trophy, label: "Achievements", href: "/app/achievements" },
   { icon: BarChart3, label: "Leaderboard", href: "/app/leaderboard" },
@@ -23,7 +24,41 @@ const navItems = [
 
 import { getProfileByUserId, type Profile } from "@/services";
 
-const PROFILE_FETCH_TIMEOUT_MS = 8000;
+const PROFILE_FETCH_TIMEOUT_MS = 10000;
+const PROFILE_CACHE_KEY = "cached_user_profile";
+const PROFILE_CACHE_DURATION = 60 * 60 * 1000; // 1 hour
+
+// Cache profile data
+function cacheProfile(userId: string, profile: Profile) {
+  try {
+    const cacheData = {
+      userId,
+      profile,
+      timestamp: Date.now(),
+    };
+    localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(cacheData));
+  } catch (error) {
+    console.error("Failed to cache profile:", error);
+  }
+}
+
+// Get cached profile if valid
+function getCachedProfile(userId: string): Profile | null {
+  try {
+    const cached = localStorage.getItem(PROFILE_CACHE_KEY);
+    if (!cached) return null;
+
+    const { userId: cachedUserId, profile, timestamp } = JSON.parse(cached);
+
+    // Check if cache is for the same user and not expired
+    if (cachedUserId === userId && Date.now() - timestamp < PROFILE_CACHE_DURATION) {
+      return profile;
+    }
+  } catch (error) {
+    console.error("Failed to get cached profile:", error);
+  }
+  return null;
+}
 
 async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
   let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
@@ -67,47 +102,78 @@ const CustomerLayout = () => {
         return;
       }
 
+      // Try to get cached profile first
+      const cachedProfile = getCachedProfile(sessionUser.id);
+      if (cachedProfile && isMounted) {
+        setProfile(cachedProfile);
+        setLoading(false); // Show cached data immediately
+      }
+
       setIsLoadingProfile(true);
-      setLoading(true);
-      try {
-        const profileData = await withTimeout(
-          getProfileByUserId(sessionUser.id),
-          PROFILE_FETCH_TIMEOUT_MS,
-          "Profile fetch"
-        );
-        if (!isMounted) return;
-        setProfile(profileData);
-      } catch (error) {
-        console.error("Error fetching profile:", error);
-        if (isMounted) {
-          setProfile(null);
-          // Show error toast to user instead of silent failure
-          const errorMessage = error instanceof Error ? error.message : "Failed to load profile";
-          if (errorMessage.includes("timeout")) {
-            toast({
-              title: "Connection slow",
-              description: "Taking longer than expected to load your profile. Please refresh if data doesn't appear.",
-              variant: "default",
-            });
-          } else {
-            toast({
-              title: "Profile load failed",
-              description: "Could not load your profile data. Please try refreshing the page.",
-              variant: "destructive",
-            });
+      if (!cachedProfile) {
+        setLoading(true);
+      }
+
+      // Fetch fresh profile data (with retry logic)
+      let retries = 3;
+      let lastError: Error | null = null;
+
+      while (retries > 0 && isMounted) {
+        try {
+          const profileData = await withTimeout(
+            getProfileByUserId(sessionUser.id),
+            PROFILE_FETCH_TIMEOUT_MS,
+            "Profile fetch"
+          );
+          if (!isMounted) return;
+
+          // Cache the fresh profile data
+          cacheProfile(sessionUser.id, profileData);
+          setProfile(profileData);
+          lastError = null;
+          break; // Success, exit retry loop
+        } catch (error) {
+          lastError = error instanceof Error ? error : new Error("Unknown error");
+          console.error(`Error fetching profile (${4 - retries}/3):`, lastError);
+          retries--;
+
+          if (retries > 0 && isMounted) {
+            // Wait before retrying (exponential backoff)
+            await new Promise(resolve => setTimeout(resolve, 1000 * (4 - retries)));
           }
         }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-          setIsLoadingProfile(false);
+      }
+
+      // Only show error if all retries failed and no cached profile
+      if (lastError && isMounted && !cachedProfile) {
+        setProfile(null);
+        const errorMessage = lastError.message;
+        if (errorMessage.includes("timeout")) {
+          toast({
+            title: "Connection slow",
+            description: "Using cached data. Will retry in background.",
+            variant: "default",
+          });
+        } else {
+          toast({
+            title: "Profile load failed",
+            description: "Could not load your profile data. Please check your connection.",
+            variant: "destructive",
+          });
         }
+      }
+
+      if (isMounted) {
+        setLoading(false);
+        setIsLoadingProfile(false);
       }
     };
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         if (event === "SIGNED_OUT") {
+          // Clear cached profile on sign out
+          localStorage.removeItem(PROFILE_CACHE_KEY);
           if (isMounted) {
             setUser(null);
             setProfile(null);
@@ -117,15 +183,11 @@ const CustomerLayout = () => {
           return;
         }
 
-        if (event === "SIGNED_IN" || event === "USER_UPDATED") {
+        if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
           await loadSession(session);
         }
       }
     );
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      loadSession(session);
-    });
 
     return () => {
       isMounted = false;
@@ -149,8 +211,12 @@ const CustomerLayout = () => {
         (payload) => {
           const updatedProfile = payload.new as Profile;
           setProfile((prev) => {
-            if (!prev) return updatedProfile;
-            return { ...prev, ...updatedProfile };
+            const newProfile = prev ? { ...prev, ...updatedProfile } : updatedProfile;
+            // Update cache when profile changes via real-time
+            if (user) {
+              cacheProfile(user.id, newProfile);
+            }
+            return newProfile;
           });
         }
       )
@@ -180,9 +246,12 @@ const CustomerLayout = () => {
 
   const handleLogout = async () => {
     try {
+      // Clear cached profile before signing out
+      localStorage.removeItem(PROFILE_CACHE_KEY);
+
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      
+
       toast({
         title: "Logged out",
         description: "See you next time!",

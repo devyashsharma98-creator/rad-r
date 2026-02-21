@@ -20,6 +20,7 @@ const Challenges = lazy(() => import("./pages/Challenges"));
 // Customer pages
 const CustomerLayout = lazy(() => import("./layouts/CustomerLayout"));
 const Dashboard = lazy(() => import("./pages/app/Dashboard"));
+const Redeem = lazy(() => import("./pages/app/Redeem"));
 const Rewards = lazy(() => import("./pages/app/Rewards"));
 const Achievements = lazy(() => import("./pages/app/Achievements"));
 const Leaderboard = lazy(() => import("./pages/app/Leaderboard"));
@@ -76,6 +77,7 @@ const App = () => (
               {/* Customer app routes — auth handled inside CustomerLayout */}
               <Route path="/app" element={<CustomerLayout />}>
                 <Route path="dashboard" element={<Dashboard />} />
+                <Route path="redeem" element={<Redeem />} />
                 <Route path="rewards" element={<Rewards />} />
                 <Route path="achievements" element={<Achievements />} />
                 <Route path="leaderboard" element={<Leaderboard />} />

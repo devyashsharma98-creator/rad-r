@@ -348,7 +348,7 @@ export default function PreRegister() {
                 </p>
 
                 {/* Position Display */}
-                <div className="bg-secondary/30 rounded-2xl p-6 mb-6">
+                <div className="bg-red-950/30 rounded-2xl p-6 mb-6">
                   <div className="text-6xl font-black text-primary mb-2">
                     #{registration.position}
                   </div>
@@ -357,15 +357,15 @@ export default function PreRegister() {
 
                 {/* Stats */}
                 <div className="grid grid-cols-3 gap-4 mb-6">
-                  <div className="bg-secondary/30 rounded-xl p-4">
+                  <div className="bg-red-950/30 rounded-xl p-4">
                     <div className="text-2xl font-bold text-accent">{registration.bonus_coins}</div>
                     <div className="text-xs text-muted-foreground">Bonus Coins</div>
                   </div>
-                  <div className="bg-secondary/30 rounded-xl p-4">
+                  <div className="bg-red-950/30 rounded-xl p-4">
                     <div className="text-2xl font-bold text-primary">{registration.referral_count}</div>
                     <div className="text-xs text-muted-foreground">Referrals</div>
                   </div>
-                  <div className="bg-secondary/30 rounded-xl p-4">
+                  <div className="bg-red-950/30 rounded-xl p-4">
                     <div className="text-2xl font-bold text-green-400">{totalRegistrations}</div>
                     <div className="text-xs text-muted-foreground">Total Gamers</div>
                   </div>
@@ -375,19 +375,19 @@ export default function PreRegister() {
                 <div className="mb-6">
                   <p className="text-sm text-muted-foreground mb-3">Launching In:</p>
                   <div className="grid grid-cols-4 gap-2">
-                    <div className="bg-secondary/50 rounded-lg p-3">
+                    <div className="bg-red-950/50 rounded-lg p-3">
                       <div className="text-2xl font-bold">{timeLeft.days}</div>
                       <div className="text-xs text-muted-foreground">Days</div>
                     </div>
-                    <div className="bg-secondary/50 rounded-lg p-3">
+                    <div className="bg-red-950/50 rounded-lg p-3">
                       <div className="text-2xl font-bold">{timeLeft.hours}</div>
                       <div className="text-xs text-muted-foreground">Hours</div>
                     </div>
-                    <div className="bg-secondary/50 rounded-lg p-3">
+                    <div className="bg-red-950/50 rounded-lg p-3">
                       <div className="text-2xl font-bold">{timeLeft.minutes}</div>
                       <div className="text-xs text-muted-foreground">Mins</div>
                     </div>
-                    <div className="bg-secondary/50 rounded-lg p-3">
+                    <div className="bg-red-950/50 rounded-lg p-3">
                       <div className="text-2xl font-bold">{timeLeft.seconds}</div>
                       <div className="text-xs text-muted-foreground">Secs</div>
                     </div>
@@ -413,7 +413,7 @@ export default function PreRegister() {
                   <Input
                     value={`https://rad-room-planner.vercel.app/pre-register?ref=${registration.referral_code}`}
                     readOnly
-                    className="bg-secondary/30 font-mono text-sm"
+                    className="bg-red-950/30 font-mono text-sm"
                   />
                   <Button onClick={copyReferralLink} variant="outline" size="icon" aria-label="Copy referral link">
                     <Copy className="w-4 h-4" />
@@ -587,7 +587,7 @@ export default function PreRegister() {
                       placeholder="Enter your name"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="bg-secondary/30"
+                      className="bg-red-950/30"
                       required
                       aria-required="true"
                     />
@@ -603,7 +603,7 @@ export default function PreRegister() {
                       placeholder="you@example.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="bg-secondary/30"
+                      className="bg-red-950/30"
                       required
                       aria-required="true"
                     />
@@ -617,7 +617,7 @@ export default function PreRegister() {
                       placeholder="+91 98765 43210"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="bg-secondary/30"
+                      className="bg-red-950/30"
                     />
                   </div>
 
@@ -628,7 +628,7 @@ export default function PreRegister() {
                       placeholder="RAD-XXXXXX"
                       value={formData.referralCode}
                       onChange={(e) => setFormData({ ...formData, referralCode: e.target.value })}
-                      className="bg-secondary/30 font-mono uppercase"
+                      className="bg-red-950/30 font-mono uppercase"
                     />
                   </div>
 

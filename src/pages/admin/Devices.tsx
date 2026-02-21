@@ -197,7 +197,7 @@ const AdminDevices = () => {
             <DialogTitle>Add New Device</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="p-8 rounded-xl bg-secondary/30 text-center">
+            <div className="p-8 rounded-xl bg-red-950/30 text-center">
               <QrCode className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">
                 Scan QR code on device or enter code manually

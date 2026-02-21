@@ -48,6 +48,7 @@ export {
     type Profile,
     getAllProfiles,
     getProfileByUserId,
+    updateProfile,
     adjustCoins,
     getAdminUsers,
     type AdminUser,

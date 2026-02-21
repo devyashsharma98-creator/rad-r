@@ -149,7 +149,7 @@ const Rewards = () => {
 
       {/* Category tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="bg-secondary">
+        <TabsList className="bg-red-950/50">
           <TabsTrigger value="all">All</TabsTrigger>
           <TabsTrigger value="drinks">Drinks</TabsTrigger>
           <TabsTrigger value="snacks">Snacks</TabsTrigger>
@@ -245,7 +245,7 @@ const Rewards = () => {
           </DialogHeader>
           {selectedReward && (
             <div className="space-y-4">
-              <div className="flex items-center gap-4 p-4 rounded-xl bg-secondary/30">
+              <div className="flex items-center gap-4 p-4 rounded-xl bg-red-950/30">
                 <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
                   {(() => {
                     const Icon = getRewardIcon(selectedReward.category);
