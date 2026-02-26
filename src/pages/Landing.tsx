@@ -80,7 +80,7 @@ const Landing = () => {
                   <img
                     src="/logo.png"
                     alt="RAD ROOM"
-                    className="h-16 md:h-20 mx-auto dark:logo-glow"
+                    className="h-8 md:h-8 mx-auto dark:logo-glow mt-2"
                   />
                 </div>
 

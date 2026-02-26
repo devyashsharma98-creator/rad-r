@@ -132,7 +132,7 @@ const Login = () => {
                 <img
                   src="/logo.png"
                   alt="RAD ROOM"
-                  className="h-12 sm:h-14 dark:logo-glow"
+                  className="h-5 sm:h-5 dark:logo-glow mt-2"
                 />
               </div>
             </div>

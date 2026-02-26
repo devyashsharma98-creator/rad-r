@@ -298,7 +298,7 @@ const CustomerLayout = () => {
           <div className="p-6 border-b border-sidebar-border">
             <Link to="/" className="flex flex-col items-center gap-2">
               <RadMark className="h-7 w-7 text-black dark:text-white" />
-              <img src="/logo.png" alt="RAD ROOM" className="h-10 dark:logo-glow" />
+              <img src="/logo.png" alt="RAD ROOM" className="h-5 dark:logo-glow" />
             </Link>
           </div>
 
