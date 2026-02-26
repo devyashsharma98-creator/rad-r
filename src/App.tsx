@@ -7,6 +7,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { BackgroundMusic } from "@/components/landing/BackgroundMusic";
+import { ThemeProvider } from "@/contexts/ThemeContext";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 // Lazy load pages for code splitting
 const Landing = lazy(() => import("./pages/Landing"));
@@ -38,6 +40,7 @@ const AdminRedemptions = lazy(() => import("./pages/admin/Redemptions"));
 const AdminDevices = lazy(() => import("./pages/admin/Devices"));
 const AdminSettings = lazy(() => import("./pages/admin/Settings"));
 
+const CafeLanding = lazy(() => import("./pages/CafeLanding"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient({
@@ -56,17 +59,20 @@ const LoadingFallback = () => (
 );
 
 const App = () => (
-  <ErrorBoundary>
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <BackgroundMusic />
-          <Suspense fallback={<LoadingFallback />}>
+  <ThemeProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <BackgroundMusic />
+            <ThemeToggle />
+            <Suspense fallback={<LoadingFallback />}>
             <Routes>
               {/* Public routes */}
               <Route path="/" element={<Landing />} />
+              <Route path="/cafe" element={<CafeLanding />} />
               <Route path="/login" element={<Login />} />
               <Route path="/rewards-preview" element={<RewardsPreview />} />
               <Route path="/events" element={<Events />} />
@@ -100,11 +106,12 @@ const App = () => (
               {/* Catch all */}
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </Suspense>
-        </BrowserRouter>
-      </TooltipProvider>
-    </QueryClientProvider>
-  </ErrorBoundary>
+            </Suspense>
+          </BrowserRouter>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
+  </ThemeProvider>
 );
 
 export default App;

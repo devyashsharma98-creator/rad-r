@@ -90,8 +90,8 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        display: ["Orbitron", "monospace"],
-        sans: ["Inter", "system-ui", "sans-serif"],
+        display: ["Druk Text", "Druk Text Fallback Helvetica", "Druk Text Fallback Arial", "sans-serif"],
+        sans: ["Druk Text", "Druk Text Fallback Helvetica", "Druk Text Fallback Arial", "sans-serif"],
       },
       keyframes: {
         "accordion-down": {

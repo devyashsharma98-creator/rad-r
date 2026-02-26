@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Mail, Lock, User, Loader2, ChevronLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { RadMark } from "@/components/branding/RadMark";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -126,11 +127,14 @@ const Login = () => {
         <Card className="glass-card border-border">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
-              <img
-                src="/logo.png"
-                alt="RAD ROOM"
-                className="h-12 sm:h-14 logo-glow"
-              />
+              <div className="flex flex-col items-center">
+                <RadMark className="h-9 w-9 sm:h-10 sm:w-10 mb-2 text-black dark:text-white" />
+                <img
+                  src="/logo.png"
+                  alt="RAD ROOM"
+                  className="h-12 sm:h-14 dark:logo-glow"
+                />
+              </div>
             </div>
             <CardTitle className="text-xl sm:text-2xl">Enter the Arena</CardTitle>
             <CardDescription className="text-sm">

@@ -210,7 +210,7 @@ const Dashboard = () => {
               {missions.map((mission, index) => (
                 <div
                   key={index}
-                  className="p-3 sm:p-4 rounded-xl bg-red-950/30 border border-border hover-lift transition-all"
+                  className="p-3 sm:p-4 rounded-xl bg-white dark:bg-red-950/30 border border-red-500/40 dark:border-border hover-lift transition-all"
                 >
                   <div className="flex items-center justify-between mb-2">
                     <span className="font-medium text-sm sm:text-base">{mission.name}</span>

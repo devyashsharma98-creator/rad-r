@@ -45,21 +45,21 @@ const History = () => {
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
-        <Card className="glass-card border-border">
+        <Card className="bg-white dark:glass-card border-border">
           <CardContent className="p-4 text-center">
             <Monitor className="w-8 h-8 mx-auto mb-2 text-primary" />
             <div className="text-2xl font-bold">{totalSessions}</div>
             <div className="text-sm text-muted-foreground">Sessions</div>
           </CardContent>
         </Card>
-        <Card className="glass-card border-border">
+        <Card className="bg-white dark:glass-card border-border">
           <CardContent className="p-4 text-center">
             <Clock className="w-8 h-8 mx-auto mb-2 text-accent" />
             <div className="text-2xl font-bold">{Math.floor(totalPlaytime / 60)}h</div>
             <div className="text-sm text-muted-foreground">Playtime</div>
           </CardContent>
         </Card>
-        <Card className="glass-card border-border">
+        <Card className="bg-white dark:glass-card border-border">
           <CardContent className="p-4 text-center">
             <Coins className="w-8 h-8 mx-auto mb-2 text-neon-green" />
             <div className="text-2xl font-bold">{totalCoins}</div>
@@ -77,7 +77,7 @@ const History = () => {
 
         {/* Sessions */}
         <TabsContent value="sessions" className="mt-6">
-          <Card className="glass-card">
+          <Card className="bg-white dark:glass-card">
             <CardHeader>
               <CardTitle>Gaming Sessions</CardTitle>
             </CardHeader>
@@ -85,7 +85,7 @@ const History = () => {
               {sessions.map((session) => (
                 <div
                   key={session.id}
-                  className="flex items-center gap-4 p-4 rounded-xl bg-red-950/30 hover:bg-red-950/50 transition-colors"
+                  className="flex items-center gap-4 p-4 rounded-xl bg-white dark:bg-red-950/30 border border-red-500/30 dark:border-transparent hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors"
                 >
                   <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                     <Monitor className="w-5 h-5 text-primary" />
@@ -112,7 +112,7 @@ const History = () => {
 
         {/* Redemptions */}
         <TabsContent value="redemptions" className="mt-6">
-          <Card className="glass-card">
+          <Card className="bg-white dark:glass-card">
             <CardHeader>
               <CardTitle>Redemption History</CardTitle>
             </CardHeader>
@@ -122,7 +122,7 @@ const History = () => {
                 return (
                   <div
                     key={redemption.id}
-                    className="flex items-center gap-4 p-4 rounded-xl bg-red-950/30 hover:bg-red-950/50 transition-colors"
+                    className="flex items-center gap-4 p-4 rounded-xl bg-white dark:bg-red-950/30 border border-red-500/30 dark:border-transparent hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors"
                   >
                     <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
                       <Gift className="w-5 h-5 text-accent" />

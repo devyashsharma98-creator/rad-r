@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import NotificationCenter from "@/components/customer/NotificationCenter";
 import { useNotifications } from "@/hooks/useNotifications";
+import { RadMark } from "@/components/branding/RadMark";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/app/dashboard" },
@@ -287,7 +288,7 @@ const CustomerLayout = () => {
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-64 bg-sidebar border-r border-sidebar-border transform transition-transform duration-300 ease-in-out",
+          "fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-white via-red-50/70 to-white dark:bg-none dark:bg-black border-r border-sidebar-border transform transition-transform duration-300 ease-in-out",
           "lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}
@@ -295,8 +296,9 @@ const CustomerLayout = () => {
         <div className="flex flex-col h-full">
           {/* Logo */}
           <div className="p-6 border-b border-sidebar-border">
-            <Link to="/" className="flex items-center gap-2">
-              <img src="/logo.png" alt="RAD ROOM" className="h-10 logo-glow" />
+            <Link to="/" className="flex flex-col items-center gap-2">
+              <RadMark className="h-7 w-7 text-black dark:text-white" />
+              <img src="/logo.png" alt="RAD ROOM" className="h-10 dark:logo-glow" />
             </Link>
           </div>
 
@@ -391,7 +393,8 @@ const CustomerLayout = () => {
                 <Menu className="w-6 h-6" />
               </Button>
               <Link to="/" className="flex items-center gap-2">
-                <img src="/logo.png" alt="RAD ROOM" className="h-6 logo-glow" />
+                <RadMark className="h-5 w-5 text-black dark:text-white" />
+                <img src="/logo.png" alt="RAD ROOM" className="h-6 dark:logo-glow" />
               </Link>
             </div>
             <div className="flex items-center gap-2">

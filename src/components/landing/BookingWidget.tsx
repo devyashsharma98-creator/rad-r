@@ -14,11 +14,11 @@ export const BookingWidget = () => {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="p-6 md:p-8 rounded-2xl glass-card border border-border">
+      <div className="p-6 md:p-8 rounded-2xl bg-white text-black border-2 border-red-700/50 shadow-[0_0_12px_rgba(220,38,38,0.2)] dark:bg-card dark:text-foreground dark:border-border dark:shadow-none">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
           {/* Station Type */}
           <div className="space-y-2">
-            <Label htmlFor="booking-station-type" className="flex items-center gap-2 text-muted-foreground">
+            <Label htmlFor="booking-station-type" className="flex items-center gap-2 text-gray-700 dark:text-muted-foreground">
               <Monitor className="w-4 h-4" />
               Station Type
             </Label>
@@ -26,11 +26,11 @@ export const BookingWidget = () => {
               <SelectTrigger
                 id="booking-station-type"
                 name="stationType"
-                className="bg-background"
+                className="bg-white text-black border-gray-300 dark:bg-background dark:text-foreground"
               >
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>
-              <SelectContent className="bg-popover">
+              <SelectContent className="bg-white text-black dark:bg-popover dark:text-popover-foreground">
                 <SelectItem value="pc">Gaming PC</SelectItem>
                 <SelectItem value="ps5">PlayStation 5</SelectItem>
                 <SelectItem value="xbox">Xbox Series X</SelectItem>
@@ -41,7 +41,7 @@ export const BookingWidget = () => {
 
           {/* Players */}
           <div className="space-y-2">
-            <Label htmlFor="booking-players" className="flex items-center gap-2 text-muted-foreground">
+            <Label htmlFor="booking-players" className="flex items-center gap-2 text-gray-700 dark:text-muted-foreground">
               <Users className="w-4 h-4" />
               Players
             </Label>
@@ -49,11 +49,11 @@ export const BookingWidget = () => {
               <SelectTrigger
                 id="booking-players"
                 name="playerCount"
-                className="bg-background"
+                className="bg-white text-black border-gray-300 dark:bg-background dark:text-foreground"
               >
                 <SelectValue placeholder="1" />
               </SelectTrigger>
-              <SelectContent className="bg-popover">
+              <SelectContent className="bg-white text-black dark:bg-popover dark:text-popover-foreground">
                 <SelectItem value="1">1 Player</SelectItem>
                 <SelectItem value="2">2 Players</SelectItem>
                 <SelectItem value="3">3 Players</SelectItem>
@@ -64,7 +64,7 @@ export const BookingWidget = () => {
 
           {/* Date */}
           <div className="space-y-2">
-            <Label htmlFor="booking-date" className="flex items-center gap-2 text-muted-foreground">
+            <Label htmlFor="booking-date" className="flex items-center gap-2 text-gray-700 dark:text-muted-foreground">
               <Calendar className="w-4 h-4" />
               Date
             </Label>
@@ -74,7 +74,7 @@ export const BookingWidget = () => {
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="bg-background cursor-pointer"
+              className="bg-white text-black border-gray-300 cursor-pointer dark:bg-background dark:text-foreground"
               min={new Date().toISOString().split('T')[0]}
               required
             />
@@ -82,7 +82,7 @@ export const BookingWidget = () => {
 
           {/* Time */}
           <div className="space-y-2">
-            <Label htmlFor="booking-time" className="flex items-center gap-2 text-muted-foreground">
+            <Label htmlFor="booking-time" className="flex items-center gap-2 text-gray-700 dark:text-muted-foreground">
               <Clock className="w-4 h-4" />
               Time
             </Label>
@@ -92,22 +92,22 @@ export const BookingWidget = () => {
               type="time"
               value={time}
               onChange={(e) => setTime(e.target.value)}
-              className="bg-background cursor-pointer"
+              className="bg-white text-black border-gray-300 cursor-pointer dark:bg-background dark:text-foreground"
               required
             />
           </div>
         </div>
 
         {/* Availability Preview */}
-        <div className="mt-6 p-4 rounded-xl bg-red-950/50 border border-red-900/30">
+        <div className="mt-6 p-4 rounded-xl bg-white border border-red-700/40 dark:bg-red-950/50 dark:border-red-900/30">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div className="space-y-1">
-              <div className="text-sm text-muted-foreground">Available Slots</div>
+              <div className="text-sm text-gray-700 dark:text-muted-foreground">Available Slots</div>
               <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
                 {["6:00 PM", "7:00 PM", "8:00 PM", "9:00 PM"].map((slot, i) => (
                   <span
                     key={i}
-                    className="px-3 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-500 border border-red-500/30 whitespace-nowrap"
+                    className="px-3 py-1 rounded-full text-xs font-medium bg-white text-gray-900 border border-red-600/40 whitespace-nowrap dark:bg-red-500/10 dark:text-red-500 dark:border-red-500/30"
                   >
                     {slot}
                   </span>
@@ -123,7 +123,7 @@ export const BookingWidget = () => {
           </div>
         </div>
 
-        <p className="text-center text-sm text-muted-foreground mt-4">
+        <p className="text-center text-sm text-gray-700 dark:text-muted-foreground mt-4">
           Sign up to confirm your booking and start earning coins!
         </p>
       </div>

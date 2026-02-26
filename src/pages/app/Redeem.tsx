@@ -151,7 +151,7 @@ const Redeem = () => {
       <div
         key={item.id}
         className={cn(
-          "group relative p-6 rounded-xl bg-red-950/30 border border-red-900/30 hover:border-red-500/50 transition-all duration-300",
+          "group relative p-6 rounded-xl bg-white dark:bg-red-950/30 border border-red-500/40 dark:border-red-900/30 hover:border-red-500/60 transition-all duration-300",
           !canAfford && "opacity-60"
         )}
       >
@@ -215,7 +215,7 @@ const Redeem = () => {
     <div className="max-w-7xl mx-auto">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 pr-12 lg:pr-14">
         <div>
-          <h1 className="text-3xl md:text-4xl font-display font-bold text-white mb-2">
+          <h1 className="text-3xl md:text-4xl font-display font-bold text-black dark:text-white mb-2">
             REDEEM <span className="text-primary">MENU</span>
           </h1>
           <p className="text-muted-foreground">
@@ -240,7 +240,7 @@ const Redeem = () => {
 
       {/* Shopping Cart Summary */}
       {getTotalItems() > 0 && (
-        <div className="mb-6 p-4 rounded-xl bg-red-950/50 border border-red-900/30">
+        <div className="mb-6 p-4 rounded-xl bg-white dark:bg-red-950/50 border border-red-500/40 dark:border-red-900/30">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <ShoppingCart className="w-5 h-5 text-primary" />

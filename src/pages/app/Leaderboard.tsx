@@ -49,7 +49,7 @@ const Leaderboard = () => {
       </div>
 
       {/* Your rank */}
-      <Card className="glass-card border-primary/30">
+      <Card className="bg-white dark:glass-card border-primary/30">
         <CardContent className="p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -78,7 +78,7 @@ const Leaderboard = () => {
 
         {/* Weekly Leaderboard */}
         <TabsContent value="weekly" className="mt-6">
-          <Card className="glass-card">
+          <Card className="bg-white dark:glass-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Trophy className="w-5 h-5 text-primary" />
@@ -92,8 +92,8 @@ const Leaderboard = () => {
                   key={player.rank}
                   className={cn(
                     "flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl transition-all",
-                    player.rank <= 3 ? "bg-primary/5 border border-primary/20" : "bg-red-950/30",
-                    "hover:bg-red-950/50"
+                    player.rank <= 3 ? "bg-primary/5 border border-primary/20 dark:bg-primary/5" : "bg-white dark:bg-red-950/30 border border-red-500/30 dark:border-red-900/30",
+                    "hover:bg-red-50 dark:hover:bg-red-950/50"
                   )}
                 >
                   {/* Rank */}
@@ -102,7 +102,7 @@ const Leaderboard = () => {
                   </div>
 
                   {/* Avatar */}
-                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-red-950 flex items-center justify-center text-base sm:text-xl">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gray-100 dark:bg-red-950 flex items-center justify-center text-base sm:text-xl">
                     {player.avatar}
                   </div>
 
@@ -143,7 +143,7 @@ const Leaderboard = () => {
 
         {/* Hall of Fame */}
         <TabsContent value="hall-of-fame" className="mt-6">
-          <Card className="glass-card">
+          <Card className="bg-white dark:glass-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Crown className="w-5 h-5 text-yellow-400" />
@@ -155,7 +155,7 @@ const Leaderboard = () => {
               {hallOfFame.map((winner, index) => (
                 <div
                   key={index}
-                  className="flex items-center gap-4 p-6 rounded-xl bg-gradient-to-r from-primary/10 via-accent/5 to-transparent border border-primary/20"
+                  className="flex items-center gap-4 p-6 rounded-xl bg-white dark:bg-gradient-to-r dark:from-primary/10 dark:via-accent/5 dark:to-transparent border border-red-500/30 dark:border-primary/20"
                 >
                   <div className="w-16 h-16 rounded-xl bg-yellow-500/10 flex items-center justify-center text-3xl">
                     {winner.avatar}
