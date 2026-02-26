@@ -3,12 +3,24 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { BackgroundMusic } from "@/components/landing/BackgroundMusic";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+
+// Only show gaming UI (theme toggle + music) on non-cafe routes
+const GamingUI = () => {
+  const { pathname } = useLocation();
+  if (pathname === "/") return null;
+  return (
+    <>
+      <BackgroundMusic />
+      <ThemeToggle />
+    </>
+  );
+};
 
 // Lazy load pages for code splitting
 const Landing = lazy(() => import("./pages/Landing"));
@@ -66,13 +78,12 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter>
-            <BackgroundMusic />
-            <ThemeToggle />
+            <GamingUI />
             <Suspense fallback={<LoadingFallback />}>
             <Routes>
               {/* Public routes */}
-              <Route path="/" element={<Landing />} />
-              <Route path="/cafe" element={<CafeLanding />} />
+              <Route path="/" element={<CafeLanding />} />
+              <Route path="/arena" element={<Landing />} />
               <Route path="/login" element={<Login />} />
               <Route path="/rewards-preview" element={<RewardsPreview />} />
               <Route path="/events" element={<Events />} />
