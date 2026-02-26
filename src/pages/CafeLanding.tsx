@@ -196,7 +196,7 @@ export const CafeLanding = () => {
 
           {/* Logo */}
           <div className="flex items-center gap-1">
-            <RadMark className="w-10 h-10 text-red-600" />
+            <RadMark className="w-10 h-10 text-white" />
             <img src="/logo.png" alt="RAD ROOM" className="h-5 mt-2" />
           </div>
 
@@ -264,11 +264,30 @@ export const CafeLanding = () => {
       </section>
 
       {/* ── INFO STRIP ──────────────────────────────────────── */}
-      <div className="bg-red-600 text-white py-3">
-        <div className="max-w-6xl mx-auto px-6 flex flex-wrap justify-center md:justify-between items-center gap-3 text-sm font-medium" style={sans}>
-          <a href="/arena" className="flex items-center gap-1.5 text-white/90 hover:text-white transition-colors shrink-0">
-            <ChevronLeft className="w-4 h-4" /> Back to Arena
+      <div className="bg-red-600 text-white py-3 text-sm font-medium" style={sans}>
+        {/* Mobile: marquee ticker */}
+        <div className="md:hidden flex items-center gap-4">
+          {/* Back arrow pinned left */}
+          <a href="/arena" className="flex items-center gap-1 text-white/90 hover:text-white transition-colors shrink-0 pl-4">
+            <ChevronLeft className="w-4 h-4" />
           </a>
+          {/* Scrolling ticker */}
+          <div className="overflow-hidden flex-1">
+            <div className="flex items-center gap-8 whitespace-nowrap" style={{ animation: "marqueeScroll 18s linear infinite" }}>
+              <span className="flex items-center gap-2"><Clock className="w-4 h-4 shrink-0" /> Open Daily · 10 AM – 12 AM</span>
+              <span className="flex items-center gap-2"><Wifi className="w-4 h-4 shrink-0" /> Free High-Speed WiFi</span>
+              <span className="flex items-center gap-2"><Gamepad2 className="w-4 h-4 shrink-0" /> 20+ Gaming Stations</span>
+              <span className="flex items-center gap-2"><Star className="w-4 h-4 shrink-0" /> 4.9 Rated · 2K+ Members</span>
+              {/* duplicate for seamless loop */}
+              <span className="flex items-center gap-2"><Clock className="w-4 h-4 shrink-0" /> Open Daily · 10 AM – 12 AM</span>
+              <span className="flex items-center gap-2"><Wifi className="w-4 h-4 shrink-0" /> Free High-Speed WiFi</span>
+              <span className="flex items-center gap-2"><Gamepad2 className="w-4 h-4 shrink-0" /> 20+ Gaming Stations</span>
+              <span className="flex items-center gap-2"><Star className="w-4 h-4 shrink-0" /> 4.9 Rated · 2K+ Members</span>
+            </div>
+          </div>
+        </div>
+        {/* Desktop: static flex row */}
+        <div className="hidden md:flex max-w-6xl mx-auto px-6 justify-between items-center gap-3">
           <span className="flex items-center gap-2"><Clock className="w-4 h-4" /> Open Daily · 10 AM – 12 AM</span>
           <span className="flex items-center gap-2"><Wifi className="w-4 h-4" /> Free High-Speed WiFi</span>
           <span className="flex items-center gap-2"><Gamepad2 className="w-4 h-4" /> 20+ Gaming Stations</span>
@@ -292,7 +311,7 @@ export const CafeLanding = () => {
               We were tired of choosing between a good cup and a good game. So we built the space we always wanted — a cafe that takes coffee seriously and a lounge that takes gaming seriously.
             </p>
             <p className="text-stone-500 text-lg leading-relaxed mb-8" style={sans}>
-              RAD ROOM is Pune's first premium gaming cafe. Every bean is sourced. Every screen is calibrated. Every visit earns you something back.
+              RAD ROOM is Indore's first premium gaming cafe. Every bean is sourced. Every screen is calibrated. Every visit earns you something back.
             </p>
             <div className="flex gap-10">
               {[["2024", "Founded"], ["2K+", "Members"], ["4.9 ★", "Rated"]].map(([v, l]) => (
@@ -428,7 +447,7 @@ export const CafeLanding = () => {
                 Barista battles. Live DJ sets. Cold brew flowing all night. This is what happens when cafe culture meets rave culture.
               </p>
 
-              <div className="grid grid-cols-2 gap-4 mb-10">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
                 {[
                   { icon: Calendar, label: "Date", val: "March 15, 2025" },
                   { icon: Clock, label: "Doors Open", val: "8:00 PM onwards" },
@@ -444,10 +463,10 @@ export const CafeLanding = () => {
                 ))}
               </div>
 
-              <div className="flex gap-4">
+              <div className="flex flex-col sm:flex-row gap-3">
                 <a
                   href="#"
-                  className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white font-bold px-7 py-4 rounded-2xl transition-all duration-200 hover:scale-105"
+                  className="inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 text-white font-bold px-7 py-4 rounded-2xl transition-all duration-200 hover:scale-105"
                   style={sans}
                 >
                   <Ticket className="w-4 h-4" />
@@ -455,7 +474,7 @@ export const CafeLanding = () => {
                 </a>
                 <a
                   href="#"
-                  className="inline-flex items-center gap-2 border border-white/20 text-white/70 hover:text-white hover:border-white/40 font-medium px-6 py-4 rounded-2xl transition-all duration-200"
+                  className="inline-flex items-center justify-center gap-2 border border-white/20 text-white/70 hover:text-white hover:border-white/40 font-medium px-6 py-4 rounded-2xl transition-all duration-200"
                   style={sans}
                 >
                   <Heart className="w-4 h-4" /> Save Event
@@ -466,8 +485,8 @@ export const CafeLanding = () => {
             {/* Poster card */}
             <div className="relative">
               <div className="relative rounded-3xl bg-gradient-to-br from-red-900/60 to-black border border-red-800/40 p-10 text-center shadow-[0_0_60px_rgba(220,38,38,0.2)]">
-                <div className="flex items-center justify-center w-20 h-20 rounded-full bg-red-900/50 border border-red-600/40 mx-auto mb-6">
-                  <Music2 className="w-10 h-10 text-red-400" />
+                <div className="w-20 h-20 rounded-full mx-auto mb-6 overflow-hidden border-2 border-red-600/40 shadow-[0_0_20px_rgba(220,38,38,0.3)]">
+                  <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=200&q=80" alt="Coffee" className="w-full h-full object-cover" />
                 </div>
                 <div className="text-red-400 text-xs tracking-[0.3em] uppercase font-semibold mb-3" style={sans}>RAD ROOM Presents</div>
                 <h3 className="text-4xl font-black text-white mb-2" style={serif}>Coffee Rave</h3>
@@ -482,7 +501,7 @@ export const CafeLanding = () => {
                 </div>
 
                 <div className="mt-8 pt-6 border-t border-white/10 text-white/30 text-xs" style={sans}>
-                  radroom.in · Pune, Maharashtra
+                  radroom.in · Indore, Maharashtra
                 </div>
               </div>
 
@@ -538,7 +557,8 @@ export const CafeLanding = () => {
           @keyframes hexPulse   { 0%,100% { opacity:.08; transform:scale(1); } 50% { opacity:.18; transform:scale(1.06); } }
           @keyframes floatY     { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
           @keyframes redGlow    { 0%,100% { box-shadow:0 0 18px rgba(220,38,38,.45); } 50% { box-shadow:0 0 44px rgba(220,38,38,.85),0 0 80px rgba(220,38,38,.25); } }
-          @keyframes ringPing   { 0% { transform:scale(.9); opacity:.7; } 100% { transform:scale(1.6); opacity:0; } }
+          @keyframes ringPing      { 0% { transform:scale(.9); opacity:.7; } 100% { transform:scale(1.6); opacity:0; } }
+          @keyframes marqueeScroll { 0% { transform:translateX(0); } 100% { transform:translateX(-50%); } }
         `}</style>
 
         {/* ── decorative background hexagons ── */}
@@ -609,7 +629,7 @@ export const CafeLanding = () => {
           <div className="text-center">
             <a
               href={GAMING_URL}
-              className="inline-flex items-center gap-3 bg-gradient-to-r from-black via-red-800 to-red-600 hover:from-black hover:via-red-700 hover:to-red-500 text-white font-black text-lg px-12 py-5 rounded-2xl border-2 border-red-700/50 hover:border-red-400 shadow-[0_0_20px_rgba(220,38,38,0.4)] hover:shadow-[0_0_32px_rgba(220,38,38,0.65)] transition-all duration-300 hover:scale-105"
+              className="inline-flex items-center gap-2 bg-gradient-to-r from-black via-red-800 to-red-600 hover:from-black hover:via-red-700 hover:to-red-500 text-white font-black text-sm sm:text-lg px-6 sm:px-12 py-3 sm:py-5 rounded-xl sm:rounded-2xl border-2 border-red-700/50 hover:border-red-400 shadow-[0_0_20px_rgba(220,38,38,0.4)] hover:shadow-[0_0_32px_rgba(220,38,38,0.65)] transition-all duration-300 hover:scale-105"
               style={sans}
             >
               <Gamepad2 className="w-5 h-5" />
@@ -724,7 +744,7 @@ export const CafeLanding = () => {
                 <img src="/logo.png" alt="RAD ROOM" className="h-5 mt-2" />
               </div>
               <p className="text-white/30 text-sm max-w-xs leading-relaxed" style={sans}>
-                Pune's premier coffee and gaming lounge. Where every visit earns you something back.
+                Indore's premier coffee and gaming lounge. Where every visit earns you something back.
               </p>
             </div>
 
@@ -751,7 +771,7 @@ export const CafeLanding = () => {
 
           <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-white/20" style={sans}>
             <span>© {new Date().getFullYear()} RAD ROOM. All rights reserved.</span>
-            {/* <span className="flex items-center gap-1">Made with <Heart className="w-3 h-3 text-red-500 fill-red-500" /> in Pune</span> */}
+
           </div>
         </div>
       </footer>
