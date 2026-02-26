@@ -208,12 +208,6 @@ export const CafeLanding = () => {
             <a href="#gaming"       className="hover:text-red-400 transition-colors">Gaming</a>
           </div>
 
-          <a
-            href="#gaming"
-            className="bg-red-600 hover:bg-red-700 text-white text-sm font-bold px-5 py-2.5 rounded-full transition-colors shadow-sm"
-          >
-            Play Now →
-          </a>
         </div>
       </nav>
 
