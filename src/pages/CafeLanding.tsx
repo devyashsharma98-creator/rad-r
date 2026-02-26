@@ -740,7 +740,7 @@ export const CafeLanding = () => {
             {/* Brand */}
             <div>
               <div className="flex items-center gap-1 mb-3">
-                <RadMark className="w-9 h-9 text-red-600" />
+                <RadMark className="w-9 h-9 text-white" />
                 <img src="/logo.png" alt="RAD ROOM" className="h-5 mt-2" />
               </div>
               <p className="text-white/30 text-sm max-w-xs leading-relaxed" style={sans}>

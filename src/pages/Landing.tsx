@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Gamepad2, ChevronRight, Zap, Trophy, ArrowRight, Rocket, X, Disc3, Coins, Coffee, Target } from "lucide-react";
+import { Gamepad2, ChevronRight, ChevronLeft, Zap, Trophy, ArrowRight, Rocket, X, Disc3, Coins, Coffee, Target } from "lucide-react";
 import { LiveStatusBar } from "@/components/landing/LiveStatusBar";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { RewardsTeaser } from "@/components/landing/RewardsTeaser";
@@ -18,6 +18,9 @@ const Landing = () => {
       {showAnnouncement && (
         <div className="bg-black border-b border-red-900/50 py-2 px-2 sm:py-3 sm:px-4 relative z-50">
           <div className="container mx-auto flex items-center justify-between gap-2">
+            <a href="/" className="flex items-center gap-1 text-white/80 hover:text-white transition-colors flex-shrink-0" aria-label="Back to landing page">
+              <ChevronLeft className="h-4 w-4" />
+            </a>
             <div className="flex items-center gap-2 sm:gap-3 flex-1 justify-center text-center">
               <Disc3 className="h-4 w-4 sm:h-5 sm:w-5 text-white border border-current rounded-full p-0.5 animate-spin flex-shrink-0" style={{ animationDuration: '3s' }} />
               <div className="flex flex-col sm:flex-row items-center gap-0 sm:gap-2 min-w-0">
