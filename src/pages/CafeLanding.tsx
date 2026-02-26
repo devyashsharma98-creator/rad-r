@@ -266,6 +266,9 @@ export const CafeLanding = () => {
       {/* ── INFO STRIP ──────────────────────────────────────── */}
       <div className="bg-red-600 text-white py-3">
         <div className="max-w-6xl mx-auto px-6 flex flex-wrap justify-center md:justify-between items-center gap-3 text-sm font-medium" style={sans}>
+          <a href="/arena" className="flex items-center gap-1.5 text-white/90 hover:text-white transition-colors shrink-0">
+            <ChevronLeft className="w-4 h-4" /> Back to Arena
+          </a>
           <span className="flex items-center gap-2"><Clock className="w-4 h-4" /> Open Daily · 10 AM – 12 AM</span>
           <span className="flex items-center gap-2"><Wifi className="w-4 h-4" /> Free High-Speed WiFi</span>
           <span className="flex items-center gap-2"><Gamepad2 className="w-4 h-4" /> 20+ Gaming Stations</span>
