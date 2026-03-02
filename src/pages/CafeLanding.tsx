@@ -25,39 +25,28 @@ const useGoogleFonts = () => {
 /* ─── Data ───────────────────────────────────────────────────── */
 const slides = [
   {
-    label: "Morning Ritual",
-    sublabel: "Mahalaxmi Nagr, Indore",
-    quote: "Every great day starts with a perfect pour.",
+    label: "Crafted Menu",
+    sublabel: "Small Batches. Big Character.",
+    quote: "Thoughtfully made, seasonally inspired, always worth the stop.",
     accent: "text-amber-200",
     photo: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1920&q=80",
+    targetId: "menu",
   },
   {
-    label: "The Studio",
-    sublabel: "20 Premium Gaming Stations",
-    quote: "Play harder. Earn more. Level up every session.",
+    label: "Play Lounge",
+    sublabel: "20 High-Performance Stations",
+    quote: "Settle in, queue up, and let the leaderboard do the talking.",
     accent: "text-red-300",
     photo: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1920&q=80",
+    targetId: "gaming",
   },
   {
-    label: "Made With Hands",
-    sublabel: "Barista-crafted, always",
-    quote: "Not a machine. A barista who cares.",
-    accent: "text-amber-200",
-    photo: "https://images.unsplash.com/photo-1559925393-8be0ec4767c8?auto=format&fit=crop&w=1920&q=80",
-  },
-  {
-    label: "Your Third Place",
-    sublabel: "Come as you are",
-    quote: "Between home and work, there's RAD ROOM.",
-    accent: "text-rose-200",
-    photo: "https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=1920&q=80",
-  },
-  {
-    label: "Midnight Sessions",
-    sublabel: "Open till 12 AM",
-    quote: "When the city sleeps, we're just getting started.",
+    label: "DJ Gigs & Events",
+    sublabel: "After-Hours at RAD ROOM",
+    quote: "Curated nights, live sound, and a room full of regulars.",
     accent: "text-indigo-200",
-    photo: "https://images.unsplash.com/photo-1493857671505-72967e2e2760?auto=format&fit=crop&w=1920&q=80",
+    photo: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1920&q=80",
+    targetId: "dj-gigs",
   },
 ];
 
@@ -74,7 +63,7 @@ const cafeImages = [
   {
     title: "The Corner Table",
     desc: "Where strangers become regulars",
-    tag: "Cafe Vibes",
+    tag: "House Vibes",
     photo: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=600&q=80",
   },
   {
@@ -84,7 +73,7 @@ const cafeImages = [
     photo: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=600&q=80",
   },
   {
-    title: "Gaming Den",
+    title: "Arena Den",
     desc: "Moody lights, great games",
     tag: "Game Zone",
     photo: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=600&q=80",
@@ -109,28 +98,28 @@ const testimonials = [
     location: "Indore",
     rating: 5,
     photo: "https://images.unsplash.com/photo-1618641986557-1ecd230959aa?auto=format&fit=crop&w=100&q=80",
-    text: "Best vibe in the city. The cold brew is insane and the gaming setups are next level. Literally live here on weekends.",
+    text: "Best vibe in the city. Killer pours, slick setups, and zero reason to go home early. Weekends belong here.",
   },
   {
     name: "Priya M.",
     rating: 5,
     location: "Indore",
     photo: "https://images.unsplash.com/photo-1607746882042-944635dfe10e?auto=format&fit=crop&w=100&q=80",
-    text: "Finally a cafe that gets it — great coffee AND great games. The hazelnut latte pairs perfectly with a Valorant session.",
+    text: "Finally, a hangout that gets it. Solid pours, sharp setups, and hazelnut latte luck before every clutch round.",
   },
   {
     name: "Rohan K.",
     rating: 5,
     location: "Indore",
     photo: "https://images.unsplash.com/photo-1566492031773-4f4e44671857?auto=format&fit=crop&w=100&q=80",
-    text: "Came for the coffee, stayed for the gaming. Earned enough coins in one visit to get a free frappé. Obsessed.",
+    text: "Came for one quick sip, stayed for six rounds. Walked out with reward coins and zero regrets. Fully obsessed.",
   },
   {
     name: "Sneha T.",
     rating: 5,
     location: "Indore",
     photo: "https://images.unsplash.com/photo-1614644147798-f8c0fc9da7f6?auto=format&fit=crop&w=100&q=80",
-    text: "The aesthetic is unmatched. Feels like a premium lounge. Staff is super friendly and the playlists are fire.",
+    text: "The aesthetic is absurdly good. Feels like a members lounge, minus the attitude, plus a soundtrack that never misses.",
   },
 ];
 
@@ -178,12 +167,17 @@ export const CafeLanding = () => {
 
   const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
   const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
+  const scrollToSection = useCallback((id: string) => {
+    const section = document.getElementById(id);
+    if (!section) return;
+    section.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   /* auto-play */
   useEffect(() => {
     if (!emblaApi) return;
     emblaApi.on("select", () => setCurrentSlide(emblaApi.selectedScrollSnap()));
-    const id = setInterval(() => emblaApi.scrollNext(), 4000);
+    const id = setInterval(() => emblaApi.scrollNext(), 8000);
     return () => clearInterval(id);
   }, [emblaApi]);
 
@@ -192,34 +186,35 @@ export const CafeLanding = () => {
 
       {/* ── NAV ─────────────────────────────────────────────── */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-black/95 backdrop-blur-md border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-6 py-3 grid grid-cols-1 md:grid-cols-3 items-center">
+          <div className="hidden md:flex items-center gap-7 text-sm font-medium text-white/60 justify-start">
+            <a href="#story"        className="hover:text-red-400 transition-colors">Story</a>
+            <a href="#menu"         className="hover:text-red-400 transition-colors">Menu</a>
+            <a href="#rave"         className="hover:text-red-400 transition-colors">Events</a>
+            <a href="#testimonials" className="hover:text-red-400 transition-colors">Reviews</a>
+            <a href="#gaming"       className="hover:text-red-400 transition-colors">Play</a>
+          </div>
 
           {/* Logo */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center justify-center gap-1">
             <RadMark className="w-10 h-10 text-white" />
             <img src="/logo.png" alt="RAD ROOM" className="h-5 mt-2" />
           </div>
 
-          <div className="hidden md:flex items-center gap-7 text-sm font-medium text-white/60">
-            <a href="#story"        className="hover:text-red-400 transition-colors">Our Story</a>
-            <a href="#menu"         className="hover:text-red-400 transition-colors">Menu</a>
-            <a href="#rave"         className="hover:text-red-400 transition-colors">Events</a>
-            <a href="#testimonials" className="hover:text-red-400 transition-colors">Reviews</a>
-            <a href="#gaming"       className="hover:text-red-400 transition-colors">Gaming</a>
-          </div>
-
+          <div className="hidden md:block" />
         </div>
       </nav>
 
       {/* ── HERO SLIDER ─────────────────────────────────────── */}
       <section className="pt-16 relative">
-        <div className="overflow-hidden h-[90vh] min-h-[560px]" ref={emblaRef}>
+        <div className="overflow-hidden h-[58vh] min-h-[380px] md:h-[65vh] md:min-h-[460px]" ref={emblaRef}>
           <div className="flex h-full">
             {slides.map((s, i) => (
               <div
                 key={i}
-                className="flex-[0_0_100%] relative flex items-center justify-center bg-black"
+                className="flex-[0_0_100%] relative flex items-center justify-center bg-black cursor-pointer"
                 style={{ backgroundImage: `url(${s.photo})`, backgroundSize: "cover", backgroundPosition: "center" }}
+                onClick={() => scrollToSection(s.targetId)}
               >
                 {/* Dark overlay for text legibility */}
                 <div className="absolute inset-0 bg-black/55" />
@@ -231,9 +226,13 @@ export const CafeLanding = () => {
                   <h2 className="text-5xl md:text-7xl font-black text-white leading-tight mb-6" style={serif}>
                     {s.label}
                   </h2>
-                  <p className="text-white/75 text-lg md:text-xl italic leading-relaxed" style={serif}>
+                  <p className="text-white/75 text-lg md:text-xl italic leading-relaxed mb-4" style={serif}>
                     "{s.quote}"
                   </p>
+                  <div className="inline-flex items-center gap-2 text-white/90 text-sm font-semibold tracking-wide" style={sans}>
+                    Explore
+                    <ArrowRight className="w-4 h-4" />
+                  </div>
                 </div>
 
                 {/* bottom fade */}
@@ -276,12 +275,12 @@ export const CafeLanding = () => {
             <div className="flex items-center gap-8 whitespace-nowrap" style={{ animation: "marqueeScroll 18s linear infinite" }}>
               <span className="flex items-center gap-2"><Clock className="w-4 h-4 shrink-0" /> Open Daily · 10 AM – 12 AM</span>
               <span className="flex items-center gap-2"><Wifi className="w-4 h-4 shrink-0" /> Free High-Speed WiFi</span>
-              <span className="flex items-center gap-2"><Gamepad2 className="w-4 h-4 shrink-0" /> 20+ Gaming Stations</span>
+              <span className="flex items-center gap-2"><Gamepad2 className="w-4 h-4 shrink-0" /> 20+ Signature Stations</span>
               <span className="flex items-center gap-2"><Star className="w-4 h-4 shrink-0" /> 4.9 Rated · 2K+ Members</span>
               {/* duplicate for seamless loop */}
               <span className="flex items-center gap-2"><Clock className="w-4 h-4 shrink-0" /> Open Daily · 10 AM – 12 AM</span>
               <span className="flex items-center gap-2"><Wifi className="w-4 h-4 shrink-0" /> Free High-Speed WiFi</span>
-              <span className="flex items-center gap-2"><Gamepad2 className="w-4 h-4 shrink-0" /> 20+ Gaming Stations</span>
+              <span className="flex items-center gap-2"><Gamepad2 className="w-4 h-4 shrink-0" /> 20+ Signature Stations</span>
               <span className="flex items-center gap-2"><Star className="w-4 h-4 shrink-0" /> 4.9 Rated · 2K+ Members</span>
             </div>
           </div>
@@ -290,107 +289,87 @@ export const CafeLanding = () => {
         <div className="hidden md:flex max-w-6xl mx-auto px-6 justify-between items-center gap-3">
           <span className="flex items-center gap-2"><Clock className="w-4 h-4" /> Open Daily · 10 AM – 12 AM</span>
           <span className="flex items-center gap-2"><Wifi className="w-4 h-4" /> Free High-Speed WiFi</span>
-          <span className="flex items-center gap-2"><Gamepad2 className="w-4 h-4" /> 20+ Gaming Stations</span>
+          <span className="flex items-center gap-2"><Gamepad2 className="w-4 h-4" /> 20+ Signature Stations</span>
           <span className="flex items-center gap-2"><Star className="w-4 h-4" /> 4.9 Rated · 2K+ Members</span>
         </div>
       </div>
 
-      {/* ── OUR STORY ───────────────────────────────────────── */}
-      <section id="story" className="py-28 bg-stone-50">
-        <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-20 items-center">
-          <div>
-            <p className="text-red-500 text-xs tracking-[0.25em] uppercase font-semibold mb-5" style={sans}>
-              Our Story
+      {/* ── QUICK SECTIONS ─────────────────────────────────── */}
+      <section id="story" className="py-24 bg-stone-50">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="text-center mb-12">
+            <p className="text-red-500 text-xs tracking-[0.25em] uppercase font-semibold mb-3" style={sans}>
+              Discover
             </p>
-            <h2 className="text-4xl md:text-5xl font-bold leading-tight mb-6 text-stone-900" style={serif}>
-              Born from late nights,<br />
-              <em>great coffee</em>, and<br />
-              too many respawns.
+            <h2 className="text-4xl md:text-5xl font-bold text-stone-900" style={serif}>
+              Where would you like to start?
             </h2>
-            <p className="text-stone-500 text-lg leading-relaxed mb-5" style={sans}>
-              We were tired of choosing between a good cup and a good game. So we built the space we always wanted — a cafe that takes coffee seriously and a lounge that takes gaming seriously.
-            </p>
-            <p className="text-stone-500 text-lg leading-relaxed mb-8" style={sans}>
-              RAD ROOM is Indore's first premium gaming cafe. Every bean is sourced. Every screen is calibrated. Every visit earns you something back.
-            </p>
-            <div className="flex gap-10">
-              {[["2024", "Founded"], ["2K+", "Members"], ["4.9 ★", "Rated"]].map(([v, l]) => (
-                <div key={l}>
-                  <div className="text-3xl font-black text-red-600" style={serif}>{v}</div>
-                  <div className="text-xs text-stone-400 font-medium mt-1 tracking-widest uppercase" style={sans}>{l}</div>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              {
+                title: "Menu",
+                desc: "Browse handcrafted beverages and house favorites.",
+                targetId: "menu",
+                photo:
+                  "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80",
+              },
+              {
+                title: "Gaming Section",
+                desc: "Explore stations, rewards, and member perks.",
+                targetId: "gaming",
+                photo:
+                  "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=900&q=80",
+              },
+              {
+                title: "DJ Gigs & Events",
+                desc: "See upcoming nights and reserve your seat.",
+                targetId: "dj-gigs",
+                photo:
+                  "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=900&q=80",
+              },
+            ].map((card) => (
+              <button
+                key={card.title}
+                onClick={() => scrollToSection(card.targetId)}
+                className="text-left rounded-2xl overflow-hidden group border border-stone-200 bg-white hover:border-red-300 hover:shadow-xl transition-all duration-300"
+              >
+                <div
+                  className="h-56 bg-black relative"
+                  style={{
+                    backgroundImage: `url('${card.photo}')`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                  }}
+                >
+                  <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors" />
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Image mosaic */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="col-span-2 rounded-2xl h-56 relative overflow-hidden bg-black"
-              style={{ backgroundImage: "url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80')", backgroundSize: "cover", backgroundPosition: "center" }}>
-              <div className="absolute inset-0 bg-black/40" />
-              <div className="absolute bottom-4 left-4 z-10">
-                <p className="text-white font-semibold text-sm" style={sans}>Specialty Coffee Bar</p>
-                <p className="text-white/50 text-xs mt-0.5" style={sans}>Single origin · Hand crafted</p>
-              </div>
-            </div>
-            <div className="rounded-2xl h-48 relative overflow-hidden bg-black"
-              style={{ backgroundImage: "url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=500&q=80')", backgroundSize: "cover", backgroundPosition: "center" }}>
-              <div className="absolute inset-0 bg-black/40" />
-              <div className="absolute bottom-3 left-3 z-10">
-                <p className="text-white font-semibold text-xs" style={sans}>Gaming Zone</p>
-              </div>
-            </div>
-            <div className="rounded-2xl h-48 relative overflow-hidden bg-black"
-              style={{ backgroundImage: "url('https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=500&q=80')", backgroundSize: "cover", backgroundPosition: "center" }}>
-              <div className="absolute inset-0 bg-black/40" />
-              <div className="absolute bottom-3 left-3 z-10">
-                <p className="text-white font-semibold text-xs" style={sans}>Earn Rewards</p>
-              </div>
-            </div>
+                <div className="p-6">
+                  <h3 className="text-2xl font-bold text-stone-900 mb-2" style={serif}>{card.title}</h3>
+                  <p className="text-stone-500 text-sm mb-4" style={sans}>{card.desc}</p>
+                  <span className="inline-flex items-center gap-2 text-red-600 font-semibold text-sm" style={sans}>
+                    View section
+                    <ArrowRight className="w-4 h-4" />
+                  </span>
+                </div>
+              </button>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── CAFE GALLERY ────────────────────────────────────── */}
-      <section className="py-20 bg-white overflow-hidden">
-        <div className="max-w-6xl mx-auto px-6 mb-10">
-          <p className="text-red-500 text-xs tracking-[0.25em] uppercase font-semibold mb-3" style={sans}>The Space</p>
-          <h2 className="text-4xl md:text-5xl font-bold text-stone-900" style={serif}>
-            Feel it before you visit.
-          </h2>
-        </div>
-        <div className="flex gap-4 px-6 overflow-x-auto pb-4 max-w-6xl mx-auto scrollbar-hide snap-x snap-mandatory">
-          {cafeImages.map((img, i) => (
-            <div
-              key={i}
-              className="snap-start flex-shrink-0 w-64 h-80 rounded-2xl relative overflow-hidden group cursor-pointer bg-black"
-              style={{ backgroundImage: `url(${img.photo})`, backgroundSize: "cover", backgroundPosition: "center" }}
-            >
-              <div className="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-colors duration-300" />
-              <div className="absolute top-4 left-4 z-10">
-                <span className="bg-white/20 backdrop-blur text-white text-[10px] font-semibold px-2.5 py-1 rounded-full" style={sans}>
-                  {img.tag}
-                </span>
-              </div>
-              <div className="absolute bottom-0 left-0 right-0 p-5 bg-gradient-to-t from-black/80 to-transparent z-10 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                <h3 className="text-white font-bold text-lg leading-tight" style={serif}>{img.title}</h3>
-                <p className="text-white/60 text-xs mt-1" style={sans}>{img.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
 
       {/* ── MENU ────────────────────────────────────────────── */}
       <section id="menu" className="py-24 bg-stone-50">
         <div className="max-w-6xl mx-auto px-6">
           <div className="text-center mb-16">
-            <p className="text-red-500 text-xs tracking-[0.25em] uppercase font-semibold mb-4" style={sans}>Our Menu</p>
+            <p className="text-red-500 text-xs tracking-[0.25em] uppercase font-semibold mb-4" style={sans}>Menu</p>
             <h2 className="text-4xl md:text-5xl font-bold text-stone-900 mb-4" style={serif}>
-              Crafted with obsession.
+              Crafted with care, served with intention.
             </h2>
             <p className="text-stone-400 max-w-xl mx-auto leading-relaxed" style={sans}>
-              Every cup is brewed to perfection. Sourced from single-origin farms, made by baristas who care.
+              From bold classics to seasonal signatures, every cup is designed for consistency, balance, and comfort.
             </p>
           </div>
 
@@ -423,7 +402,7 @@ export const CafeLanding = () => {
         </div>
       </section>
 
-      {/* ── COFFEE RAVE PARTY ───────────────────────────────── */}
+      {/* ── AFTER HOURS PARTY ───────────────────────────────── */}
       <section id="rave" className="py-0 relative overflow-hidden">
         <div className="bg-gradient-to-br from-black via-red-950 to-black">
           {/* grain */}
@@ -440,11 +419,11 @@ export const CafeLanding = () => {
               <h2 className="text-5xl md:text-6xl font-black text-white leading-tight mb-4" style={serif}>
                 Coffee<br />
                 <span className="text-red-400 italic">Rave</span><br />
-                Night
+                Party
               </h2>
 
               <p className="text-white/60 text-lg leading-relaxed mb-8" style={sans}>
-                Barista battles. Live DJ sets. Cold brew flowing all night. This is what happens when cafe culture meets rave culture.
+                Live sets, curated energy, and late-night service built for people who stay a little longer.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
@@ -470,15 +449,9 @@ export const CafeLanding = () => {
                   style={sans}
                 >
                   <Ticket className="w-4 h-4" />
-                  RSVP Free · Limited Seats
+                  RSVP Now · Limited Seats
                 </a>
-                <a
-                  href="#"
-                  className="inline-flex items-center justify-center gap-2 border border-white/20 text-white/70 hover:text-white hover:border-white/40 font-medium px-6 py-4 rounded-2xl transition-all duration-200"
-                  style={sans}
-                >
-                  <Heart className="w-4 h-4" /> Save Event
-                </a>
+               
               </div>
             </div>
 
@@ -486,14 +459,14 @@ export const CafeLanding = () => {
             <div className="relative">
               <div className="relative rounded-3xl bg-gradient-to-br from-red-900/60 to-black border border-red-800/40 p-10 text-center shadow-[0_0_60px_rgba(220,38,38,0.2)]">
                 <div className="w-20 h-20 rounded-full mx-auto mb-6 overflow-hidden border-2 border-red-600/40 shadow-[0_0_20px_rgba(220,38,38,0.3)]">
-                  <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=200&q=80" alt="Coffee" className="w-full h-full object-cover" />
+                  <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=200&q=80" alt="Signature Pour" className="w-full h-full object-cover" />
                 </div>
                 <div className="text-red-400 text-xs tracking-[0.3em] uppercase font-semibold mb-3" style={sans}>RAD ROOM Presents</div>
-                <h3 className="text-4xl font-black text-white mb-2" style={serif}>Coffee Rave</h3>
+                <h3 className="text-4xl font-black text-white mb-2" style={serif}>After Hours</h3>
                 <p className="text-white/40 text-sm mb-6" style={sans}>Vol. 01 · March 2025</p>
 
                 <div className="flex justify-center gap-3 flex-wrap">
-                  {["Cold Brew Bar", "Live DJ", "Barista Battle", "Gaming"].map(tag => (
+                  {["Craft Bar", "Live DJ", "Signature Sets", "Arena Duels"].map(tag => (
                     <span key={tag} className="bg-red-600/20 border border-red-600/30 text-red-300 text-xs px-3 py-1 rounded-full" style={sans}>
                       {tag}
                     </span>
@@ -512,44 +485,7 @@ export const CafeLanding = () => {
         </div>
       </section>
 
-      {/* ── TESTIMONIALS ────────────────────────────────────── */}
-      <section id="testimonials" className="py-24 bg-white">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <p className="text-red-500 text-xs tracking-[0.25em] uppercase font-semibold mb-4" style={sans}>Reviews</p>
-            <h2 className="text-4xl md:text-5xl font-bold text-stone-900" style={serif}>
-              People don't just visit.<br />They come back.
-            </h2>
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-6">
-            {testimonials.map((t, i) => (
-              <div key={i} className="bg-stone-50 border border-stone-100 rounded-2xl p-7 hover:border-red-200 hover:shadow-md transition-all duration-200">
-                <Quote className="w-6 h-6 text-red-200 mb-4" />
-                <p className="text-stone-600 leading-relaxed mb-6 text-lg" style={serif}>"{t.text}"</p>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <img src={t.photo} alt={t.name} className="w-11 h-11 rounded-full object-cover" />
-                    <div>
-                      <div className="font-semibold text-stone-900" style={sans}>{t.name}</div>
-                      <div className="text-xs text-stone-400 flex items-center gap-1" style={sans}>
-                        <MapPin className="w-3 h-3" /> {t.location}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex gap-0.5">
-                    {Array.from({ length: t.rating }).map((_, j) => (
-                      <Star key={j} className="w-4 h-4 text-red-500 fill-red-500" />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── GAMING SECTION ──────────────────────────────────── */}
+       {/* ── GAMING SECTION ──────────────────────────────────── */}
       <section id="gaming" className="py-24 bg-black text-white relative overflow-hidden">
         <style>{`
           @keyframes hexSpin    { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -591,20 +527,20 @@ export const CafeLanding = () => {
           </div>
 
           <div className="text-center mb-16">
-            <p className="text-red-500 text-xs tracking-[0.3em] uppercase font-semibold mb-4" style={sans}>Gaming Lounge</p>
+            <p className="text-red-500 text-xs tracking-[0.3em] uppercase font-semibold mb-4" style={sans}>Arena Lounge</p>
             <h2 className="text-5xl md:text-6xl font-black text-white leading-tight mb-4" style={serif}>
-              Ready to <span className="text-red-500 italic">Dominate?</span>
+              Ready to <span className="text-red-500 italic">Level Up?</span>
             </h2>
             <p className="text-white/40 max-w-lg mx-auto leading-relaxed" style={sans}>
-              20 premium stations. Earn 10 coins every minute. Redeem for free coffee, snacks, and merch.
+              A premium setup, smooth performance, and member rewards that turn every session into something you can use.
             </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 mb-16">
             {[
-              { icon: Gamepad2, title: "Play", desc: "Book a station, grab a coffee, start earning coins from minute one.", delay: "0s" },
-              { icon: Star,     title: "Earn", desc: "10 coins per minute. Level up, unlock achievements, top the leaderboard.", delay: "0.5s" },
-              { icon: Coffee,   title: "Redeem", desc: "Swap coins for free drinks, snacks, merch, and exclusive rewards.", delay: "1s" },
+              { icon: Gamepad2, title: "Check In", desc: "Choose your station and settle into a setup designed for long sessions.", delay: "0s" },
+              { icon: Star,     title: "Earn", desc: "Collect 10 coins per minute and unlock rewards as you play.", delay: "0.5s" },
+              { icon: Coffee,   title: "Redeem", desc: "Use coins for beverages, snacks, merchandise, and member-only drops.", delay: "1s" },
             ].map(({ icon: Icon, title, desc, delay }, i) => (
               <div key={i} className="bg-black border-2 border-red-600 shadow-[0_0_12px_rgba(220,38,38,0.35)] hover:shadow-[0_0_28px_rgba(220,38,38,0.65)] hover:border-red-400 rounded-2xl p-8 text-center transition-all duration-300 group cursor-pointer hover:scale-105">
                 {/* hexagon icon */}
@@ -633,18 +569,18 @@ export const CafeLanding = () => {
               style={sans}
             >
               <Gamepad2 className="w-5 h-5" />
-              Enter the Gaming Lounge
+              Enter Lounge
               <ArrowRight className="w-5 h-5" />
             </a>
             <p className="text-white/30 text-sm mt-4" style={sans}>
-              Get <span className="text-red-500 font-bold">50 free coins</span> on sign up
+              Get <span className="text-red-500 font-bold">50 welcome coins</span> on sign up
             </p>
           </div>
         </div>
       </section>
 
-      {/* ── DJ GIG SIGNUP ───────────────────────────────────── */}
-      <section className="relative min-h-[560px] flex items-center overflow-hidden">
+ {/* ── DJ GIG SIGNUP ───────────────────────────────────── */}
+      <section id="dj-gigs" className="relative min-h-[560px] flex items-center overflow-hidden">
         {/* DJ console background */}
         <img
           src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1920&q=80"
@@ -669,7 +605,7 @@ export const CafeLanding = () => {
             </h2>
 
             <p className="text-white/60 text-lg leading-relaxed mb-4" style={sans}>
-              RAD ROOM is bringing Indore's most immersive DJ nights — pulsing beats, cold brews, and neon-lit gaming. Don't miss the drop.
+              RAD ROOM presents immersive DJ nights with elevated sound, expressive lighting, and a distinctly after-hours mood.
             </p>
 
             {/* Event details row */}
@@ -692,7 +628,7 @@ export const CafeLanding = () => {
                 <CheckCircle2 className="w-6 h-6 text-green-400 flex-shrink-0" />
                 <div>
                   <p className="text-green-300 font-semibold" style={sans}>You're on the list!</p>
-                  <p className="text-green-400/60 text-sm" style={sans}>We'll ping you when tickets drop.</p>
+                  <p className="text-green-400/60 text-sm" style={sans}>We'll notify you when access opens.</p>
                 </div>
               </div>
             ) : (
@@ -717,7 +653,7 @@ export const CafeLanding = () => {
                   ) : (
                     <Send className="w-4 h-4" />
                   )}
-                  {gigLoading ? "Saving…" : "Notify Me"}
+                  {gigLoading ? "Saving…" : "Join Waitlist"}
                 </button>
               </form>
             )}
@@ -727,11 +663,97 @@ export const CafeLanding = () => {
             )}
 
             <p className="mt-4 text-white/20 text-xs" style={sans}>
-              No spam. Just one ping when tickets go live.
+              No noise. Just one update when bookings open.
             </p>
           </div>
         </div>
       </section>
+      
+      {/* ── CAFE GALLERY ────────────────────────────────────── */}
+      <section className="py-20 bg-white overflow-hidden">
+        <div className="max-w-6xl mx-auto px-6 mb-10">
+          <p className="text-red-500 text-xs tracking-[0.25em] uppercase font-semibold mb-3" style={sans}>The Space</p>
+          <h2 className="text-4xl md:text-5xl font-bold text-stone-900" style={serif}>
+            A closer look before you walk in.
+          </h2>
+        </div>
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-[170px] gap-4 grid-flow-dense">
+            {cafeImages.map((img, i) => {
+              const collageClass =
+                i === 0
+                  ? "sm:col-span-2 sm:row-span-2"
+                  : i === 1
+                  ? "lg:col-span-2"
+                  : i === 2
+                  ? "sm:row-span-2"
+                  : i === 3
+                  ? "lg:col-span-2"
+                  : "sm:col-span-2 lg:col-span-1 lg:row-span-2";
+
+              return (
+                <div
+                  key={i}
+                  className={`rounded-2xl relative overflow-hidden group cursor-pointer bg-black border border-stone-200/40 ${collageClass}`}
+                  style={{ backgroundImage: `url(${img.photo})`, backgroundSize: "cover", backgroundPosition: "center" }}
+                >
+                  <div className="absolute inset-0 bg-black/35 group-hover:bg-black/20 transition-colors duration-300" />
+                  <div className="absolute top-4 left-4 z-10">
+                    <span className="bg-white/20 backdrop-blur text-white text-[10px] font-semibold px-2.5 py-1 rounded-full" style={sans}>
+                      {img.tag}
+                    </span>
+                  </div>
+                  <div className="absolute bottom-0 left-0 right-0 p-5 bg-gradient-to-t from-black/85 to-transparent z-10">
+                    <h3 className="text-white font-bold text-lg leading-tight" style={serif}>{img.title}</h3>
+                    <p className="text-white/70 text-xs mt-1" style={sans}>{img.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── TESTIMONIALS ────────────────────────────────────── */}
+      <section id="testimonials" className="py-24 bg-white">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="text-center mb-16">
+            <p className="text-red-500 text-xs tracking-[0.25em] uppercase font-semibold mb-4" style={sans}>Reviews</p>
+            <h2 className="text-4xl md:text-5xl font-bold text-stone-900" style={serif}>
+              People come once.<br />Then make it a routine.
+            </h2>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-6">
+            {testimonials.map((t, i) => (
+              <div key={i} className="bg-stone-50 border border-stone-100 rounded-2xl p-7 hover:border-red-200 hover:shadow-md transition-all duration-200">
+                <Quote className="w-6 h-6 text-red-200 mb-4" />
+                <p className="text-stone-600 leading-relaxed mb-6 text-lg" style={serif}>"{t.text}"</p>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <img src={t.photo} alt={t.name} className="w-11 h-11 rounded-full object-cover" />
+                    <div>
+                      <div className="font-semibold text-stone-900" style={sans}>{t.name}</div>
+                      <div className="text-xs text-stone-400 flex items-center gap-1" style={sans}>
+                        <MapPin className="w-3 h-3" /> {t.location}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex gap-0.5">
+                    {Array.from({ length: t.rating }).map((_, j) => (
+                      <Star key={j} className="w-4 h-4 text-red-500 fill-red-500" />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+     
+
+     
 
       {/* ── FOOTER ──────────────────────────────────────────── */}
       <footer className="bg-black border-t border-white/10 py-12">
@@ -744,24 +766,24 @@ export const CafeLanding = () => {
                 <img src="/logo.png" alt="RAD ROOM" className="h-5 mt-2" />
               </div>
               <p className="text-white/30 text-sm max-w-xs leading-relaxed" style={sans}>
-                Indore's premier coffee and gaming lounge. Where every visit earns you something back.
+                Thoughtfully crafted drinks, premium stations, and late-night energy in the heart of Indore.
               </p>
             </div>
 
             {/* Links */}
             <div className="flex gap-16">
               <div>
-                <div className="text-white/20 text-xs tracking-widest uppercase font-semibold mb-4" style={sans}>Cafe</div>
+                <div className="text-white/20 text-xs tracking-widest uppercase font-semibold mb-4" style={sans}>Explore</div>
                 <div className="flex flex-col gap-2">
-                  {["Menu", "Our Story", "Events", "Reviews"].map(l => (
-                    <a key={l} href={`#${l.toLowerCase()}`} className="text-white/40 hover:text-white text-sm transition-colors" style={sans}>{l}</a>
+                  {[["Menu", "#menu"], ["Discover", "#story"], ["Events", "#rave"], ["Reviews", "#testimonials"]].map(([l, href]) => (
+                    <a key={l} href={href} className="text-white/40 hover:text-white text-sm transition-colors" style={sans}>{l}</a>
                   ))}
                 </div>
               </div>
               <div>
-                <div className="text-white/20 text-xs tracking-widest uppercase font-semibold mb-4" style={sans}>Gaming</div>
+                <div className="text-white/20 text-xs tracking-widest uppercase font-semibold mb-4" style={sans}>Play</div>
                 <div className="flex flex-col gap-2">
-                  {[["Gaming Lounge", GAMING_URL], ["Book Station", GAMING_URL], ["Rewards", GAMING_URL], ["Login", "/login"]].map(([l, href]) => (
+                  {[["Play Lounge", GAMING_URL], ["Book Station", GAMING_URL], ["Rewards", GAMING_URL], ["Login", "/login"]].map(([l, href]) => (
                     <a key={l} href={href} className="text-white/40 hover:text-red-400 text-sm transition-colors" style={sans}>{l}</a>
                   ))}
                 </div>
