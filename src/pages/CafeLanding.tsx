@@ -333,22 +333,18 @@ export const CafeLanding = () => {
               <button
                 key={card.title}
                 onClick={() => scrollToSection(card.targetId)}
-                className="text-left rounded-2xl overflow-hidden group border border-stone-200 bg-white hover:border-red-300 hover:shadow-xl transition-all duration-300"
+                className="text-left rounded-2xl overflow-hidden group border border-stone-200 bg-black hover:border-red-300 hover:shadow-xl transition-all duration-300 relative min-h-[360px]"
+                style={{
+                  backgroundImage: `url('${card.photo}')`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                }}
               >
-                <div
-                  className="h-56 bg-black relative"
-                  style={{
-                    backgroundImage: `url('${card.photo}')`,
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                  }}
-                >
-                  <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors" />
-                </div>
-                <div className="p-6">
-                  <h3 className="text-2xl font-bold text-stone-900 mb-2" style={serif}>{card.title}</h3>
-                  <p className="text-stone-500 text-sm mb-4" style={sans}>{card.desc}</p>
-                  <span className="inline-flex items-center gap-2 text-red-600 font-semibold text-sm" style={sans}>
+                <div className="absolute inset-0 bg-black/45 group-hover:bg-black/35 transition-colors" />
+                <div className="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/85 via-black/55 to-transparent">
+                  <h3 className="text-2xl font-bold text-white mb-2" style={serif}>{card.title}</h3>
+                  <p className="text-white/75 text-sm mb-4" style={sans}>{card.desc}</p>
+                  <span className="inline-flex items-center gap-2 text-red-300 font-semibold text-sm" style={sans}>
                     View section
                     <ArrowRight className="w-4 h-4" />
                   </span>
