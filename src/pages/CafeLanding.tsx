@@ -128,6 +128,13 @@ const GAMING_URL = "/arena";
 const serif = { fontFamily: "'Playfair Display', Georgia, serif" };
 const sans  = { fontFamily: "'DM Sans', system-ui, sans-serif" };
 const priceFont = { fontFamily: "'Space Grotesk', monospace", letterSpacing: "-0.02em" };
+const navLinks = [
+  ["Story", "#story"],
+  ["Menu", "#menu"],
+  ["Events", "#rave"],
+  ["Reviews", "#testimonials"],
+  ["Play", "#gaming"],
+] as const;
 
 /* ─── Component ─────────────────────────────────────────────── */
 export const CafeLanding = () => {
@@ -172,6 +179,10 @@ export const CafeLanding = () => {
     if (!section) return;
     section.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
+  const navVariant =
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("nav") === "stacked"
+      ? "stacked"
+      : "split";
 
   /* auto-play */
   useEffect(() => {
@@ -186,23 +197,40 @@ export const CafeLanding = () => {
 
       {/* ── NAV ─────────────────────────────────────────────── */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-black/95 backdrop-blur-md border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-6 py-3 grid grid-cols-1 md:grid-cols-3 items-center">
-          <div className="hidden md:flex items-center gap-7 text-sm font-medium text-white/60 justify-start">
-            <a href="#story"        className="hover:text-red-400 transition-colors">Story</a>
-            <a href="#menu"         className="hover:text-red-400 transition-colors">Menu</a>
-            <a href="#rave"         className="hover:text-red-400 transition-colors">Events</a>
-            <a href="#testimonials" className="hover:text-red-400 transition-colors">Reviews</a>
-            <a href="#gaming"       className="hover:text-red-400 transition-colors">Play</a>
+        {navVariant === "split" ? (
+          <div className="max-w-6xl mx-auto px-6 py-3 grid grid-cols-2 md:grid-cols-3 items-center">
+            <div className="flex items-center justify-start">
+              <RadMark className="w-10 h-10 text-white" />
+            </div>
+            <div className="hidden md:flex items-center gap-7 text-sm font-medium text-white/60 justify-center">
+              {navLinks.map(([label, href]) => (
+                <a key={label} href={href} className="hover:text-red-400 transition-colors">
+                  {label}
+                </a>
+              ))}
+            </div>
+            <div className="flex items-center justify-end">
+              <img src="/logo.png" alt="RAD ROOM" className="h-5 mt-2" />
+            </div>
           </div>
-
-          {/* Logo */}
-          <div className="flex items-center justify-center gap-1">
-            <RadMark className="w-10 h-10 text-white" />
-            <img src="/logo.png" alt="RAD ROOM" className="h-5 mt-2" />
+        ) : (
+          <div className="max-w-6xl mx-auto px-6 py-3 grid grid-cols-2 md:grid-cols-3 items-center">
+            <div className="flex items-center justify-start">
+              <RadMark className="w-10 h-10 text-white" />
+            </div>
+            <div className="col-span-1 md:col-span-1 flex flex-col items-center gap-2">
+              <img src="/logo.png" alt="RAD ROOM" className="h-5 mt-2" />
+              <div className="hidden md:flex items-center gap-6 text-sm font-medium text-white/60 justify-center">
+                {navLinks.map(([label, href]) => (
+                  <a key={label} href={href} className="hover:text-red-400 transition-colors">
+                    {label}
+                  </a>
+                ))}
+              </div>
+            </div>
+            <div className="hidden md:block" />
           </div>
-
-          <div className="hidden md:block" />
-        </div>
+        )}
       </nav>
 
       {/* ── HERO SLIDER ─────────────────────────────────────── */}
