@@ -1,10 +1,14 @@
 /**
- * Billing Service
+ * Billing Service - Appwrite
  * Manages bills and payments
  */
 
-import { supabase } from "@/integrations/supabase/client";
-import type { Profile } from "./profileService";
+import { databases } from "@/integrations/appwrite/client";
+import { APPWRITE_CONFIG, Profile, Bill as AppBill, Station } from "@/integrations/appwrite/types";
+import { Query } from "appwrite";
+
+const COLLECTIONS = APPWRITE_CONFIG.COLLECTIONS;
+const DB_ID = APPWRITE_CONFIG.DATABASE_ID;
 
 export interface Bill {
     id: string;
@@ -36,114 +40,95 @@ export interface BillWithInfo extends Bill {
     profiles?: ProfileSummary | null;
 }
 
-/**
- * Get pending bills
- */
 export async function getPendingBills(): Promise<Bill[]> {
-    const { data, error } = await supabase
-        .from("bills")
-        .select("*")
-        .eq("status", "pending");
+    const result = await databases.listDocuments<AppBill>(DB_ID, COLLECTIONS.bills, [
+        Query.equal('status', 'pending'),
+    ]);
 
-    if (error) throw error;
-    return (data || []).map(b => ({
-        ...b,
-        amount: Number(b.amount)
+    return (result.documents || []).map(b => ({
+        id: b.$id,
+        user_id: b.user_id,
+        session_id: b.session_id,
+        amount: Number(b.amount),
+        status: b.status as Bill["status"],
+        payment_method: b.payment_method,
+        paid_at: b.paid_at,
+        created_at: b.created_at || '',
     }));
 }
 
-/**
- * Get today's revenue
- */
 export async function getTodayRevenue(): Promise<number> {
     const today = new Date().toISOString().split("T")[0];
-    const { data, error } = await supabase
-        .from("bills")
-        .select("amount")
-        .eq("status", "paid")
-        .gte("paid_at", today);
+    const result = await databases.listDocuments<AppBill>(DB_ID, COLLECTIONS.bills, [
+        Query.equal('status', 'paid'),
+    ]);
 
-    if (error) throw error;
-    return data?.reduce((sum, b) => sum + Number(b.amount), 0) || 0;
+    return (result.documents || [])
+        .filter(b => b.paid_at?.startsWith(today))
+        .reduce((sum, b) => sum + Number(b.amount), 0) || 0;
 }
 
-/**
- * Get bills paid today with profile info (Manual Join)
- */
 export async function getPaidBillsToday(): Promise<BillWithInfo[]> {
     const today = new Date().toISOString().split("T")[0];
     
-    // 1. Fetch bills
-    const { data: bills, error: bError } = await supabase
-        .from("bills")
-        .select("*, sessions!bills_session_id_fkey(station_id, stations!sessions_station_id_fkey(name))")
-        .eq("status", "paid")
-        .gte("paid_at", today)
-        .order("paid_at", { ascending: false });
+    const billsResult = await databases.listDocuments<AppBill>(DB_ID, COLLECTIONS.bills, [
+        Query.equal('status', 'paid'),
+        Query.orderDesc('paid_at'),
+    ]);
 
-    if (bError) throw bError;
-    if (!bills || bills.length === 0) return [];
+    if (!billsResult.documents || billsResult.documents.length === 0) return [];
 
-    // 2. Fetch profiles for these users
-    const userIds = Array.from(new Set(bills.map(b => b.user_id)));
-    const { data: profiles, error: pError } = await supabase
-        .from("profiles")
-        .select("user_id, display_name, username")
-        .in("user_id", userIds);
+    const todayBills = billsResult.documents.filter(b => b.paid_at?.startsWith(today));
+    if (todayBills.length === 0) return [];
 
-    if (pError) throw pError;
+    const userIds = Array.from(new Set(todayBills.map(b => b.user_id)));
+    const profilesResult = await databases.listDocuments<Profile>(DB_ID, COLLECTIONS.profiles, [
+        Query.equal('user_id', userIds),
+    ]);
 
-    // 3. Map together
-    return bills.map(bill => ({
-        ...bill,
+    return todayBills.map(bill => ({
+        id: bill.$id,
+        user_id: bill.user_id,
+        session_id: bill.session_id,
         amount: Number(bill.amount),
-        profiles: profiles?.find(p => p.user_id === bill.user_id) || null,
+        status: bill.status as Bill["status"],
+        payment_method: bill.payment_method,
+        paid_at: bill.paid_at,
+        created_at: bill.created_at || '',
+        profiles: profilesResult.documents?.find(p => p.user_id === bill.user_id) || null,
     }));
 }
 
-/**
- * Get pending bills with profile info (Manual Join)
- */
 export async function getPendingBillsWithInfo(): Promise<BillWithInfo[]> {
-    // 1. Fetch bills
-    const { data: bills, error: bError } = await supabase
-        .from("bills")
-        .select("*, sessions!bills_session_id_fkey(station_id, stations!sessions_station_id_fkey(name, station_type), started_at, ended_at)")
-        .eq("status", "pending")
-        .order("created_at", { ascending: false });
+    const billsResult = await databases.listDocuments<AppBill>(DB_ID, COLLECTIONS.bills, [
+        Query.equal('status', 'pending'),
+        Query.orderDesc('created_at'),
+    ]);
 
-    if (bError) throw bError;
-    if (!bills || bills.length === 0) return [];
+    if (!billsResult.documents || billsResult.documents.length === 0) return [];
 
-    // 2. Fetch profiles
-    const userIds = Array.from(new Set(bills.map(b => b.user_id)));
-    const { data: profiles, error: pError } = await supabase
-        .from("profiles")
-        .select("user_id, display_name, username")
-        .in("user_id", userIds);
+    const userIds = Array.from(new Set(billsResult.documents.map(b => b.user_id)));
+    const profilesResult = await databases.listDocuments<Profile>(DB_ID, COLLECTIONS.profiles, [
+        Query.equal('user_id', userIds),
+    ]);
 
-    if (pError) throw pError;
-
-    // 3. Map together
-    return bills.map(bill => ({
-        ...bill,
+    return billsResult.documents.map(bill => ({
+        id: bill.$id,
+        user_id: bill.user_id,
+        session_id: bill.session_id,
         amount: Number(bill.amount),
-        profiles: profiles?.find(p => p.user_id === bill.user_id) || null,
+        status: bill.status as Bill["status"],
+        payment_method: bill.payment_method,
+        paid_at: bill.paid_at,
+        created_at: bill.created_at || '',
+        profiles: profilesResult.documents?.find(p => p.user_id === bill.user_id) || null,
     }));
 }
 
-/**
- * Mark bill as paid
- */
 export async function markBillAsPaid(id: string, method: string): Promise<void> {
-    const { error } = await supabase
-        .from("bills")
-        .update({
-            status: "paid",
-            payment_method: method,
-            paid_at: new Date().toISOString()
-        })
-        .eq("id", id);
-
-    if (error) throw error;
+    await databases.updateDocument(DB_ID, COLLECTIONS.bills, id, {
+        status: "paid",
+        payment_method: method,
+        paid_at: new Date().toISOString()
+    });
 }

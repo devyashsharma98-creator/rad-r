@@ -1,11 +1,15 @@
 /**
- * Hardware Service
+ * Hardware Service - Appwrite
  * Controls real IoT devices (Smart Plugs, ESP32, etc.)
- * Integrates with the existing IoT service
  */
 
-import { supabase } from "@/integrations/supabase/client";
+import { databases } from "@/integrations/appwrite/client";
+import { APPWRITE_CONFIG, Device, Station } from "@/integrations/appwrite/types";
+import { Query } from "appwrite";
 import { toast } from "@/hooks/use-toast";
+
+const COLLECTIONS = APPWRITE_CONFIG.COLLECTIONS;
+const DB_ID = APPWRITE_CONFIG.DATABASE_ID;
 
 export interface HardwareDevice {
   id: string;
@@ -20,23 +24,18 @@ export interface HardwareDevice {
   signal_strength?: number;
 }
 
-// Device IP mapping (in production, fetch from database)
 const DEVICE_IPS: Record<string, string> = {
-  'DEV-001': '192.168.100.101',  // Gaming PC 1
-  'DEV-002': '192.168.100.102',  // Gaming PC 2
-  'DEV-003': '192.168.100.103',  // Gaming PC 3
-  'DEV-004': '192.168.100.104',  // Gaming PC 4
-  'DEV-005': '192.168.100.105',  // PlayStation 1
-  'DEV-006': '192.168.100.106',  // PlayStation 2
-  'DEV-007': '192.168.100.107',  // Xbox 1
-  'DEV-008': '192.168.100.108',  // VR Station
+  'DEV-001': '192.168.100.101',
+  'DEV-002': '192.168.100.102',
+  'DEV-003': '192.168.100.103',
+  'DEV-004': '192.168.100.104',
+  'DEV-005': '192.168.100.105',
+  'DEV-006': '192.168.100.106',
+  'DEV-007': '192.168.100.107',
+  'DEV-008': '192.168.100.108',
 };
 
 export const hardwareService = {
-  
-  /**
-   * Control smart plug via HTTP API (Tasmota firmware)
-   */
   async controlSmartPlug(deviceId: string, action: 'on' | 'off'): Promise<boolean> {
     const deviceIp = DEVICE_IPS[deviceId];
     
@@ -46,7 +45,6 @@ export const hardwareService = {
     }
 
     try {
-      // For Tasmota firmware
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
       
@@ -65,45 +63,27 @@ export const hardwareService = {
       }
       
       const data = await response.json();
-      
-      // Tasmota returns: {"POWER":"ON"} or {"POWER":"OFF"}
       const success = data.POWER?.toUpperCase() === action.toUpperCase();
       
       if (success) {
-        // Update database
         await this.updateDeviceState(deviceId, action === 'on');
       }
       
       return success;
-      
     } catch (error) {
       console.error(`Failed to control device ${deviceId}:`, error);
-      
-      // Mark device as offline
       await this.updateDeviceStatus(deviceId, 'offline');
-      
       return false;
     }
   },
 
-  /**
-   * Control device via MQTT (for ESP32)
-   */
   async controlViaMQTT(deviceId: string, command: string): Promise<boolean> {
     try {
-      // In production, use a proper MQTT client library
-      // This is a placeholder for MQTT integration
-      
       const response = await fetch('/api/mqtt/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          deviceId,
-          command,
-          timestamp: Date.now()
-        })
+        body: JSON.stringify({ deviceId, command, timestamp: Date.now() })
       });
-      
       return response.ok;
     } catch (error) {
       console.error('MQTT control failed:', error);
@@ -111,9 +91,6 @@ export const hardwareService = {
     }
   },
 
-  /**
-   * Get device status from smart plug
-   */
   async getDeviceStatus(deviceId: string): Promise<{
     power: boolean;
     online: boolean;
@@ -149,15 +126,11 @@ export const hardwareService = {
         signal: data.Status?.Wifi?.Signal,
         temperature: data.Status?.STS?.Temperature
       };
-      
     } catch {
       return { power: false, online: false };
     }
   },
 
-  /**
-   * Wake-on-LAN for PCs
-   */
   async wakeOnLAN(macAddress: string): Promise<boolean> {
     try {
       const response = await fetch('/api/wol', {
@@ -165,7 +138,6 @@ export const hardwareService = {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ macAddress })
       });
-      
       return response.ok;
     } catch (error) {
       console.error('Wake-on-LAN failed:', error);
@@ -173,84 +145,75 @@ export const hardwareService = {
     }
   },
 
-  /**
-   * Update device power state in database
-   */
   async updateDeviceState(deviceId: string, powerState: boolean): Promise<void> {
-    const { error } = await supabase
-      .from('devices')
-      .update({
-        power_state: powerState,
-        last_heartbeat: new Date().toISOString(),
-        status: 'online'
-      })
-      .eq('device_code', deviceId);
-
-    if (error) {
+    try {
+      const devices = await databases.listDocuments<Device>(DB_ID, COLLECTIONS.devices, [
+        Query.equal('device_code', deviceId),
+        Query.limit(1),
+      ]);
+      
+      if (devices.documents?.[0]) {
+        await databases.updateDocument(DB_ID, COLLECTIONS.devices, devices.documents[0].id, {
+          power_state: powerState,
+          last_heartbeat: new Date().toISOString(),
+          status: 'online'
+        });
+      }
+    } catch (error) {
       console.error('Failed to update device state:', error);
     }
   },
 
-  /**
-   * Update device status in database
-   */
-  async updateDeviceStatus(
-    deviceId: string, 
-    status: 'online' | 'offline' | 'pairing'
-  ): Promise<void> {
-    const { error } = await supabase
-      .from('devices')
-      .update({ status })
-      .eq('device_code', deviceId);
-
-    if (error) {
+  async updateDeviceStatus(deviceId: string, status: 'online' | 'offline' | 'pairing'): Promise<void> {
+    try {
+      const devices = await databases.listDocuments<Device>(DB_ID, COLLECTIONS.devices, [
+        Query.equal('device_code', deviceId),
+        Query.limit(1),
+      ]);
+      
+      if (devices.documents?.[0]) {
+        await databases.updateDocument(DB_ID, COLLECTIONS.devices, devices.documents[0].id, { status });
+      }
+    } catch (error) {
       console.error('Failed to update device status:', error);
     }
   },
 
-  /**
-   * Get all devices with current status
-   */
   async getAllDevices(): Promise<HardwareDevice[]> {
-    const { data, error } = await supabase
-      .from('devices')
-      .select(`
-        *,
-        station:stations(name)
-      `)
-      .order('created_at', { ascending: false });
+    try {
+      const result = await databases.listDocuments<Device>(DB_ID, COLLECTIONS.devices, [
+        Query.orderDesc('created_at'),
+      ]);
 
-    if (error) {
+      const devicesWithStatus = await Promise.all(
+        (result.documents || []).map(async (device) => {
+          const status = await this.getDeviceStatus(device.device_code);
+          return {
+            id: device.$id,
+            device_code: device.device_code,
+            device_name: device.device_name || '',
+            station_id: device.station_id,
+            power_state: status.power,
+            status: (status.online ? 'online' : 'offline') as 'online' | 'offline' | 'pairing',
+            last_heartbeat: device.last_heartbeat,
+            signal_strength: status.signal,
+          };
+        })
+      );
+
+      return devicesWithStatus;
+    } catch (error) {
       console.error('Failed to fetch devices:', error);
       return [];
     }
-
-    // Enrich with real-time status
-    const devicesWithStatus = await Promise.all(
-      (data || []).map(async (device) => {
-        const status = await this.getDeviceStatus(device.device_code);
-        return {
-          ...device,
-          power_state: status.power,
-          status: (status.online ? 'online' : 'offline') as 'online' | 'offline' | 'pairing',
-          signal_strength: status.signal,
-        };
-      })
-    );
-
-    return devicesWithStatus;
   },
 
-  /**
-   * Test device connection
-   */
   async testDevice(deviceId: string): Promise<boolean> {
     toast({
       title: 'Testing Device',
       description: `Sending test command to ${deviceId}...`,
     });
 
-    // Turn on for 2 seconds, then off
     const onSuccess = await this.controlSmartPlug(deviceId, 'on');
     
     if (onSuccess) {
@@ -261,7 +224,6 @@ export const hardwareService = {
         title: 'Test Complete',
         description: `${deviceId} responded successfully!`,
       });
-      
       return true;
     } else {
       toast({
@@ -269,22 +231,12 @@ export const hardwareService = {
         description: `${deviceId} did not respond. Check network connection.`,
         variant: 'destructive'
       });
-      
       return false;
     }
   },
 
-  /**
-   * Pair new device
-   */
-  async pairDevice(
-    deviceCode: string, 
-    deviceName: string, 
-    stationId: string,
-    deviceIp?: string
-  ): Promise<boolean> {
+  async pairDevice(deviceCode: string, deviceName: string, stationId: string, deviceIp?: string): Promise<boolean> {
     try {
-      // Test connection first
       if (deviceIp) {
         const isReachable = await this.testConnection(deviceIp);
         if (!isReachable) {
@@ -292,25 +244,22 @@ export const hardwareService = {
         }
       }
 
-      // Add to database
-      const { error } = await supabase
-        .from('devices')
-        .insert({
-          device_code: deviceCode,
-          device_name: deviceName,
-          station_id: stationId,
-          device_ip: deviceIp,
-          status: 'online',
-          power_state: false,
-        });
+      const device = await databases.createDocument(DB_ID, COLLECTIONS.devices, 'unique()', {
+        device_code: deviceCode,
+        device_name: deviceName,
+        station_id: stationId,
+        status: 'online',
+        power_state: false,
+      });
 
-      if (error) throw error;
+      const stations = await databases.listDocuments<Station>(DB_ID, COLLECTIONS.stations, [
+        Query.equal('$id', stationId),
+        Query.limit(1),
+      ]);
 
-      // Update station with device reference
-      await supabase
-        .from('stations')
-        .update({ device_id: deviceCode })
-        .eq('id', stationId);
+      if (stations.documents?.[0]) {
+        await databases.updateDocument(DB_ID, COLLECTIONS.stations, stationId, { device_id: device.$id });
+      }
 
       return true;
     } catch (error) {
@@ -319,9 +268,6 @@ export const hardwareService = {
     }
   },
 
-  /**
-   * Test if device is reachable
-   */
   async testConnection(deviceIp: string): Promise<boolean> {
     try {
       const controller = new AbortController();
@@ -339,18 +285,10 @@ export const hardwareService = {
     }
   },
 
-  /**
-   * Bulk control all devices
-   */
-  async controlAllDevices(action: 'on' | 'off'): Promise<{
-    success: number;
-    failed: number;
-  }> {
+  async controlAllDevices(action: 'on' | 'off'): Promise<{ success: number; failed: number }> {
     const devices = await this.getAllDevices();
     const results = await Promise.all(
-      devices.map(device => 
-        this.controlSmartPlug(device.device_code, action)
-      )
+      devices.map(device => this.controlSmartPlug(device.device_code, action))
     );
 
     const success = results.filter(r => r).length;
@@ -359,9 +297,6 @@ export const hardwareService = {
     return { success, failed };
   },
 
-  /**
-   * Start heartbeat monitoring
-   */
   startHeartbeatMonitoring(intervalMs: number = 30000): () => void {
     const checkDevices = async () => {
       const devices = await this.getAllDevices();
@@ -370,28 +305,20 @@ export const hardwareService = {
         const status = await this.getDeviceStatus(device.device_code);
         
         if (!status.online && device.status === 'online') {
-          // Device went offline
           await this.updateDeviceStatus(device.device_code, 'offline');
-          
           toast({
             title: 'Device Offline',
             description: `${device.device_name} is not responding`,
             variant: 'destructive'
           });
         } else if (status.online && device.status === 'offline') {
-          // Device came back online
           await this.updateDeviceStatus(device.device_code, 'online');
         }
       }
     };
 
-    // Check immediately
     checkDevices();
-    
-    // Then check periodically
     const interval = setInterval(checkDevices, intervalMs);
-    
-    // Return cleanup function
     return () => clearInterval(interval);
   }
 };

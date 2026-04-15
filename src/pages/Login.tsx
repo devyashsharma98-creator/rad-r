@@ -6,7 +6,10 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Mail, Lock, User, Loader2, ChevronLeft } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { authService } from "@/integrations/appwrite/authService";
+import { databases } from "@/integrations/appwrite/client";
+import { APPWRITE_CONFIG } from "@/integrations/appwrite/types";
+import { Query } from "appwrite";
 import { useToast } from "@/hooks/use-toast";
 import { RadMark } from "@/components/branding/RadMark";
 
@@ -29,29 +32,22 @@ const Login = () => {
     setIsLoading(true);
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: loginEmail,
-        password: loginPassword,
-      });
-
-      if (error) throw error;
-
-      const userId = data.user?.id ?? data.session?.user?.id;
+      const { user } = await authService.signIn(loginEmail, loginPassword);
+      
+      const userId = user?.$id;
       let destination = "/app/dashboard";
 
       if (userId) {
-        const { data: roles, error: rolesError } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", userId);
+        const rolesResult = await databases.listDocuments(APPWRITE_CONFIG.DATABASE_ID, APPWRITE_CONFIG.COLLECTIONS.user_roles, [
+          Query.equal('user_id', userId),
+        ]);
 
-        if (!rolesError) {
-          const isAdminOrStaff = (roles ?? []).some(
-            (roleRow) => roleRow.role === "admin" || roleRow.role === "staff"
-          );
-          if (isAdminOrStaff) {
-            destination = "/admin/overview";
-          }
+        const roles = rolesResult.documents || [];
+        const isAdminOrStaff = roles.some(
+          (roleRow: any) => roleRow.role === "admin" || roleRow.role === "staff"
+        );
+        if (isAdminOrStaff) {
+          destination = "/admin/overview";
         }
       }
 
@@ -80,19 +76,19 @@ const Login = () => {
     setIsLoading(true);
 
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email: signupEmail,
-        password: signupPassword,
-        options: {
-          emailRedirectTo: window.location.origin,
-          data: {
-            username: signupUsername,
-            display_name: signupUsername,
-          },
-        },
-      });
+      const { user } = await authService.signUp(signupEmail, signupPassword);
 
-      if (error) throw error;
+      if (user) {
+        await databases.createDocument(APPWRITE_CONFIG.DATABASE_ID, APPWRITE_CONFIG.COLLECTIONS.profiles, 'unique()', {
+          user_id: user.$id,
+          username: signupUsername,
+          display_name: signupUsername,
+          coin_balance: 50,
+          tier: 'bronze',
+          total_xp: 0,
+          total_playtime_minutes: 0,
+        });
+      }
 
       toast({
         title: "Account created! 🎮",

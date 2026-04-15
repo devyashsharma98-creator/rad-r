@@ -1,23 +1,15 @@
 /**
- * Rewards Service
+ * Rewards Service - Appwrite
  * LRU cache for frequently accessed rewards + binary search for filtering
  */
 
-import { supabase } from "@/integrations/supabase/client";
+import { databases } from "@/integrations/appwrite/client";
+import { APPWRITE_CONFIG, Reward } from "@/integrations/appwrite/types";
+import { Query } from "appwrite";
 
-export interface Reward {
-    id: string;
-    name: string;
-    description: string;
-    coin_cost: number;
-    category: "snacks" | "drinks" | "playtime" | "merch";
-    image_url?: string;
-    stock_count: number;
-    is_popular: boolean;
-    is_enabled: boolean;
-}
+const COLLECTIONS = APPWRITE_CONFIG.COLLECTIONS;
+const DB_ID = APPWRITE_CONFIG.DATABASE_ID;
 
-// LRU Cache implementation
 class LRUCache<K, V> {
     private capacity: number;
     private cache = new Map<K, V>();
@@ -28,8 +20,6 @@ class LRUCache<K, V> {
 
     get(key: K): V | undefined {
         if (!this.cache.has(key)) return undefined;
-
-        // Move to end (most recently used)
         const value = this.cache.get(key)!;
         this.cache.delete(key);
         this.cache.set(key, value);
@@ -40,7 +30,6 @@ class LRUCache<K, V> {
         if (this.cache.has(key)) {
             this.cache.delete(key);
         } else if (this.cache.size >= this.capacity) {
-            // Delete oldest (first) entry
             const firstKey = this.cache.keys().next().value;
             if (firstKey !== undefined) {
                 this.cache.delete(firstKey);
@@ -58,11 +47,10 @@ class LRUCache<K, V> {
     }
 }
 
-// Cache instances
 const rewardCache = new LRUCache<string, Reward>(100);
 let allRewardsSorted: Reward[] = [];
 let cacheTimestamp = 0;
-const CACHE_TTL = 60000; // 1 minute
+const CACHE_TTL = 60000;
 const REWARDS_QUERY_TIMEOUT_MS = 8000;
 
 async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
@@ -80,11 +68,6 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: str
     }
 }
 
-/**
- * Binary search for rewards by coin cost threshold
- * Returns index of first reward >= minCost in sorted array
- * Time complexity: O(log n)
- */
 function binarySearchByCost(rewards: Reward[], minCost: number): number {
     let left = 0;
     let right = rewards.length;
@@ -101,15 +84,10 @@ function binarySearchByCost(rewards: Reward[], minCost: number): number {
     return left;
 }
 
-/**
- * Get rewards affordable with given coins using binary search
- * Time complexity: O(log n) for search + O(k) for results where k = number of affordable items
- */
 export function getAffordableRewards(
     maxCoins: number,
     category?: Reward["category"]
 ): Reward[] {
-    // Find upper bound using binary search
     let left = 0;
     let right = allRewardsSorted.length;
 
@@ -122,7 +100,6 @@ export function getAffordableRewards(
         }
     }
 
-    // All items from 0 to left-1 are affordable
     const affordable = allRewardsSorted.slice(0, left);
 
     if (category) {
@@ -132,16 +109,10 @@ export function getAffordableRewards(
     return affordable;
 }
 
-/**
- * Get reward by ID with LRU cache - O(1) average
- */
 export function getRewardById(id: string): Reward | undefined {
     return rewardCache.get(id);
 }
 
-/**
- * Fetch all rewards with caching
- */
 export async function getAllRewards(forceRefresh = false): Promise<Reward[]> {
     const now = Date.now();
 
@@ -149,31 +120,27 @@ export async function getAllRewards(forceRefresh = false): Promise<Reward[]> {
         return allRewardsSorted;
     }
 
-    const { data, error } = await withTimeout(
-        supabase
-            .from("rewards")
-            .select("*")
-            .eq("is_enabled", true)
-            .order("coin_cost", { ascending: true }),
+    const result = await withTimeout(
+        databases.listDocuments<Reward>(DB_ID, COLLECTIONS.rewards, [
+            Query.equal('is_enabled', true),
+            Query.orderAsc('coin_cost'),
+        ]),
         REWARDS_QUERY_TIMEOUT_MS,
         "Rewards query"
     );
 
-    if (error) throw error;
-
-    // Map to Reward type and populate caches
     rewardCache.clear();
-    allRewardsSorted = (data || []).map((row) => {
+    allRewardsSorted = (result.documents || []).map((row) => {
         const reward: Reward = {
-            id: row.id,
+            id: row.$id,
             name: row.name,
             description: row.description || "",
             coin_cost: row.coin_cost,
             category: row.category as Reward["category"],
             image_url: row.image_url,
-            stock_count: row.stock_count,
+            stock_count: row.stock_count || -1,
             is_popular: row.is_popular || false,
-            is_enabled: row.is_enabled,
+            is_enabled: row.is_enabled ?? true,
         };
         rewardCache.set(reward.id, reward);
         return reward;
@@ -183,104 +150,70 @@ export async function getAllRewards(forceRefresh = false): Promise<Reward[]> {
     return allRewardsSorted;
 }
 
-/**
- * Admin/staff: Fetch all rewards (including disabled) for management UI.
- * This intentionally does NOT touch the public/customer reward caches.
- */
 export async function getAllRewardsForAdmin(): Promise<Reward[]> {
-    const { data, error } = await withTimeout(
-        supabase
-            .from("rewards")
-            .select("*")
-            .order("coin_cost", { ascending: true }),
+    const result = await withTimeout(
+        databases.listDocuments<Reward>(DB_ID, COLLECTIONS.rewards, [
+            Query.orderAsc('coin_cost'),
+        ]),
         REWARDS_QUERY_TIMEOUT_MS,
         "Rewards admin query"
     );
 
-    if (error) throw error;
-
-    return (data || []).map((row) => ({
-        id: row.id,
+    return (result.documents || []).map((row) => ({
+        id: row.$id,
         name: row.name,
         description: row.description || "",
         coin_cost: row.coin_cost,
         category: row.category as Reward["category"],
         image_url: row.image_url,
-        stock_count: row.stock_count,
+        stock_count: row.stock_count || -1,
         is_popular: row.is_popular || false,
-        is_enabled: row.is_enabled,
+        is_enabled: row.is_enabled ?? true,
     }));
 }
 
-/**
- * Get rewards by category - uses pre-sorted array
- */
 export function getRewardsByCategory(category: Reward["category"]): Reward[] {
     return allRewardsSorted.filter((r) => r.category === category);
 }
 
-/**
- * Get popular rewards
- */
 export function getPopularRewards(): Reward[] {
     return allRewardsSorted.filter((r) => r.is_popular);
 }
 
-/**
- * Invalidate cache
- */
 export function invalidateRewardsCache(): void {
     rewardCache.clear();
     allRewardsSorted = [];
     cacheTimestamp = 0;
 }
 
-/**
- * Save or update a reward
- */
 export async function saveReward(reward: Partial<Reward>): Promise<Reward> {
-    const { data, error } = await supabase
-        .from("rewards")
-        .upsert({
-            id: reward.id || undefined,
-            name: reward.name,
-            description: reward.description,
-            category: reward.category,
-            coin_cost: reward.coin_cost,
-            stock_count: reward.stock_count,
-            is_popular: reward.is_popular,
-            is_enabled: reward.is_enabled,
-        })
-        .select()
-        .single();
+    const data = {
+        name: reward.name,
+        description: reward.description,
+        category: reward.category,
+        coin_cost: reward.coin_cost,
+        stock_count: reward.stock_count ?? -1,
+        is_popular: reward.is_popular ?? false,
+        is_enabled: reward.is_enabled ?? true,
+    };
 
-    if (error) throw error;
+    let result: Reward;
+    if (reward.id) {
+        result = await databases.updateDocument(DB_ID, COLLECTIONS.rewards, reward.id, data);
+    } else {
+        result = await databases.createDocument(DB_ID, COLLECTIONS.rewards, 'unique()', data);
+    }
+
     invalidateRewardsCache();
-    return data as Reward;
+    return { ...reward, id: result.$id } as Reward;
 }
 
-/**
- * Delete a reward
- */
 export async function deleteReward(id: string): Promise<void> {
-    const { error } = await supabase
-        .from("rewards")
-        .delete()
-        .eq("id", id);
-
-    if (error) throw error;
+    await databases.deleteDocument(DB_ID, COLLECTIONS.rewards, id);
     invalidateRewardsCache();
 }
 
-/**
- * Toggle reward status
- */
 export async function toggleRewardStatus(id: string, enabled: boolean): Promise<void> {
-    const { error } = await supabase
-        .from("rewards")
-        .update({ is_enabled: enabled })
-        .eq("id", id);
-
-    if (error) throw error;
+    await databases.updateDocument(DB_ID, COLLECTIONS.rewards, id, { is_enabled: enabled });
     invalidateRewardsCache();
 }

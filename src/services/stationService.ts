@@ -1,9 +1,14 @@
 /**
- * Station Service
+ * Station Service - Appwrite
  * Optimized station management with O(1) lookups using Map data structure
  */
 
-import { supabase } from "@/integrations/supabase/client";
+import { databases } from "@/integrations/appwrite/client";
+import { APPWRITE_CONFIG, Station } from "@/integrations/appwrite/types";
+import { Query } from "appwrite";
+
+const COLLECTIONS = APPWRITE_CONFIG.COLLECTIONS;
+const DB_ID = APPWRITE_CONFIG.DATABASE_ID;
 
 export interface Station {
     id: string;
@@ -17,15 +22,10 @@ export interface Station {
     device_id?: string;
 }
 
-// In-memory cache using Map for O(1) lookups
 const stationCache = new Map<string, Station>();
 let cacheTimestamp: number = 0;
-const CACHE_TTL = 30000; // 30 seconds
+const CACHE_TTL = 30000;
 
-/**
- * Binary search to find available time slots
- * Time complexity: O(log n)
- */
 export function findAvailableSlot(
     bookedSlots: { start: number; end: number }[],
     duration: number,
@@ -34,12 +34,10 @@ export function findAvailableSlot(
 ): number | null {
     const sortedSlots = [...bookedSlots].sort((a, b) => a.start - b.start);
 
-    // Check before first slot
     if (sortedSlots.length === 0 || sortedSlots[0].start - dayStart >= duration) {
         return dayStart;
     }
 
-    // Binary search for gap between slots
     for (let i = 0; i < sortedSlots.length - 1; i++) {
         const gap = sortedSlots[i + 1].start - sortedSlots[i].end;
         if (gap >= duration) {
@@ -47,7 +45,6 @@ export function findAvailableSlot(
         }
     }
 
-    // Check after last slot
     const lastSlot = sortedSlots[sortedSlots.length - 1];
     if (dayEnd - lastSlot.end >= duration) {
         return lastSlot.end;
@@ -56,16 +53,10 @@ export function findAvailableSlot(
     return null;
 }
 
-/**
- * Get station by ID with O(1) cache lookup
- */
 export function getStationById(id: string): Station | undefined {
     return stationCache.get(id);
 }
 
-/**
- * Get all stations with caching
- */
 export async function getAllStations(forceRefresh = false): Promise<Station[]> {
     const now = Date.now();
 
@@ -73,25 +64,21 @@ export async function getAllStations(forceRefresh = false): Promise<Station[]> {
         return Array.from(stationCache.values());
     }
 
-    const { data, error } = await supabase
-        .from("stations")
-        .select("*")
-        .order("station_type")
-        .order("station_number");
+    const result = await databases.listDocuments<Station>(DB_ID, COLLECTIONS.stations, [
+        Query.orderAsc('station_type'),
+        Query.orderAsc('station_number'),
+    ]);
 
-    if (error) throw error;
-
-    // Clear and repopulate cache
     stationCache.clear();
-    const stations: Station[] = (data || []).map((row) => ({
-        id: row.id,
+    const stations: Station[] = (result.documents || []).map((row) => ({
+        id: row.$id,
         name: row.name,
         station_number: row.station_number,
-        station_type: row.station_type,
-        status: row.status as Station["status"],
+        station_type: row.station_type || 'PC',
+        status: row.status || 'offline',
         current_session_id: row.current_session_id,
-        hourly_rate: Number(row.hourly_rate),
-        is_available: row.is_available,
+        hourly_rate: Number(row.hourly_rate) || 60,
+        is_available: row.is_available ?? true,
         device_id: row.device_id,
     }));
 
@@ -101,9 +88,6 @@ export async function getAllStations(forceRefresh = false): Promise<Station[]> {
     return stations;
 }
 
-/**
- * Update station status optimistically
- */
 export function updateStationInCache(id: string, updates: Partial<Station>): void {
     const existing = stationCache.get(id);
     if (existing) {
@@ -111,9 +95,6 @@ export function updateStationInCache(id: string, updates: Partial<Station>): voi
     }
 }
 
-/**
- * Filter stations by status
- */
 export function filterStationsByStatus(
     status: Station["status"]
 ): Station[] {
@@ -126,9 +107,6 @@ export function filterStationsByStatus(
     return result;
 }
 
-/**
- * Get available station count
- */
 export function getAvailableCount(): number {
     let count = 0;
     for (const station of stationCache.values()) {
@@ -139,10 +117,23 @@ export function getAvailableCount(): number {
     return count;
 }
 
-/**
- * Invalidate cache
- */
 export function invalidateStationCache(): void {
     stationCache.clear();
     cacheTimestamp = 0;
+}
+
+export async function updateStation(stationId: string, updates: Partial<Station>): Promise<void> {
+    await databases.updateDocument(DB_ID, COLLECTIONS.stations, stationId, updates);
+    invalidateStationCache();
+}
+
+export async function createStation(data: Omit<Station, 'id'>): Promise<Station> {
+    const result = await databases.createDocument(DB_ID, COLLECTIONS.stations, 'unique()', data);
+    invalidateStationCache();
+    return { ...data, id: result.$id };
+}
+
+export async function deleteStation(stationId: string): Promise<void> {
+    await databases.deleteDocument(DB_ID, COLLECTIONS.stations, stationId);
+    invalidateStationCache();
 }

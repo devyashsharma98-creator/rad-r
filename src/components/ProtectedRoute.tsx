@@ -1,11 +1,14 @@
 /**
- * ProtectedRoute Component
+ * ProtectedRoute Component - Appwrite
  * Handles auth checks at the router level to prevent flash of unauthorized content
  */
 
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { authService } from "@/integrations/appwrite/authService";
+import { databases } from "@/integrations/appwrite/client";
+import { APPWRITE_CONFIG } from "@/integrations/appwrite/types";
+import { Query } from "appwrite";
 import { Loader2 } from "lucide-react";
 
 interface ProtectedRouteProps {
@@ -23,9 +26,9 @@ const ProtectedRoute = ({ children, requireAdmin = false }: ProtectedRouteProps)
     let isMounted = true;
 
     const checkAuth = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const user = await authService.getCurrentUser();
 
-      if (!session?.user) {
+      if (!user) {
         if (isMounted) {
           setIsAuthenticated(false);
           setLoading(false);
@@ -36,13 +39,13 @@ const ProtectedRoute = ({ children, requireAdmin = false }: ProtectedRouteProps)
       if (isMounted) setIsAuthenticated(true);
 
       if (requireAdmin) {
-        const { data: roles } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", session.user.id);
+        const rolesResult = await databases.listDocuments(APPWRITE_CONFIG.DATABASE_ID, APPWRITE_CONFIG.COLLECTIONS.user_roles, [
+          Query.equal('user_id', user.$id),
+        ]);
 
-        const isStaffOrAdmin = roles?.some(
-          (r) => r.role === "admin" || r.role === "staff"
+        const roles = rolesResult.documents || [];
+        const isStaffOrAdmin = roles.some(
+          (r: any) => r.role === "admin" || r.role === "staff"
         );
 
         if (isMounted) {
@@ -58,23 +61,6 @@ const ProtectedRoute = ({ children, requireAdmin = false }: ProtectedRouteProps)
     };
 
     checkAuth();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        if (!session?.user) {
-          if (isMounted) {
-            setIsAuthenticated(false);
-            setHasAccess(false);
-            setLoading(false);
-          }
-        }
-      }
-    );
-
-    return () => {
-      isMounted = false;
-      subscription.unsubscribe();
-    };
   }, [requireAdmin]);
 
   if (loading) {
