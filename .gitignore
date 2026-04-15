@@ -14,10 +14,11 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# Local env files (keep .env.example)
+# Local env files (keep .env.example and .env.*.example)
 .env
 .env.*
 !.env.example
+!.env.appwrite.example
 
 # Vercel
 .vercel/
