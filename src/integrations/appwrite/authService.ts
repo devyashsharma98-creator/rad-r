@@ -15,7 +15,13 @@ class AuthService {
   }
 
   async signUp(email: string, password: string, userId?: string) {
-    return await account.create(userId || 'unique()', email, password);
+    try {
+      const user = await account.create(userId || 'unique()', email, password);
+      return user;
+    } catch (error) {
+      console.error('SignUp error:', error);
+      throw error;
+    }
   }
 
   async signOut() {
