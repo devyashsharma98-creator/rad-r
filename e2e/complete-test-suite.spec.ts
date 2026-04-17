@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = process.env.PLAYWRIGHT_TEST_BASE_URL || 'https://rad-room-planner.vercel.app';
+const BASE_URL = process.env.PLAYWRIGHT_TEST_BASE_URL || 'https://www.radroom.in';
 
 test.describe('🎮 RAD ROOM - Complete Functionality Test Suite', () => {
   
@@ -158,3 +158,4 @@ test.describe('🎮 RAD ROOM - Complete Functionality Test Suite', () => {
     console.log(`✅ Dashboard load time: ${dashLoadTime}ms`);
   });
 });
+

@@ -31,6 +31,18 @@ export const APPWRITE_CONFIG = {
     staff: import.meta.env.VITE_APPWRITE_TEAM_STAFF || "staff",
     customers: import.meta.env.VITE_APPWRITE_TEAM_CUSTOMERS || "customers",
   },
+
+  BUCKETS: {
+    profile_avatars: import.meta.env.VITE_APPWRITE_BUCKET_PROFILE_AVATARS || "profile_avatars",
+  },
+
+  TOPICS: {
+    radroom_updates: import.meta.env.VITE_APPWRITE_TOPIC_UPDATES || "radroom_updates",
+  },
+
+  FUNCTIONS: {
+    radroom_ops: import.meta.env.VITE_APPWRITE_FUNCTION_RADROOM_OPS || "radroom_ops",
+  },
 } as const;
 
 export interface AppwriteDocument {

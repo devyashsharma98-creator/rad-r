@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { buildPublicUrl } from "@/lib/public-url";
 import {
   listActivePreLaunchChallenges,
   listUserChallenges,
@@ -135,12 +136,13 @@ export default function Challenges() {
 
     switch (challenge.type) {
       case "share": {
-        const shareText = `Join RAD ROOM Gaming Cafe! Pre-register now for 100 bonus coins! https://rad-room-planner.vercel.app/pre-register?ref=${userEntry.referral_code}`;
+        const referralUrl = buildPublicUrl(`/pre-register?ref=${userEntry.referral_code}`);
+        const shareText = `Join RAD ROOM Gaming Cafe! Pre-register now for 100 bonus coins! ${referralUrl}`;
         if (navigator.share) {
           await navigator.share({
             title: "RAD ROOM Gaming Cafe",
             text: shareText,
-            url: `https://rad-room-planner.vercel.app/pre-register?ref=${userEntry.referral_code}`,
+            url: referralUrl,
           });
         } else {
           await navigator.clipboard.writeText(shareText);

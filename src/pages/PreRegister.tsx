@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
+import { buildPublicUrl } from "@/lib/public-url";
 import { cn } from "@/lib/utils";
 import {
   createPreRegistration,
@@ -189,7 +190,7 @@ export default function PreRegister() {
 
   const referralLink = useMemo(() => {
     if (!registration) return "";
-    return `https://rad-room-planner.vercel.app/pre-register?ref=${registration.referral_code}`;
+    return buildPublicUrl(`/pre-register?ref=${registration.referral_code}`);
   }, [registration]);
 
   const copyReferralLink = async () => {

@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { buildPublicUrl } from "@/lib/public-url";
 import { getLaunchSettings, getPreRegistrationCount, listTopReferrers } from "@/services";
 
 interface WaitlistEntry {
@@ -181,9 +182,7 @@ export default function Waitlist() {
                           className="w-full"
                           variant="outline"
                           onClick={async () => {
-                            await navigator.clipboard.writeText(
-                              `https://rad-room-planner.vercel.app/pre-register?ref=${userEntry.referral_code}`
-                            );
+                            await navigator.clipboard.writeText(buildPublicUrl(`/pre-register?ref=${userEntry.referral_code}`));
                             toast({ title: "Copied!", description: "Referral link copied." });
                           }}
                         >

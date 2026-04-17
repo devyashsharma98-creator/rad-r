@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
  * Verifies customer-admin flow synchronization on live site
  */
 
-const BASE_URL = 'https://rad-room-planner.vercel.app';
+const BASE_URL = 'https://www.radroom.in';
 
 // Test accounts
 const CUSTOMER_EMAIL = 'demo@customer.arcade';
@@ -393,3 +393,4 @@ test.describe('⚡ Performance & Error Tests', () => {
     console.log('✅ No critical JavaScript errors');
   });
 });
+

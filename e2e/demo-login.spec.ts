@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = process.env.PLAYWRIGHT_TEST_BASE_URL || 'https://rad-room-planner.vercel.app';
+const BASE_URL = process.env.PLAYWRIGHT_TEST_BASE_URL || 'https://www.radroom.in';
 
 test.describe('Demo Login Tests', () => {
   test('Demo Player button creates account and logs in', async ({ page }) => {
@@ -88,3 +88,4 @@ test.describe('Demo Login Tests', () => {
     }
   });
 });
+

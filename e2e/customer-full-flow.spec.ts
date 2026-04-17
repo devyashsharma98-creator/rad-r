@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = process.env.PLAYWRIGHT_TEST_BASE_URL || 'https://rad-room-planner.vercel.app';
+const BASE_URL = process.env.PLAYWRIGHT_TEST_BASE_URL || 'https://www.radroom.in';
 
 async function loginAsCustomer(page) {
   await page.goto(`${BASE_URL}/login`);
@@ -190,3 +190,4 @@ test.describe('Customer Full Functionality', () => {
     }
   });
 });
+

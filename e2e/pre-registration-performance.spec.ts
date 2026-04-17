@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = 'https://rad-room-planner.vercel.app';
+const BASE_URL = 'https://www.radroom.in';
 
 test.describe('🚀 Pre-Registration Performance Test', () => {
   
@@ -75,3 +75,4 @@ test.describe('🚀 Pre-Registration Performance Test', () => {
     console.log('✅ Duplicate email check is fast!');
   });
 });
+

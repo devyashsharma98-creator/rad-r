@@ -13,12 +13,13 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Users, Copy, Share2, Check, Gift, Trophy, ArrowRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { buildPublicUrl } from "@/lib/public-url";
 
 const Referrals = () => {
     const { toast } = useToast();
     const [copied, setCopied] = useState(false);
     const referralCode = "DEVYASH-8892"; // Mock code
-    const referralLink = `https://rad-room.com/signup?ref=${referralCode}`;
+    const referralLink = buildPublicUrl(`/pre-register?ref=${referralCode}`);
 
     const copyToClipboard = () => {
         navigator.clipboard.writeText(referralLink);

@@ -19,17 +19,44 @@ function buildReferralCode() {
   return `RAD-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 }
 
+function isMissingCollectionError(error: unknown, collectionId: string): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+
+  return (
+    error.message.includes(`Collection with the requested ID "${collectionId}" could not be found`) ||
+    error.message.includes(`Collection with the requested ID '${collectionId}' could not be found`)
+  );
+}
+
 export async function getLaunchSettings(): Promise<Record<string, string>> {
-  const result = await databases.listDocuments<LaunchConfigEntry>(DB_ID, COLLECTIONS.launch_config);
-  return (result.documents || []).reduce<Record<string, string>>((acc, entry) => {
-    acc[entry.key] = entry.value;
-    return acc;
-  }, {});
+  try {
+    const result = await databases.listDocuments<LaunchConfigEntry>(DB_ID, COLLECTIONS.launch_config);
+    return (result.documents || []).reduce<Record<string, string>>((acc, entry) => {
+      acc[entry.key] = entry.value;
+      return acc;
+    }, {});
+  } catch (error) {
+    if (isMissingCollectionError(error, COLLECTIONS.launch_config)) {
+      return {};
+    }
+
+    throw error;
+  }
 }
 
 export async function getPreRegistrationCount(): Promise<number> {
-  const result = await databases.listDocuments(DB_ID, COLLECTIONS.pre_registrations, [Query.limit(1)]);
-  return result.total;
+  try {
+    const result = await databases.listDocuments(DB_ID, COLLECTIONS.pre_registrations, [Query.limit(1)]);
+    return result.total;
+  } catch (error) {
+    if (isMissingCollectionError(error, COLLECTIONS.pre_registrations)) {
+      return 0;
+    }
+
+    throw error;
+  }
 }
 
 export async function findPreRegistrationByEmail(email: string): Promise<PreRegistration | null> {
@@ -103,18 +130,34 @@ export async function listTopReferrers(limit = 10): Promise<PreRegistration[]> {
 }
 
 export async function listActivePreLaunchChallenges(): Promise<PreLaunchChallenge[]> {
-  const result = await databases.listDocuments<PreLaunchChallenge>(DB_ID, COLLECTIONS.pre_launch_challenges, [
-    Query.equal("is_active", true),
-    Query.orderAsc("sort_order"),
-  ]);
-  return result.documents || [];
+  try {
+    const result = await databases.listDocuments<PreLaunchChallenge>(DB_ID, COLLECTIONS.pre_launch_challenges, [
+      Query.equal("is_active", true),
+      Query.orderAsc("sort_order"),
+    ]);
+    return result.documents || [];
+  } catch (error) {
+    if (isMissingCollectionError(error, COLLECTIONS.pre_launch_challenges)) {
+      return [];
+    }
+
+    throw error;
+  }
 }
 
 export async function listUserChallenges(userId: string): Promise<UserChallenge[]> {
-  const result = await databases.listDocuments<UserChallenge>(DB_ID, COLLECTIONS.user_challenges, [
-    Query.equal("user_id", userId),
-  ]);
-  return result.documents || [];
+  try {
+    const result = await databases.listDocuments<UserChallenge>(DB_ID, COLLECTIONS.user_challenges, [
+      Query.equal("user_id", userId),
+    ]);
+    return result.documents || [];
+  } catch (error) {
+    if (isMissingCollectionError(error, COLLECTIONS.user_challenges)) {
+      return [];
+    }
+
+    throw error;
+  }
 }
 
 export async function upsertUserChallenge(input: {

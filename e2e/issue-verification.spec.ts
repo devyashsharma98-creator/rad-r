@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = 'https://rad-room-planner.vercel.app';
+const BASE_URL = 'https://www.radroom.in';
 
 test.describe('Issue Verification Tests', () => {
   test('Customer logout button is visible', async ({ page }) => {
@@ -45,3 +45,4 @@ test.describe('Issue Verification Tests', () => {
     await page.screenshot({ path: 'test-results/admin-access-working.png' });
   });
 });
+

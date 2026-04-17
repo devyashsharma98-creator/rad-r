@@ -113,3 +113,14 @@ export {
     subscribeToEventList,
     upsertUserChallenge,
 } from "./publicLaunchService";
+
+// Storage
+export {
+    getProfileAvatarUrl,
+    replaceProfileAvatar,
+} from "./storageService";
+
+// Functions
+export {
+    executeRadroomOps,
+} from "./functionsService";

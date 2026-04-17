@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import NotificationCenter from "@/components/customer/NotificationCenter";
 import { RadMark } from "@/components/branding/RadMark";
+import { ProfileAvatar } from "@/components/shared/ProfileAvatar";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -282,9 +283,11 @@ const CustomerLayout = () => {
           {profile && (
             <div className="p-4 border-b border-sidebar-border">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-lg">
-                  GP
-                </div>
+                <ProfileAvatar
+                  avatar={profile.avatar_url}
+                  name={profile.display_name || profile.username || "Player"}
+                  className="w-10 h-10 rounded-full bg-primary/10 text-sm"
+                />
                 <div className="flex-1 min-w-0">
                   <div className="font-medium truncate">{profile.display_name || profile.username}</div>
                   <div className="text-sm text-muted-foreground capitalize">{profile.tier} Tier</div>

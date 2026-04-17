@@ -272,6 +272,85 @@ Cafe configuration settings.
 
 ---
 
+## Additional Collections
+
+Create these collections as part of the Appwrite migration for the public launch and payments flows.
+
+### launch_config
+| Attribute | Type | Required | Description |
+|-----------|------|----------|-------------|
+| key | string | Yes | Config key |
+| value | string | Yes | Config value |
+| description | string | No | Admin-facing description |
+| data_type | string | No | string, boolean, integer, datetime |
+| updated_by | string | No | Admin user ID |
+| updated_at | datetime | No | Last update timestamp |
+
+### coin_purchases
+| Attribute | Type | Required | Description |
+|-----------|------|----------|-------------|
+| user_id | string | Yes | Auth user ID |
+| amount | integer | Yes | Paid amount |
+| coins_to_add | integer | Yes | Coins to credit |
+| payment_method | string | Yes | UPI, cash, card, etc. |
+| payment_reference | string | No | External payment reference |
+| status | string | Yes | pending, approved, rejected |
+| approved_by | string | No | Admin user ID |
+| approved_at | datetime | No | Approval timestamp |
+| rejection_reason | string | No | Rejection note |
+| created_at | datetime | No | Auto-generated |
+| updated_at | datetime | No | Auto-generated |
+
+### event_subscribers
+| Attribute | Type | Required | Description |
+|-----------|------|----------|-------------|
+| email | string | Yes | Subscriber email |
+| event_name | string | Yes | Event or campaign name |
+| source | string | No | Signup source |
+| created_at | datetime | No | Auto-generated |
+
+## Storage
+
+### profile_avatars bucket
+- ID: `profile_avatars`
+- File security: enabled
+- Allowed extensions: `jpg`, `jpeg`, `png`, `webp`, `gif`
+- Max size: `5 MB`
+- Suggested bucket permissions:
+  - `read("any")`
+  - `create("users")`
+  - `update("users")`
+  - `delete("users")`
+
+The frontend profile editor uploads avatar images to this bucket and stores the resulting Appwrite file view URL in `profiles.avatar_url`.
+
+## Functions
+
+### radroom_ops
+- Runtime: `node-22`
+- Entrypoint: `src/main.js`
+- Build command: `npm install`
+- Events:
+  - `databases.arcade_os.collections.pre_registrations.documents.*.create`
+  - `databases.arcade_os.collections.event_subscribers.documents.*.create`
+  - `databases.arcade_os.collections.coin_purchases.documents.*.create`
+- Scopes:
+  - `messages.write`
+  - `topics.read`
+
+This function creates Appwrite Messaging email jobs for operational notifications. If your project does not yet have a messaging provider or actual targets/subscribers configured, it returns a graceful fallback instead of breaking the user flow.
+
+## Messaging
+
+### radroom_updates topic
+- Topic ID: `radroom_updates`
+- Name: `RAD ROOM Updates`
+- Subscribe permissions: `any`
+
+This topic is the Appwrite Messaging destination used by `radroom_ops`. Actual outbound delivery still requires an enabled email provider and real targets/subscribers in Appwrite Messaging.
+
+---
+
 ## Quick Setup Script (Optional)
 
 You can also use the Appwrite CLI to create collections programmatically. After installing Appwrite CLI:
@@ -296,7 +375,11 @@ appwrite databases create-string-attribute --collectionId profiles --key user_id
 1. Create all collections in Appwrite Console
 2. Add all attributes as specified above
 3. Set appropriate permissions for each collection
-4. Update `.env.local` with your Appwrite credentials
-5. Test the application
+4. Create the `profile_avatars` storage bucket
+5. Create the `radroom_updates` messaging topic
+6. Deploy the `radroom_ops` function
+7. Configure an Appwrite Messaging email provider if you need outbound emails
+8. Update `.env.local` with your Appwrite credentials
+9. Test the application
 
 For real-time subscriptions, you'll also need to enable real-time for relevant collections in Appwrite Console.

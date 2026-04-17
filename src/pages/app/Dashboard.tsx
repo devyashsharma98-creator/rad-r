@@ -11,6 +11,7 @@ import StreakBanner from "@/components/customer/StreakBanner";
 import QuickActions from "@/components/customer/QuickActions";
 import { BuyCoinsDialog } from "@/components/customer/BuyCoinsDialog";
 import { EditProfileDialog } from "@/components/customer/EditProfileDialog";
+import { ProfileAvatar } from "@/components/shared/ProfileAvatar";
 import { useStreak } from "@/hooks/useStreak";
 import type { Profile } from "@/services";
 
@@ -52,7 +53,7 @@ const Dashboard = () => {
   const [localAvatar, setLocalAvatar] = useState<string | null>(null);
 
   const displayName = localDisplayName ?? profile?.display_name ?? profile?.username ?? "Player";
-  const avatar = localAvatar ?? profile?.avatar_url ?? "🎮";
+  const avatar = localAvatar ?? profile?.avatar_url ?? null;
 
   const isLoading = isLoadingProfile || !profile;
   const tier = (profile?.tier ?? "bronze") as Tier;
@@ -125,9 +126,11 @@ const Dashboard = () => {
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="relative group">
-                <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-3xl">
-                  {avatar}
-                </div>
+                <ProfileAvatar
+                  avatar={avatar}
+                  name={displayName}
+                  className="w-16 h-16 rounded-2xl bg-primary/10 text-2xl"
+                />
                 <button
                   onClick={() => setEditProfileOpen(true)}
                   className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
