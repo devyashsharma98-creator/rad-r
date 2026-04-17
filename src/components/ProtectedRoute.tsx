@@ -6,10 +6,8 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { authService } from "@/integrations/appwrite/authService";
-import { databases } from "@/integrations/appwrite/client";
-import { APPWRITE_CONFIG } from "@/integrations/appwrite/types";
-import { Query } from "appwrite";
 import { Loader2 } from "lucide-react";
+import { getUserRoles } from "@/services";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -39,13 +37,9 @@ const ProtectedRoute = ({ children, requireAdmin = false }: ProtectedRouteProps)
       if (isMounted) setIsAuthenticated(true);
 
       if (requireAdmin) {
-        const rolesResult = await databases.listDocuments(APPWRITE_CONFIG.DATABASE_ID, APPWRITE_CONFIG.COLLECTIONS.user_roles, [
-          Query.equal('user_id', user.$id),
-        ]);
-
-        const roles = rolesResult.documents || [];
+        const roles = await getUserRoles(user.$id);
         const isStaffOrAdmin = roles.some(
-          (r: any) => r.role === "admin" || r.role === "staff"
+          (role) => role.role === "admin" || role.role === "staff"
         );
 
         if (isMounted) {

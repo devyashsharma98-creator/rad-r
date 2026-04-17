@@ -218,7 +218,7 @@ const AdminUsers = () => {
               
               return (
                 <div
-                  key={user.id}
+                  key={user.$id}
                   className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-xl bg-red-950/30"
                 >
                   {/* Avatar & Info */}

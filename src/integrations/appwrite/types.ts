@@ -1,53 +1,54 @@
-// Appwrite Collection IDs - These need to be configured in Appwrite Console
-// Replace these with your actual collection IDs after creating them
-
 export const APPWRITE_CONFIG = {
-  DATABASE_ID: 'arcade_os',
-  
-  // Collection IDs - Fill in after creating collections in Appwrite
+  DATABASE_ID: (import.meta.env.VITE_APPWRITE_DATABASE_ID || "arcade_os").trim(),
+
   COLLECTIONS: {
-    profiles: import.meta.env.VITE_APPWRITE_COLLECTION_PROFILES || 'profiles',
-    user_roles: import.meta.env.VITE_APPWRITE_COLLECTION_USER_ROLES || 'user_roles',
-    stations: import.meta.env.VITE_APPWRITE_COLLECTION_STATIONS || 'stations',
-    devices: import.meta.env.VITE_APPWRITE_COLLECTION_DEVICES || 'devices',
-    sessions: import.meta.env.VITE_APPWRITE_COLLECTION_SESSIONS || 'sessions',
-    rewards: import.meta.env.VITE_APPWRITE_COLLECTION_REWARDS || 'rewards',
-    redemptions: import.meta.env.VITE_APPWRITE_COLLECTION_REDEMPTIONS || 'redemptions',
-    achievements: import.meta.env.VITE_APPWRITE_COLLECTION_ACHIEVEMENTS || 'achievements',
-    user_achievements: import.meta.env.VITE_APPWRITE_COLLECTION_USER_ACHIEVEMENTS || 'user_achievements',
-    transactions: import.meta.env.VITE_APPWRITE_COLLECTION_TRANSACTIONS || 'transactions',
-    bills: import.meta.env.VITE_APPWRITE_COLLECTION_BILLS || 'bills',
-    daily_missions: import.meta.env.VITE_APPWRITE_COLLECTION_DAILY_MISSIONS || 'daily_missions',
-    user_missions: import.meta.env.VITE_APPWRITE_COLLECTION_USER_MISSIONS || 'user_missions',
-    bookings: import.meta.env.VITE_APPWRITE_COLLECTION_BOOKINGS || 'bookings',
-    cafe_settings: import.meta.env.VITE_APPWRITE_COLLECTION_CAFE_SETTINGS || 'cafe_settings',
-    pre_registrations: import.meta.env.VITE_APPWRITE_COLLECTION_PRE_REGISTRATIONS || 'pre_registrations',
-    user_challenges: import.meta.env.VITE_APPWRITE_COLLECTION_USER_CHALLENGES || 'user_challenges',
-    pre_launch_challenges: import.meta.env.VITE_APPWRITE_COLLECTION_PRE_LAUNCH_CHALLENGES || 'pre_launch_challenges',
-    social_shares: import.meta.env.VITE_APPWRITE_COLLECTION_SOCIAL_SHARES || 'social_shares',
+    profiles: import.meta.env.VITE_APPWRITE_COLLECTION_PROFILES || "profiles",
+    user_roles: import.meta.env.VITE_APPWRITE_COLLECTION_USER_ROLES || "user_roles",
+    stations: import.meta.env.VITE_APPWRITE_COLLECTION_STATIONS || "stations",
+    devices: import.meta.env.VITE_APPWRITE_COLLECTION_DEVICES || "devices",
+    sessions: import.meta.env.VITE_APPWRITE_COLLECTION_SESSIONS || "sessions",
+    rewards: import.meta.env.VITE_APPWRITE_COLLECTION_REWARDS || "rewards",
+    redemptions: import.meta.env.VITE_APPWRITE_COLLECTION_REDEMPTIONS || "redemptions",
+    achievements: import.meta.env.VITE_APPWRITE_COLLECTION_ACHIEVEMENTS || "achievements",
+    user_achievements: import.meta.env.VITE_APPWRITE_COLLECTION_USER_ACHIEVEMENTS || "user_achievements",
+    transactions: import.meta.env.VITE_APPWRITE_COLLECTION_TRANSACTIONS || "transactions",
+    bills: import.meta.env.VITE_APPWRITE_COLLECTION_BILLS || "bills",
+    daily_missions: import.meta.env.VITE_APPWRITE_COLLECTION_DAILY_MISSIONS || "daily_missions",
+    user_missions: import.meta.env.VITE_APPWRITE_COLLECTION_USER_MISSIONS || "user_missions",
+    bookings: import.meta.env.VITE_APPWRITE_COLLECTION_BOOKINGS || "bookings",
+    cafe_settings: import.meta.env.VITE_APPWRITE_COLLECTION_CAFE_SETTINGS || "cafe_settings",
+    pre_registrations: import.meta.env.VITE_APPWRITE_COLLECTION_PRE_REGISTRATIONS || "pre_registrations",
+    user_challenges: import.meta.env.VITE_APPWRITE_COLLECTION_USER_CHALLENGES || "user_challenges",
+    pre_launch_challenges: import.meta.env.VITE_APPWRITE_COLLECTION_PRE_LAUNCH_CHALLENGES || "pre_launch_challenges",
+    social_shares: import.meta.env.VITE_APPWRITE_COLLECTION_SOCIAL_SHARES || "social_shares",
+    launch_config: import.meta.env.VITE_APPWRITE_COLLECTION_LAUNCH_CONFIG || "launch_config",
+    coin_purchases: import.meta.env.VITE_APPWRITE_COLLECTION_COIN_PURCHASES || "coin_purchases",
+    event_subscribers: import.meta.env.VITE_APPWRITE_COLLECTION_EVENT_SUBSCRIBERS || "event_subscribers",
   },
 
-  // Team IDs for roles
   TEAMS: {
-    admins: import.meta.env.VITE_APPWRITE_TEAM_ADMINS || 'admins',
-    staff: import.meta.env.VITE_APPWRITE_TEAM_STAFF || 'staff',
-    customers: import.meta.env.VITE_APPWRITE_TEAM_CUSTOMERS || 'customers',
-  }
-};
+    admins: import.meta.env.VITE_APPWRITE_TEAM_ADMINS || "admins",
+    staff: import.meta.env.VITE_APPWRITE_TEAM_STAFF || "staff",
+    customers: import.meta.env.VITE_APPWRITE_TEAM_CUSTOMERS || "customers",
+  },
+} as const;
 
-// Enum types that map to Supabase enums
-export type AppRole = 'admin' | 'staff' | 'customer';
-export type TierLevel = 'bronze' | 'silver' | 'gold' | 'diamond';
-export type SessionStatus = 'running' | 'paused' | 'completed';
-export type StationStatus = 'online' | 'offline' | 'maintenance';
-export type DeviceStatus = 'online' | 'offline' | 'pairing';
-export type RedemptionStatus = 'pending' | 'approved' | 'rejected' | 'fulfilled';
-export type PaymentStatus = 'pending' | 'paid' | 'cancelled';
-export type TransactionType = 'earn' | 'spend' | 'bonus' | 'adjustment';
+export interface AppwriteDocument {
+  $id: string;
+  $createdAt?: string;
+  $updatedAt?: string;
+}
 
-// TypeScript interfaces matching Supabase types
-export interface Profile {
-  id: string;
+export type AppRole = "admin" | "staff" | "customer";
+export type TierLevel = "bronze" | "silver" | "gold" | "diamond";
+export type SessionStatus = "running" | "paused" | "completed";
+export type StationStatus = "online" | "offline" | "maintenance";
+export type DeviceStatus = "online" | "offline" | "pairing";
+export type RedemptionStatus = "pending" | "approved" | "rejected" | "fulfilled";
+export type PaymentStatus = "pending" | "paid" | "cancelled";
+export type TransactionType = "earn" | "spend" | "bonus" | "adjustment";
+
+export interface Profile extends AppwriteDocument {
   user_id: string;
   username: string | null;
   display_name: string | null;
@@ -60,15 +61,13 @@ export interface Profile {
   updated_at: string | null;
 }
 
-export interface UserRole {
-  id: string;
+export interface UserRole extends AppwriteDocument {
   user_id: string;
   role: AppRole;
   created_at: string | null;
 }
 
-export interface Station {
-  id: string;
+export interface Station extends AppwriteDocument {
   name: string;
   station_number: number;
   station_type: string | null;
@@ -81,8 +80,7 @@ export interface Station {
   updated_at: string | null;
 }
 
-export interface Device {
-  id: string;
+export interface Device extends AppwriteDocument {
   device_code: string;
   device_name: string | null;
   station_id: string | null;
@@ -95,8 +93,7 @@ export interface Device {
   updated_at: string | null;
 }
 
-export interface Session {
-  id: string;
+export interface Session extends AppwriteDocument {
   user_id: string;
   station_id: string;
   status: SessionStatus | null;
@@ -111,8 +108,7 @@ export interface Session {
   updated_at: string | null;
 }
 
-export interface Reward {
-  id: string;
+export interface Reward extends AppwriteDocument {
   name: string;
   description: string | null;
   category: string | null;
@@ -125,8 +121,7 @@ export interface Reward {
   updated_at: string | null;
 }
 
-export interface Redemption {
-  id: string;
+export interface Redemption extends AppwriteDocument {
   user_id: string;
   reward_id: string;
   status: RedemptionStatus | null;
@@ -138,8 +133,7 @@ export interface Redemption {
   updated_at: string | null;
 }
 
-export interface Achievement {
-  id: string;
+export interface Achievement extends AppwriteDocument {
   name: string;
   description: string | null;
   icon_name: string | null;
@@ -152,8 +146,7 @@ export interface Achievement {
   created_at: string | null;
 }
 
-export interface UserAchievement {
-  id: string;
+export interface UserAchievement extends AppwriteDocument {
   user_id: string;
   achievement_id: string;
   progress: number | null;
@@ -161,8 +154,7 @@ export interface UserAchievement {
   created_at: string | null;
 }
 
-export interface Transaction {
-  id: string;
+export interface Transaction extends AppwriteDocument {
   user_id: string;
   type: TransactionType;
   amount: number;
@@ -174,8 +166,7 @@ export interface Transaction {
   created_at: string | null;
 }
 
-export interface Bill {
-  id: string;
+export interface Bill extends AppwriteDocument {
   user_id: string;
   session_id: string | null;
   amount: number;
@@ -185,8 +176,7 @@ export interface Bill {
   created_at: string | null;
 }
 
-export interface DailyMission {
-  id: string;
+export interface DailyMission extends AppwriteDocument {
   name: string;
   description: string | null;
   requirement_type: string;
@@ -197,8 +187,7 @@ export interface DailyMission {
   created_at: string | null;
 }
 
-export interface UserMission {
-  id: string;
+export interface UserMission extends AppwriteDocument {
   user_id: string;
   mission_id: string;
   progress: number | null;
@@ -207,8 +196,7 @@ export interface UserMission {
   created_at: string | null;
 }
 
-export interface Booking {
-  id: string;
+export interface Booking extends AppwriteDocument {
   user_id: string | null;
   station_id: string | null;
   station_type: string | null;
@@ -222,8 +210,7 @@ export interface Booking {
   created_at: string | null;
 }
 
-export interface CafeSettings {
-  id: string;
+export interface CafeSettings extends AppwriteDocument {
   cafe_name: string | null;
   logo_url: string | null;
   contact_phone: string | null;
@@ -239,4 +226,95 @@ export interface CafeSettings {
   grace_period_minutes: number | null;
   allow_overtime: boolean | null;
   updated_at: string | null;
+}
+
+export interface CoinPurchase extends AppwriteDocument {
+  user_id: string;
+  amount: number;
+  coins_to_add: number;
+  payment_method: string;
+  payment_reference: string | null;
+  status: "pending" | "approved" | "rejected";
+  approved_by: string | null;
+  approved_at: string | null;
+  rejection_reason: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface LaunchConfigEntry extends AppwriteDocument {
+  key: string;
+  value: string;
+  description: string | null;
+  data_type: string | null;
+  updated_by: string | null;
+  updated_at: string | null;
+}
+
+export interface PreRegistration extends AppwriteDocument {
+  email: string;
+  name: string;
+  phone: string | null;
+  position: number;
+  referral_code: string;
+  referral_count: number | null;
+  referred_by: string | null;
+  bonus_coins: number | null;
+  social_shares: number | null;
+  challenge_count: number | null;
+  total_coins_earned: number | null;
+  status: string | null;
+  source: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface PreLaunchChallenge extends AppwriteDocument {
+  title: string;
+  description: string | null;
+  type: string;
+  reward_coins: number | null;
+  reward_xp: number | null;
+  difficulty: string | null;
+  requirement_type: string | null;
+  requirement_count: number | null;
+  icon_name: string | null;
+  is_active: boolean | null;
+  sort_order: number | null;
+}
+
+export interface UserChallenge extends AppwriteDocument {
+  user_id: string;
+  challenge_id: string;
+  completed: boolean | null;
+  progress: number | null;
+  target: number;
+  completed_at: string | null;
+  reward_claimed: boolean | null;
+  reward_claimed_at: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface SocialShare extends AppwriteDocument {
+  user_id: string;
+  platform: string;
+  shared_url: string;
+  referrer_code: string | null;
+  conversions: number | null;
+  clicked: boolean | null;
+  clicked_at: string | null;
+  created_at: string | null;
+}
+
+export interface EventSubscriber extends AppwriteDocument {
+  email: string;
+  event_name: string;
+  source: string | null;
+  created_at: string | null;
+}
+
+export interface AdminUser extends Profile {
+  roles: UserRole[];
+  redemption_count: number;
 }

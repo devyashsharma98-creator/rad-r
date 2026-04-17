@@ -7,11 +7,9 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Mail, Lock, User, Loader2, ChevronLeft } from "lucide-react";
 import { authService } from "@/integrations/appwrite/authService";
-import { databases } from "@/integrations/appwrite/client";
-import { APPWRITE_CONFIG } from "@/integrations/appwrite/types";
-import { Query } from "appwrite";
 import { useToast } from "@/hooks/use-toast";
 import { RadMark } from "@/components/branding/RadMark";
+import { createProfile, getUserRoles } from "@/services";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -32,19 +30,15 @@ const Login = () => {
     setIsLoading(true);
 
     try {
-      const { user } = await authService.signIn(loginEmail, loginPassword);
+      const session = await authService.signIn(loginEmail, loginPassword);
       
-      const userId = user?.$id;
+      const userId = session?.userId;
       let destination = "/app/dashboard";
 
       if (userId) {
-        const rolesResult = await databases.listDocuments(APPWRITE_CONFIG.DATABASE_ID, APPWRITE_CONFIG.COLLECTIONS.user_roles, [
-          Query.equal('user_id', userId),
-        ]);
-
-        const roles = rolesResult.documents || [];
+        const roles = await getUserRoles(userId);
         const isAdminOrStaff = roles.some(
-          (roleRow: any) => roleRow.role === "admin" || roleRow.role === "staff"
+          (roleRow) => roleRow.role === "admin" || roleRow.role === "staff"
         );
         if (isAdminOrStaff) {
           destination = "/admin/overview";
@@ -76,17 +70,14 @@ const Login = () => {
     setIsLoading(true);
 
     try {
-      const { user } = await authService.signUp(signupEmail, signupPassword);
+      const { user } = await authService.signUp(signupEmail, signupPassword, signupUsername);
 
       if (user) {
-        await databases.createDocument(APPWRITE_CONFIG.DATABASE_ID, APPWRITE_CONFIG.COLLECTIONS.profiles, 'unique()', {
-          user_id: user.$id,
+        await createProfile(user.$id, {
           username: signupUsername,
           display_name: signupUsername,
           coin_balance: 50,
-          tier: 'bronze',
-          total_xp: 0,
-          total_playtime_minutes: 0,
+          tier: "bronze",
         });
       }
 

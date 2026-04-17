@@ -64,7 +64,7 @@ export async function updateProfile(
     const profile = await getProfileByUserId(userId);
     if (!profile) throw new Error('Profile not found');
 
-    await databases.updateDocument(DB_ID, COLLECTIONS.profiles, profile.id, updates);
+    await databases.updateDocument(DB_ID, COLLECTIONS.profiles, profile.$id, updates);
 }
 
 /**
@@ -80,7 +80,7 @@ export async function adjustCoins(
 
     const newBalance = Math.max(0, (profile.coin_balance || 0) + amount);
 
-    await databases.updateDocument(DB_ID, COLLECTIONS.profiles, profile.id, { coin_balance: newBalance });
+    await databases.updateDocument(DB_ID, COLLECTIONS.profiles, profile.$id, { coin_balance: newBalance });
 
     await databases.createDocument(DB_ID, COLLECTIONS.transactions, 'unique()', {
         user_id: userId,

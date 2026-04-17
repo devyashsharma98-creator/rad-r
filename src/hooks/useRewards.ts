@@ -8,11 +8,11 @@ import { useMemo } from "react";
 import {
     getAllRewards,
     getAffordableRewards,
-    getRewardsByCategory,
     invalidateRewardsCache,
+    saveReward,
     type Reward,
 } from "@/services";
-import { supabase } from "@/integrations/supabase/client";
+import { redeemReward } from "@/services/redemptionService";
 
 const REWARDS_QUERY_KEY = ["rewards"];
 
@@ -85,18 +85,11 @@ export function useRedeemReward() {
             rewardId: string;
             userId: string;
         }) => {
-            const { data, error } = await supabase
-                .from("redemptions")
-                .insert({
-                    reward_id: rewardId,
-                    user_id: userId,
-                    status: "pending",
-                })
-                .select()
-                .single();
-
-            if (error) throw error;
-            return data;
+            const result = await redeemReward(rewardId, userId);
+            if (result.success === false) {
+                throw new Error(result.error);
+            }
+            return result;
         },
 
         onSuccess: () => {
@@ -114,26 +107,7 @@ export function useUpsertReward() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async (reward: Partial<Reward> & { id?: string }) => {
-            const { data, error } = await supabase
-                .from("rewards")
-                .upsert({
-                    id: reward.id,
-                    name: reward.name,
-                    description: reward.description,
-                    coin_cost: reward.coin_cost,
-                    category: reward.category,
-                    image_url: reward.image_url,
-                    stock_count: reward.stock_count,
-                    is_popular: reward.is_popular,
-                    is_enabled: reward.is_enabled ?? true,
-                })
-                .select()
-                .single();
-
-            if (error) throw error;
-            return data;
-        },
+        mutationFn: async (reward: Partial<Reward> & { id?: string }) => saveReward(reward),
 
         onSuccess: () => {
             invalidateRewardsCache();

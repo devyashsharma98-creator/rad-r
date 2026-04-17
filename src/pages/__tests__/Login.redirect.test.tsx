@@ -1,14 +1,14 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import Login from "../Login";
 
-const mockNavigate = vi.fn();
-const mockToast = vi.fn();
-const mockSignInWithPassword = vi.fn();
-const mockEq = vi.fn();
-const mockSelect = vi.fn(() => ({ eq: mockEq }));
-const mockFrom = vi.fn(() => ({ select: mockSelect }));
+const { mockNavigate, mockToast, mockSignIn, mockGetUserRoles } = vi.hoisted(() => ({
+  mockNavigate: vi.fn(),
+  mockToast: vi.fn(),
+  mockSignIn: vi.fn(),
+  mockGetUserRoles: vi.fn(),
+}));
 
 vi.mock("react-router-dom", async () => {
   const actual = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
@@ -22,13 +22,16 @@ vi.mock("@/hooks/use-toast", () => ({
   useToast: () => ({ toast: mockToast }),
 }));
 
-vi.mock("@/integrations/supabase/client", () => ({
-  supabase: {
-    auth: {
-      signInWithPassword: mockSignInWithPassword,
-    },
-    from: mockFrom,
+vi.mock("@/integrations/appwrite/authService", () => ({
+  authService: {
+    signIn: mockSignIn,
+    signUp: vi.fn(),
   },
+}));
+
+vi.mock("@/services", () => ({
+  getUserRoles: mockGetUserRoles,
+  createProfile: vi.fn(),
 }));
 
 describe("Login role-based redirect", () => {
@@ -37,14 +40,8 @@ describe("Login role-based redirect", () => {
   });
 
   it("redirects admin users to /admin/overview after login", async () => {
-    mockSignInWithPassword.mockResolvedValue({
-      data: { user: { id: "owner-user-id" } },
-      error: null,
-    });
-    mockEq.mockResolvedValue({
-      data: [{ role: "admin" }],
-      error: null,
-    });
+    mockSignIn.mockResolvedValue({ userId: "owner-user-id" });
+    mockGetUserRoles.mockResolvedValue([{ role: "admin" }]);
 
     render(
       <MemoryRouter>
@@ -66,14 +63,8 @@ describe("Login role-based redirect", () => {
   });
 
   it("redirects non-admin users to /app/dashboard after login", async () => {
-    mockSignInWithPassword.mockResolvedValue({
-      data: { user: { id: "customer-user-id" } },
-      error: null,
-    });
-    mockEq.mockResolvedValue({
-      data: [{ role: "customer" }],
-      error: null,
-    });
+    mockSignIn.mockResolvedValue({ userId: "customer-user-id" });
+    mockGetUserRoles.mockResolvedValue([{ role: "customer" }]);
 
     render(
       <MemoryRouter>

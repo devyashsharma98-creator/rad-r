@@ -9,50 +9,27 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
-import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import {
+  approveCoinPurchase,
   getAllStations,
-  subscribeToSessions,
   getPendingRedemptions,
   getPendingBills,
   getTodayRevenue,
   getAllProfiles,
+  listPendingCoinPurchases,
+  listUpcomingBookings,
+  subscribeToBookings,
+  subscribeToCoinPurchases,
+  subscribeToSessions,
   type Station,
   type Session,
   type Redemption,
   type Bill,
-  type Profile
+  type PendingCoinPurchase,
+  type UpcomingBooking
 } from "@/services";
-
-type Booking = {
-  id: string;
-  user_id: string;
-  station_type: string;
-  player_count: number;
-  booking_date: string;
-  start_time: string;
-  status: string;
-  created_at: string;
-  profiles?: {
-    display_name?: string;
-    username?: string;
-  };
-};
-
-type CoinPurchase = {
-  id: string;
-  user_id: string;
-  amount: number;
-  coins_to_add: number;
-  payment_method: string;
-  status: string;
-  created_at: string;
-  profiles?: {
-    display_name?: string;
-    username?: string;
-  };
-};
+import { authService } from "@/integrations/appwrite/authService";
 
 const AdminOverview = () => {
   const { toast } = useToast();
@@ -61,8 +38,8 @@ const AdminOverview = () => {
   const [activeSessions, setActiveSessions] = useState<Session[]>([]);
   const [pendingRedemptions, setPendingRedemptions] = useState<Redemption[]>([]);
   const [pendingBills, setPendingBills] = useState<Bill[]>([]);
-  const [upcomingBookings, setUpcomingBookings] = useState<Booking[]>([]);
-  const [pendingPurchases, setPendingPurchases] = useState<CoinPurchase[]>([]);
+  const [upcomingBookings, setUpcomingBookings] = useState<UpcomingBooking[]>([]);
+  const [pendingPurchases, setPendingPurchases] = useState<PendingCoinPurchase[]>([]);
   const [totalUsers, setTotalUsers] = useState(0);
   const [todayRevenue, setTodayRevenue] = useState(0);
   const [approvingPurchase, setApprovingPurchase] = useState<string | null>(null);
@@ -88,71 +65,20 @@ const AdminOverview = () => {
     { hour: "10pm", pc: 8, ps: 4 },
   ];
 
-  const fetchUpcomingBookings = async () => {
-    const today = new Date().toISOString().split('T')[0];
-    const { data, error } = await supabase
-      .from("bookings")
-      .select(`
-        *,
-        profiles (
-          display_name,
-          username
-        )
-      `)
-      .gte("booking_date", today)
-      .eq("status", "pending")
-      .order("booking_date", { ascending: true })
-      .order("start_time", { ascending: true })
-      .limit(10);
-
-    if (error) {
-      console.error("Error fetching bookings:", error);
-      return [];
-    }
-    return data || [];
-  };
-
-  const fetchPendingPurchases = async () => {
-    const { data, error } = await supabase
-      .from("coin_purchases")
-      .select(`
-        *,
-        profiles (
-          display_name,
-          username
-        )
-      `)
-      .eq("status", "pending")
-      .order("created_at", { ascending: true })
-      .limit(10);
-
-    if (error) {
-      console.error("Error fetching coin purchases:", error);
-      return [];
-    }
-    return data || [];
-  };
-
   const handleApprovePurchase = async (purchaseId: string) => {
     setApprovingPurchase(purchaseId);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const user = await authService.getCurrentUser();
       if (!user) throw new Error("Not authenticated");
 
-      const { error } = await supabase.rpc("approve_coin_purchase", {
-        purchase_id: purchaseId,
-        approver_id: user.id,
-      });
-
-      if (error) throw error;
+      await approveCoinPurchase(purchaseId, user.$id);
 
       toast({
-        title: "Purchase Approved! 🎉",
+        title: "Purchase approved",
         description: "Coins have been added to user's account.",
       });
 
-      // Refresh data
-      fetchData();
+      void fetchData();
     } catch (error) {
       console.error("Error approving purchase:", error);
       toast({
@@ -181,8 +107,8 @@ const AdminOverview = () => {
         getPendingBills(),
         getTodayRevenue(),
         getAllProfiles(),
-        fetchUpcomingBookings(),
-        fetchPendingPurchases()
+        listUpcomingBookings(),
+        listPendingCoinPurchases()
       ]);
 
       setStations(stationsData);
@@ -200,40 +126,20 @@ const AdminOverview = () => {
   };
 
   useEffect(() => {
-    fetchData();
+    void fetchData();
 
-    // Subscribe to Session updates (Service Layer)
     const unsubscribeSessions = subscribeToSessions(setActiveSessions);
-
-    // Set up realtime subscriptions for stations
-    const stationsChannel = supabase
-      .channel("stations-changes")
-      .on("postgres_changes", { event: "*", schema: "public", table: "stations" }, () => {
-        fetchData();
-      })
-      .subscribe();
-
-    // Set up realtime subscriptions for bookings
-    const bookingsChannel = supabase
-      .channel("bookings-changes")
-      .on("postgres_changes", { event: "*", schema: "public", table: "bookings" }, () => {
-        fetchData();
-      })
-      .subscribe();
-
-    // Set up realtime subscriptions for coin purchases
-    const purchasesChannel = supabase
-      .channel("purchases-changes")
-      .on("postgres_changes", { event: "*", schema: "public", table: "coin_purchases" }, () => {
-        fetchData();
-      })
-      .subscribe();
+    const unsubscribeBookings = subscribeToBookings(() => {
+      void fetchData();
+    });
+    const unsubscribePurchases = subscribeToCoinPurchases(() => {
+      void fetchData();
+    });
 
     return () => {
       unsubscribeSessions();
-      supabase.removeChannel(stationsChannel);
-      supabase.removeChannel(bookingsChannel);
-      supabase.removeChannel(purchasesChannel);
+      unsubscribeBookings();
+      unsubscribePurchases();
     };
   }, []);
 
@@ -252,7 +158,7 @@ const AdminOverview = () => {
     },
     { 
       label: "Today's Revenue", 
-      value: `₹${todayRevenue.toLocaleString()}`, 
+      value: `Rs. ${todayRevenue.toLocaleString()}`, 
       icon: DollarSign, 
       color: "text-primary",
       bg: "bg-primary/10",
@@ -260,7 +166,7 @@ const AdminOverview = () => {
     },
     { 
       label: "Pending Payments", 
-      value: `₹${pendingBillsTotal.toLocaleString()}`, 
+      value: `Rs. ${pendingBillsTotal.toLocaleString()}`, 
       icon: Receipt, 
       color: "text-yellow-400",
       bg: "bg-yellow-500/10",
@@ -389,7 +295,7 @@ const AdminOverview = () => {
                     </linearGradient>
                   </defs>
                   <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10, angle: -45, textAnchor: 'end' }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} tickFormatter={(value) => `₹${value/1000}k`} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} tickFormatter={(value) => `Rs. ${value / 1000}k`} />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: 'hsl(var(--card))',
@@ -397,7 +303,7 @@ const AdminOverview = () => {
                       borderRadius: '8px',
                       fontSize: '12px'
                     }}
-                    formatter={(value: number) => [`₹${value.toLocaleString()}`, 'Revenue']}
+                    formatter={(value: number) => [`Rs. ${value.toLocaleString()}`, 'Revenue']}
                   />
                   <Area
                     type="monotone"
@@ -572,11 +478,11 @@ const AdminOverview = () => {
               {upcomingBookings.map((booking) => {
                 const bookingDate = new Date(booking.booking_date);
                 const isToday = bookingDate.toDateString() === new Date().toDateString();
-                const displayName = booking.profiles?.display_name || booking.profiles?.username || "Guest";
+                const displayName = booking.profile_name || "Guest";
 
                 return (
                   <div
-                    key={booking.id}
+                    key={booking.$id}
                     className="flex items-center gap-4 p-3 rounded-lg bg-red-950/30 hover:bg-red-950/40 transition-colors"
                   >
                     <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -625,12 +531,12 @@ const AdminOverview = () => {
           ) : (
             <div className="space-y-2">
               {pendingPurchases.map((purchase) => {
-                const displayName = purchase.profiles?.display_name || purchase.profiles?.username || "Guest";
-                const isApproving = approvingPurchase === purchase.id;
+                const displayName = purchase.profile_name || "Guest";
+                const isApproving = approvingPurchase === purchase.$id;
 
                 return (
                   <div
-                    key={purchase.id}
+                    key={purchase.$id}
                     className="flex items-center gap-4 p-3 rounded-lg bg-red-950/30"
                   >
                     <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -641,7 +547,7 @@ const AdminOverview = () => {
                       <div className="text-sm text-muted-foreground flex items-center gap-2">
                         <span className="text-primary font-bold">{purchase.coins_to_add} coins</span>
                         <span>•</span>
-                        <span>₹{purchase.amount}</span>
+                        <span>Rs. {purchase.amount}</span>
                         <span>•</span>
                         <span className="text-xs capitalize">{purchase.payment_method}</span>
                       </div>
@@ -651,7 +557,7 @@ const AdminOverview = () => {
                     </div>
                     <Button
                       size="sm"
-                      onClick={() => handleApprovePurchase(purchase.id)}
+                      onClick={() => handleApprovePurchase(purchase.$id)}
                       disabled={isApproving}
                       className="neon-glow"
                     >

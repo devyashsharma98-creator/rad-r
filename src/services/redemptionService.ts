@@ -115,7 +115,7 @@ export async function redeemReward(
             status: "pending",
         });
 
-        await databases.updateDocument(DB_ID, COLLECTIONS.profiles, profile.id, { coin_balance: newBalance });
+        await databases.updateDocument(DB_ID, COLLECTIONS.profiles, profile.$id, { coin_balance: newBalance });
 
         if (freshReward.stock_count !== UNLIMITED_STOCK) {
             await databases.updateDocument(DB_ID, COLLECTIONS.rewards, rewardId, {

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
+import { Calendar, Loader2, Monitor, Users } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -11,10 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar, Users, Monitor, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
-import type { Profile } from "@/services";
+import { createBooking, type Profile } from "@/services";
 
 type OutletContext = {
   profile: Profile | null;
@@ -29,14 +28,13 @@ export const BookingDialog = ({ open, onOpenChange }: BookingDialogProps) => {
   const { profile } = useOutletContext<OutletContext>();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
-
   const [stationType, setStationType] = useState("");
   const [playerCount, setPlayerCount] = useState("1");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
 
     if (!profile || !stationType || !date || !time) {
       toast({
@@ -49,24 +47,20 @@ export const BookingDialog = ({ open, onOpenChange }: BookingDialogProps) => {
 
     setIsSubmitting(true);
     try {
-      const { error } = await supabase.from("bookings").insert({
-        user_id: profile.user_id,
-        station_type: stationType,
-        player_count: parseInt(playerCount),
-        booking_date: date,
-        start_time: time,
-        duration_minutes: 60,
-        status: "pending",
+      await createBooking({
+        userId: profile.user_id,
+        stationType,
+        playerCount: playerCount === "5+" ? 5 : parseInt(playerCount, 10),
+        bookingDate: date,
+        startTime: time,
+        durationMinutes: 60,
       });
 
-      if (error) throw error;
-
       toast({
-        title: "Booking submitted! 🎮",
+        title: "Booking submitted!",
         description: "Your booking request has been received. We'll confirm shortly.",
       });
 
-      // Reset form and close dialog
       setStationType("");
       setPlayerCount("1");
       setDate("");
@@ -97,7 +91,6 @@ export const BookingDialog = ({ open, onOpenChange }: BookingDialogProps) => {
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-          {/* Station Type */}
           <div className="space-y-2">
             <Label htmlFor="station-type" className="flex items-center gap-2 text-muted-foreground">
               <Monitor className="w-4 h-4" />
@@ -116,7 +109,6 @@ export const BookingDialog = ({ open, onOpenChange }: BookingDialogProps) => {
             </Select>
           </div>
 
-          {/* Players */}
           <div className="space-y-2">
             <Label htmlFor="players" className="flex items-center gap-2 text-muted-foreground">
               <Users className="w-4 h-4" />
@@ -136,7 +128,6 @@ export const BookingDialog = ({ open, onOpenChange }: BookingDialogProps) => {
             </Select>
           </div>
 
-          {/* Date and Time Selection */}
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Calendar className="w-4 h-4 text-primary" />
@@ -144,7 +135,6 @@ export const BookingDialog = ({ open, onOpenChange }: BookingDialogProps) => {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              {/* Date */}
               <div className="space-y-2">
                 <Label htmlFor="date" className="text-white font-medium">
                   Date *
@@ -155,12 +145,11 @@ export const BookingDialog = ({ open, onOpenChange }: BookingDialogProps) => {
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   className="bg-red-950/30 border-2 border-red-900/50 hover:border-primary/70 focus:border-primary cursor-pointer text-white h-12 transition-all font-medium [color-scheme:dark]"
-                  min={new Date().toISOString().split('T')[0]}
+                  min={new Date().toISOString().split("T")[0]}
                   required
                 />
               </div>
 
-              {/* Time */}
               <div className="space-y-2">
                 <Label htmlFor="time" className="text-white font-medium">
                   Time *
@@ -177,19 +166,13 @@ export const BookingDialog = ({ open, onOpenChange }: BookingDialogProps) => {
             </div>
           </div>
 
-          {/* Available Slots Info */}
           <div className="p-3 rounded-xl bg-red-950/50 border border-red-900/30">
             <p className="text-sm text-muted-foreground text-center">
               Prime time slots: 6:00 PM - 11:00 PM
             </p>
           </div>
 
-          {/* Submit Button */}
-          <Button
-            type="submit"
-            className="w-full neon-glow"
-            disabled={isSubmitting}
-          >
+          <Button type="submit" className="w-full neon-glow" disabled={isSubmitting}>
             {isSubmitting ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />

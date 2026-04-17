@@ -9,11 +9,9 @@ import { Coins, Lock, Flame, Coffee, Zap, Pizza, Clock, Gift, Shirt, Check, Load
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useRewards } from "@/hooks/useRewards";
-import { supabase } from "@/integrations/supabase/client";
-import type { Profile } from "@/services";
+import type { Profile } from "@/integrations/appwrite/types";
 import type { Reward } from "@/services/rewardsService";
 import { redeemReward, validateRedemption } from "@/services/redemptionService";
-import type { User } from "@supabase/supabase-js";
 
 // Icon mapping for reward categories
 const categoryIcons: Record<string, React.ElementType> = {
@@ -28,7 +26,7 @@ const getRewardIcon = (category: string): React.ElementType => {
 };
 
 const Rewards = () => {
-  const { profile, user } = useOutletContext<{ profile: Profile | null; user: User | null }>();
+  const { profile, user } = useOutletContext<{ profile: Profile | null; user: { $id: string } | null }>();
   const { toast } = useToast();
   const { data: dbRewards, isLoading: rewardsLoading, isError: rewardsError, refetch } = useRewards();
   const [selectedReward, setSelectedReward] = useState<Reward | null>(null);
@@ -64,7 +62,7 @@ const Rewards = () => {
 
     try {
       // Use the new redemption service with transaction safety
-      const result = await redeemReward(selectedReward.id, user.id);
+      const result = await redeemReward(selectedReward.id, user.$id);
 
       if (result.success === false) {
         // Handle specific error codes with user-friendly messages

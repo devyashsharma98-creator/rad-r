@@ -153,7 +153,7 @@ export const hardwareService = {
       ]);
       
       if (devices.documents?.[0]) {
-        await databases.updateDocument(DB_ID, COLLECTIONS.devices, devices.documents[0].id, {
+        await databases.updateDocument(DB_ID, COLLECTIONS.devices, devices.documents[0].$id, {
           power_state: powerState,
           last_heartbeat: new Date().toISOString(),
           status: 'online'
@@ -172,7 +172,7 @@ export const hardwareService = {
       ]);
       
       if (devices.documents?.[0]) {
-        await databases.updateDocument(DB_ID, COLLECTIONS.devices, devices.documents[0].id, { status });
+        await databases.updateDocument(DB_ID, COLLECTIONS.devices, devices.documents[0].$id, { status });
       }
     } catch (error) {
       console.error('Failed to update device status:', error);

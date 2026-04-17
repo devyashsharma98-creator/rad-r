@@ -9,6 +9,7 @@ export {
     getAllStations,
     getStationById,
     updateStationInCache,
+    updateStation,
     filterStationsByStatus,
     getAvailableCount,
     findAvailableSlot,
@@ -50,6 +51,7 @@ export {
     getProfileByUserId,
     updateProfile,
     adjustCoins,
+    createProfile,
     getAdminUsers,
     type AdminUser,
 } from "./profileService";
@@ -76,3 +78,38 @@ export {
 
 // IoT Simulation
 export { iotService, type DeviceStatus, type DeviceState } from "./iotService";
+
+// Roles and access
+export { getUserRoles, isAdmin, isStaffOrAdmin } from "./roleService";
+
+// Bookings
+export {
+    createBooking,
+    listUpcomingBookings,
+    subscribeToBookings,
+    type UpcomingBooking,
+} from "./bookingService";
+
+// Coin purchases
+export {
+    approveCoinPurchase,
+    createCoinPurchase,
+    listPendingCoinPurchases,
+    subscribeToCoinPurchases,
+    type PendingCoinPurchase,
+} from "./coinPurchaseService";
+
+// Public launch flows
+export {
+    createPreRegistration,
+    findPreRegistrationByEmail,
+    findPreRegistrationByReferralCode,
+    getLaunchSettings,
+    getPreRegistrationCount,
+    listActivePreLaunchChallenges,
+    listTopReferrers,
+    listUserChallenges,
+    recordSocialShare,
+    subscribeToEventList,
+    upsertUserChallenge,
+} from "./publicLaunchService";

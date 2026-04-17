@@ -278,7 +278,7 @@ export async function endSession(
         const newBalance = (profile?.coin_balance || 0) + coins;
 
         if (profile) {
-            await databases.updateDocument(DB_ID, COLLECTIONS.profiles, profile.id, { coin_balance: newBalance });
+            await databases.updateDocument(DB_ID, COLLECTIONS.profiles, profile.$id, { coin_balance: newBalance });
 
             await databases.createDocument(DB_ID, COLLECTIONS.transactions, 'unique()', {
                 user_id: session.user_id,

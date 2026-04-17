@@ -1,167 +1,79 @@
-# Coin Purchase Feature - Implementation Summary
+# Coin Purchase Feature
 
 ## Overview
-Complete implementation of a coin purchase system with payment options, admin approval workflow, and real-time updates.
 
-## Features
+The coin purchase flow now runs entirely on Appwrite. Customers create a pending purchase document, admins approve it from the dashboard, and both sides stay in sync through Appwrite realtime plus the shared frontend service layer.
 
-### Customer Side
-1. **Buy Coins Button** - Added to Dashboard coin balance card
-2. **Coin Package Selection** - Four packages with bonus coins:
-   - 100 coins (₹100) - No bonus
-   - 500 coins (₹450) - +50 bonus (Popular)
-   - 1000 coins (₹850) - +150 bonus
-   - 2500 coins (₹2000) - +500 bonus
+## Customer Flow
 
-3. **Payment Options**:
-   - Online Payment (UPI/Card)
-   - Counter Scanner (Pay at cafe)
+1. The customer opens `BuyCoinsDialog` from the dashboard.
+2. The UI offers four predefined packages:
+   - 100 coins for Rs. 100
+   - 500 coins for Rs. 450 plus 50 bonus
+   - 1000 coins for Rs. 850 plus 150 bonus
+   - 2500 coins for Rs. 2000 plus 500 bonus
+3. The customer confirms the "pay at the counter" flow.
+4. The frontend creates a new document in the Appwrite `coin_purchases` collection with status `pending`.
+5. The dialog subscribes to the same collection and updates automatically when staff approves the request.
 
-4. **Status Tracking**:
-   - **Selecting**: Choose coin package
-   - **Payment**: Select payment method
-   - **Pending**: Waiting for admin approval (with live status)
-   - **Approved**: Coins added to account
+## Admin Flow
 
-5. **Real-time Updates**: User automatically gets notified when purchase is approved
+1. `src/pages/admin/Overview.tsx` loads pending purchases through `listPendingCoinPurchases()`.
+2. The page subscribes to Appwrite realtime updates for the `coin_purchases` collection.
+3. When an admin clicks `Approve`, the frontend service:
+   - marks the purchase as approved
+   - updates the user's profile coin balance
+   - creates a transaction document
+4. The pending list refreshes and the customer receives the approved state without a manual reload.
 
-### Admin Side
-1. **Pending Purchases Card** - Added to Admin Overview dashboard
-2. **Purchase Details Display**:
-   - User name
-   - Coins to be added
-   - Amount paid
-   - Payment method
-   - Time of purchase
+## Files
 
-3. **One-Click Approval**:
-   - Approve button for each purchase
-   - Automatically adds coins to user account
-   - Creates transaction record
-   - Sends notification to user
+- `src/components/customer/BuyCoinsDialog.tsx`
+  - package selection, request creation, pending state, and approval listener
+- `src/pages/admin/Overview.tsx`
+  - pending purchase dashboard card and approval action
+- `src/services/coinPurchaseService.ts`
+  - Appwrite collection reads, writes, approval workflow, and realtime subscription helper
 
-4. **Real-time Updates**: Admin dashboard updates automatically when new purchases arrive
+## Appwrite Collections
 
-## Files Created/Modified
+The feature relies on these collections:
 
-### New Files
-1. `/supabase/migrations/20260215120000_add_coin_purchases.sql`
-   - Creates `coin_purchases` table
-   - Adds RLS policies
-   - Creates `approve_coin_purchase()` function
+- `coin_purchases`
+- `profiles`
+- `transactions`
 
-2. `/src/components/customer/BuyCoinsDialog.tsx`
-   - Complete buy coins flow
-   - Package selection
-   - Payment method selection
-   - Waiting screen with real-time updates
+Expected purchase document fields:
 
-### Modified Files
-1. `/src/pages/app/Dashboard.tsx`
-   - Added "Buy Coins" button to coin balance card
-   - Integrated BuyCoinsDialog component
-
-2. `/src/pages/admin/Overview.tsx`
-   - Added pending coin purchases section
-   - Added approval functionality
-   - Added real-time subscriptions
-   - Added toast notifications
-
-## Database Schema
-
-### coin_purchases Table
-```sql
-- id (UUID, primary key)
-- user_id (UUID, references auth.users)
-- amount (INTEGER) - Amount paid in ₹
-- coins_to_add (INTEGER) - Total coins including bonus
-- payment_method (TEXT) - 'online' or 'counter'
-- status (TEXT) - 'pending', 'approved', 'rejected'
-- approved_by (UUID) - Admin who approved
-- approved_at (TIMESTAMP)
-- rejection_reason (TEXT)
-- created_at (TIMESTAMP)
-- updated_at (TIMESTAMP)
+```text
+user_id
+amount
+coins_to_add
+payment_method
+payment_reference
+status
+approved_by
+approved_at
+rejection_reason
+created_at
+updated_at
 ```
 
-### RLS Policies
-- Users can view and create their own purchases
-- Staff/Admin can view and update all purchases
+## Realtime Behavior
 
-## Workflow
+- Customers listen for updates to their purchase document and close the dialog after approval.
+- Admins listen for collection-level changes so new purchases appear automatically.
+- Profile balance changes are reflected through both realtime collection updates and the local `profile:coin-balance-updated` event used by the customer layout.
 
-### Customer Flow
-1. User clicks "Buy Coins" button on dashboard
-2. Selects a coin package
-3. Chooses payment method (online or counter)
-4. Submits purchase request (status: pending)
-5. Sees waiting screen with live updates
-6. Gets notified when admin approves
-7. Coins are automatically added to balance
+## Verification
 
-### Admin Flow
-1. New purchase appears in "Pending Coin Purchases" section
-2. Admin reviews purchase details
-3. Admin clicks "Approve" button
-4. System executes:
-   - Updates purchase status to 'approved'
-   - Adds coins to user's balance
-   - Creates transaction record
-   - Sends real-time notification to user
-5. Purchase disappears from pending list
+1. Sign in as a customer and create a purchase request.
+2. Sign in as an admin in another session and approve the same request.
+3. Confirm the purchase disappears from the pending list.
+4. Confirm the customer balance increases and a transaction record is created.
 
-## Real-time Features
+## Future Work
 
-### User Side
-- Live status updates while waiting
-- Automatic notification when approved
-- Auto-close dialog after approval
-
-### Admin Side
-- New purchases appear automatically
-- Purchase count updates in real-time
-- Instant removal after approval
-
-## Testing the Feature
-
-### Prerequisites
-**IMPORTANT**: Apply the database migration first!
-
-Run this SQL in your Supabase SQL Editor:
-```
-supabase/migrations/20260215120000_add_coin_purchases.sql
-```
-
-Or use Supabase CLI:
-```bash
-supabase db push
-```
-
-### Test Steps
-1. **As Customer**:
-   - Login to dashboard
-   - Click "Buy Coins" button
-   - Select any package
-   - Choose payment method
-   - Submit purchase
-   - Wait for approval
-
-2. **As Admin**:
-   - Go to Admin Overview
-   - See purchase in "Pending Coin Purchases"
-   - Click "Approve"
-   - Verify coins added to user
-
-3. **Verify**:
-   - User gets notification
-   - User's coin balance updates
-   - Transaction appears in history
-   - Purchase no longer in pending list
-
-## Future Enhancements (Optional)
-- Payment gateway integration for online payments
-- QR code generation for counter payments
-- Purchase history page
-- Rejection workflow with reason
-- Refund functionality
-- Purchase analytics and reports
+- Add online payment gateway integration
+- Add a rejection workflow with staff notes
+- Add purchase history and reporting views

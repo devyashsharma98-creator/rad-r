@@ -7,10 +7,10 @@ Full Stack Developer with IoT, AI & ML Integration
 
 - Architecture & System Design
 - Frontend Development (React, TypeScript)
-- Backend Integration (Supabase)
+- Backend Integration (Appwrite)
 - IoT Device Integration
 - Performance Optimization
 
 ---
 
-© 2026 Devyash Labs. All rights reserved.
+Copyright 2026 Devyash Labs. All rights reserved.

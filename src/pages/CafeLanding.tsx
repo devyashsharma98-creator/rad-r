@@ -6,7 +6,7 @@ import {
   Ticket, ChevronLeft, Users, Heart, Send, CheckCircle2,
 } from "lucide-react";
 import { RadMark } from "@/components/branding/RadMark";
-import { supabase } from "@/integrations/supabase/client";
+import { subscribeToEventList } from "@/services";
 
 /* ─── Google Fonts injector ─────────────────────────────────── */
 const useGoogleFonts = () => {
@@ -153,20 +153,15 @@ export const CafeLanding = () => {
     if (!gigEmail.trim()) return;
     setGigLoading(true);
     setGigError("");
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase as any)
-      .from("event_subscribers")
-      .insert({ email: gigEmail.trim(), event_name: "DJ Gig Vol.01", source: "cafe-landing" });
-    setGigLoading(false);
-    if (error) {
-      if (error.code === "23505") {
-        setGigError("You're already on the list!");
-      } else {
-        setGigError("Something went wrong. Try again.");
-      }
-    } else {
+    try {
+      await subscribeToEventList(gigEmail.trim(), "DJ Gig Vol.01", "cafe-landing");
       setGigSuccess(true);
       setGigEmail("");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Something went wrong. Try again.";
+      setGigError(message);
+    } finally {
+      setGigLoading(false);
     }
   };
 

@@ -7,6 +7,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
     getAllStations,
     updateStationInCache,
+    updateStation,
     invalidateStationCache,
     type Station,
 } from "@/services";
@@ -48,11 +49,8 @@ export function useUpdateStation() {
             id: string;
             updates: Partial<Station>;
         }) => {
-            // Update cache immediately
             updateStationInCache(id, updates);
-
-            // Here you would call your Supabase update
-            // For now, we just return the updates
+            await updateStation(id, updates);
             return { id, ...updates };
         },
 

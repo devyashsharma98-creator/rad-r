@@ -11,7 +11,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import client from "@/integrations/appwrite/client";
+import { APPWRITE_CONFIG } from "@/integrations/appwrite/types";
 import {
   iotService,
   startSession,
@@ -62,24 +63,21 @@ const AdminStations = () => {
   }, [toast]);
 
   useEffect(() => {
-    fetchData();
+    void fetchData();
     
-    // Subscribe to Session updates (Service Layer)
     const unsubscribeSessions = subscribeToSessions(setActiveSessions);
-
-    // Subscribe to IoT updates
     const unsubscribeIot = iotService.subscribe(setDeviceStates);
-
-    // Subscribe to Database updates for stations
-    const channel = supabase
-      .channel("admin-stations-v2")
-      .on("postgres_changes", { event: "*", schema: "public", table: "stations" }, () => fetchData())
-      .subscribe();
+    const unsubscribeStations = client.subscribe(
+      `databases.${APPWRITE_CONFIG.DATABASE_ID}.collections.${APPWRITE_CONFIG.COLLECTIONS.stations}.documents`,
+      () => {
+        void fetchData();
+      }
+    );
 
     return () => {
       unsubscribeSessions();
       unsubscribeIot();
-      supabase.removeChannel(channel);
+      unsubscribeStations();
     };
   }, [fetchData]);
 

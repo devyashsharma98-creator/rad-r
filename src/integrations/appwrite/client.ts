@@ -1,4 +1,4 @@
-import { Client, Account, Databases, Storage, Teams } from 'appwrite';
+import { Client, Account, Databases, ID, Storage, Teams } from 'appwrite';
 
 const APPWRITE_ENDPOINT = (import.meta.env.VITE_APPWRITE_ENDPOINT || 'https://cloud.appwrite.io/v1').trim();
 const APPWRITE_PROJECT_ID = (import.meta.env.VITE_APPWRITE_PROJECT_ID || '').trim();
@@ -15,5 +15,6 @@ export const account = new Account(client);
 export const databases = new Databases(client);
 export const storage = new Storage(client);
 export const teams = new Teams(client);
+export { ID };
 
 export default client;
