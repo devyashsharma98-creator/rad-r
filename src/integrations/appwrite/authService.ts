@@ -31,20 +31,63 @@ class AuthService {
   }
 
   async signIn(email: string, password: string) {
-    const session = await account.createEmailPasswordSession({ email, password });
-    this.notifyAuthChanged();
-    return session;
+    try {
+      // @ts-ignore
+      const session = await account.createEmailPasswordSession({ email, password });
+      this.notifyAuthChanged();
+      return session;
+    } catch (error: any) {
+      if (error?.message?.includes('prohibited') || error?.message?.includes('session is active')) {
+        try { await account.deleteSession('current'); } catch { /* ignore */ }
+        // @ts-ignore
+        const session = await account.createEmailPasswordSession({ email, password });
+        this.notifyAuthChanged();
+        return session;
+      }
+      throw error;
+    }
   }
 
   async signUp(email: string, password: string, name?: string, userId?: string) {
     try {
-      const user = await account.create({
-        userId: userId || ID.unique(),
-        email,
-        password,
-        name,
-      });
-      const session = await account.createEmailPasswordSession({ email, password });
+      let user;
+      try {
+        // @ts-ignore
+        user = await account.create({
+          userId: userId || ID.unique(),
+          email,
+          password,
+          name,
+        });
+      } catch (err: any) {
+        if (err?.message?.includes('prohibited') || err?.message?.includes('session is active')) {
+          try { await account.deleteSession('current'); } catch { /* ignore */ }
+          // @ts-ignore
+          user = await account.create({
+            userId: userId || ID.unique(),
+            email,
+            password,
+            name,
+          });
+        } else {
+          throw err;
+        }
+      }
+
+      let session;
+      try {
+        // @ts-ignore
+        session = await account.createEmailPasswordSession({ email, password });
+      } catch (err: any) {
+        if (err?.message?.includes('prohibited') || err?.message?.includes('session is active')) {
+          try { await account.deleteSession('current'); } catch { /* ignore */ }
+          // @ts-ignore
+          session = await account.createEmailPasswordSession({ email, password });
+        } else {
+          throw err;
+        }
+      }
+
       this.notifyAuthChanged();
       return { user, session };
     } catch (error) {
