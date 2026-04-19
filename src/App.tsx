@@ -1,4 +1,5 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
+import { client } from "@/integrations/appwrite/client";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -70,8 +71,15 @@ const LoadingFallback = () => (
   </div>
 );
 
-const App = () => (
-  <ThemeProvider>
+const App = () => {
+  useEffect(() => {
+    // Ping to verify Appwrite setup per instructions
+    // @ts-ignore
+    if(typeof client.ping === 'function') client.ping();
+  }, []);
+
+  return (
+    <ThemeProvider>
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
@@ -122,7 +130,8 @@ const App = () => (
         </TooltipProvider>
       </QueryClientProvider>
     </ErrorBoundary>
-  </ThemeProvider>
-);
+    </ThemeProvider>
+  );
+};
 
 export default App;

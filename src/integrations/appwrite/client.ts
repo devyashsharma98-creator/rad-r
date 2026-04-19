@@ -1,11 +1,7 @@
 import { Client, Account, Databases, Functions, ID, Permission, Role, Storage, Teams } from 'appwrite';
 
-const APPWRITE_ENDPOINT = (import.meta.env.VITE_APPWRITE_ENDPOINT || 'https://cloud.appwrite.io/v1').trim();
-const APPWRITE_PROJECT_ID = (import.meta.env.VITE_APPWRITE_PROJECT_ID || '').trim();
-
-if (!APPWRITE_ENDPOINT || !APPWRITE_PROJECT_ID) {
-  throw new Error('Missing Appwrite env vars. Set VITE_APPWRITE_ENDPOINT and VITE_APPWRITE_PROJECT_ID.');
-}
+const APPWRITE_ENDPOINT = "https://fra.cloud.appwrite.io/v1";
+const APPWRITE_PROJECT_ID = "69df9d600023dd2d718e";
 
 export const client = new Client()
   .setEndpoint(APPWRITE_ENDPOINT)
