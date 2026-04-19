@@ -53,6 +53,7 @@ export {
     adjustCoins,
     createProfile,
     getAdminUsers,
+    getOrCreateProfile,
     type AdminUser,
 } from "./profileService";
 
