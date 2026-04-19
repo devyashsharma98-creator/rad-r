@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { authService } from "@/integrations/appwrite/authService";
 import { APPWRITE_CONFIG, type Profile } from "@/integrations/appwrite/types";
 import client from "@/integrations/appwrite/client";
-import { getProfileByUserId } from "@/services";
+import { getOrCreateProfile } from "@/services";
 
 const PROFILE_FETCH_TIMEOUT_MS = 10000;
 const PROFILE_CACHE_KEY = "cached_user_profile";
@@ -135,7 +135,7 @@ const CustomerLayout = () => {
       while (retries > 0 && isMounted) {
         try {
           const profileData = await withTimeout(
-            getProfileByUserId(currentUser.$id),
+            getOrCreateProfile(),
             PROFILE_FETCH_TIMEOUT_MS,
             "Profile fetch"
           );

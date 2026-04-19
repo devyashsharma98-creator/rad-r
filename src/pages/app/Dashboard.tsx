@@ -55,7 +55,7 @@ const Dashboard = () => {
   const displayName = localDisplayName ?? profile?.display_name ?? profile?.username ?? "Player";
   const avatar = localAvatar ?? profile?.avatar_url ?? null;
 
-  const isLoading = isLoadingProfile || !profile;
+  const isLoading = isLoadingProfile;
   const tier = (profile?.tier ?? "bronze") as Tier;
   const totalXP = profile?.total_xp || 0;
   const currentTierRange = tierXP[tier] || tierXP.bronze;
