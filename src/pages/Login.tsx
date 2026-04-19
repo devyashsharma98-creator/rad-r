@@ -11,6 +11,23 @@ import { useToast } from "@/hooks/use-toast";
 import { RadMark } from "@/components/branding/RadMark";
 import { createProfile, getUserRoles } from "@/services";
 
+const getRadRoomErrorMessage = (message: string) => {
+  const msg = message.toLowerCase();
+  if (msg.includes("invalid credentials")) {
+    return "Access Denied: Invalid credentials. Check your loadout and try again! 👾";
+  }
+  if (msg.includes("password") && (msg.includes("characters") || msg.includes("between"))) {
+    return "Weak Shield: Password must be at least 8 characters to enter the Arena! 🛡️";
+  }
+  if (msg.includes("already exists")) {
+    return "Clone Detected: That email is already registered in the Arena! 👯";
+  }
+  if (msg.includes("rate limit") || msg.includes("many requests")) {
+    return "Cooldown Active: Too many attempts! Wait a bit before rushing again. ⏱️";
+  }
+  return `System Error: ${message} 🔌`;
+};
+
 const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -52,12 +69,12 @@ const Login = () => {
 
       navigate(destination);
     } catch (error) {
-      const message = error instanceof Error
+      const rawMessage = error instanceof Error
         ? error.message
         : "Please check your credentials and try again.";
       toast({
         title: "Login failed",
-        description: message,
+        description: getRadRoomErrorMessage(rawMessage),
         variant: "destructive",
       });
     } finally {
@@ -88,10 +105,10 @@ const Login = () => {
 
       navigate("/app/dashboard");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Please try again.";
+      const rawMessage = error instanceof Error ? error.message : "Please try again.";
       toast({
         title: "Signup failed",
-        description: message,
+        description: getRadRoomErrorMessage(rawMessage),
         variant: "destructive",
       });
     } finally {
