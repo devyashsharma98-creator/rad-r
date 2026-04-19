@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:dev": "vite build --mode development",
+    "appwrite:sync-schema": "node scripts/sync-appwrite-schema.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
