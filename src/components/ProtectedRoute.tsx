@@ -21,7 +21,7 @@ const ProtectedRoute = ({ children, requireAdmin = false }: ProtectedRouteProps)
   const location = useLocation();
 
   useEffect(() => {
-    let isMounted = true;
+    const isMounted = true;
 
     const checkAuth = async () => {
       const user = await authService.getCurrentUser();

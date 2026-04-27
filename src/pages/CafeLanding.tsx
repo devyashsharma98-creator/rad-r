@@ -13,11 +13,20 @@ const useGoogleFonts = () => {
   useEffect(() => {
     const id = "rad-cafe-fonts";
     if (document.getElementById(id)) return;
+    const preconnectApi = document.createElement("link");
+    preconnectApi.rel = "preconnect";
+    preconnectApi.href = "https://fonts.googleapis.com";
+    document.head.appendChild(preconnectApi);
+    const preconnectStatic = document.createElement("link");
+    preconnectStatic.rel = "preconnect";
+    preconnectStatic.href = "https://fonts.gstatic.com";
+    preconnectStatic.crossOrigin = "anonymous";
+    document.head.appendChild(preconnectStatic);
     const link = document.createElement("link");
     link.id = id;
     link.rel = "stylesheet";
     link.href =
-      "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@700&display=swap";
+      "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,500&family=DM+Sans:wght@400;500;600&family=Space+Grotesk:wght@700&display=swap";
     document.head.appendChild(link);
   }, []);
 };
@@ -357,12 +366,14 @@ export const CafeLanding = () => {
                 key={card.title}
                 onClick={() => scrollToSection(card.targetId)}
                 className="text-left rounded-2xl overflow-hidden group border border-stone-200 bg-black hover:border-red-300 hover:shadow-xl transition-all duration-300 relative min-h-[360px]"
-                style={{
-                  backgroundImage: `url('${card.photo}')`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                }}
               >
+                <img
+                  src={card.photo}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
                 <div className="absolute inset-0 bg-black/45 group-hover:bg-black/35 transition-colors" />
                 <div className="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/85 via-black/55 to-transparent">
                   <h3 className="text-2xl font-bold text-white mb-2" style={serif}>{card.title}</h3>
@@ -410,7 +421,7 @@ export const CafeLanding = () => {
                   </span>
                 )}
                 <div className="w-16 h-16 rounded-full overflow-hidden mb-4 ring-2 ring-stone-100">
-                  <img src={item.photo} alt={item.name} className="w-full h-full object-cover" />
+                  <img src={item.photo} alt={item.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 </div>
                 <h3 className="font-bold text-stone-900 text-lg mb-1" style={serif}>{item.name}</h3>
                 <p className="text-stone-400 text-sm mb-4" style={sans}>{item.desc}</p>
@@ -478,7 +489,7 @@ export const CafeLanding = () => {
             <div className="relative">
               <div className="relative rounded-3xl bg-gradient-to-br from-red-900/60 to-black border border-red-800/40 p-10 text-center shadow-[0_0_60px_rgba(220,38,38,0.2)]">
                 <div className="w-20 h-20 rounded-full mx-auto mb-6 overflow-hidden border-2 border-red-600/40 shadow-[0_0_20px_rgba(220,38,38,0.3)]">
-                  <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=200&q=80" alt="Signature Pour" className="w-full h-full object-cover" />
+                  <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=200&q=80" alt="Signature Pour" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 </div>
                 <div className="text-red-400 text-xs tracking-[0.3em] uppercase font-semibold mb-3" style={sans}>RAD ROOM Presents</div>
                 <h3 className="text-4xl font-black text-white mb-2" style={serif}>After Hours</h3>
@@ -604,6 +615,8 @@ export const CafeLanding = () => {
         <img
           src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1920&q=80"
           alt="DJ Console"
+          loading="lazy"
+          decoding="async"
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
         {/* layered dark overlays — keep left dark for text, let right show the console */}
@@ -714,8 +727,14 @@ export const CafeLanding = () => {
                 <div
                   key={i}
                   className={`rounded-2xl relative overflow-hidden group cursor-pointer bg-black border border-stone-200/40 ${collageClass}`}
-                  style={{ backgroundImage: `url(${img.photo})`, backgroundSize: "cover", backgroundPosition: "center" }}
                 >
+                  <img
+                    src={img.photo}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
                   <div className="absolute inset-0 bg-black/35 group-hover:bg-black/20 transition-colors duration-300" />
                   <div className="absolute top-4 left-4 z-10">
                     <span className="bg-white/20 backdrop-blur text-white text-[10px] font-semibold px-2.5 py-1 rounded-full" style={sans}>
@@ -750,7 +769,7 @@ export const CafeLanding = () => {
                 <p className="text-stone-600 leading-relaxed mb-6 text-lg" style={serif}>"{t.text}"</p>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <img src={t.photo} alt={t.name} className="w-11 h-11 rounded-full object-cover" />
+                    <img src={t.photo} alt={t.name} loading="lazy" decoding="async" className="w-11 h-11 rounded-full object-cover" />
                     <div>
                       <div className="font-semibold text-stone-900" style={sans}>{t.name}</div>
                       <div className="text-xs text-stone-400 flex items-center gap-1" style={sans}>

@@ -20,16 +20,22 @@ const BackgroundMusic = () => {
   const startPlaybackRef = useRef<() => void>(() => {});
   const [isOn, setIsOn] = useState(false);
 
-  useEffect(() => {
+  const ensureAudio = () => {
+    if (audioRef.current) return audioRef.current;
     const audio = new Audio(AUDIO_SRC);
     audio.loop = true;
-    audio.preload = "auto";
+    audio.preload = "none";
     audio.volume = DEFAULT_VOLUME;
     audioRef.current = audio;
+    return audio;
+  };
+
+  useEffect(() => {
     document.documentElement.style.setProperty(PULSE_VAR, "0");
     document.documentElement.style.setProperty(BEAT_VAR, "0");
 
     return () => {
+      const audio = audioRef.current;
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       desiredOnRef.current = false;
       playRequestIdRef.current += 1;
@@ -140,8 +146,7 @@ const BackgroundMusic = () => {
   };
 
   const startPlayback = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
+    const audio = ensureAudio();
     const requestId = ++playRequestIdRef.current;
     initAudioGraph();
     audioContextRef.current?.resume().catch(() => {});
@@ -160,19 +165,16 @@ const BackgroundMusic = () => {
   startPlaybackRef.current = startPlayback;
 
   const handleToggle = () => {
-    const audio = audioRef.current;
     const next = !isOn;
     desiredOnRef.current = next;
     setIsOn(next);
     pendingAutoplayRef.current = false;
 
-    if (!audio) return;
-
     if (next) {
       startPlayback();
     } else {
       playRequestIdRef.current += 1;
-      audio.pause();
+      audioRef.current?.pause();
       stopVisualizer();
     }
   };

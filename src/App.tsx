@@ -1,5 +1,4 @@
-import { Suspense, lazy, useEffect } from "react";
-import { client } from "@/integrations/appwrite/client";
+import { Suspense, lazy } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -15,9 +14,10 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 const GamingUI = () => {
   const { pathname } = useLocation();
   if (pathname === "/") return null;
+  const showMusic = pathname === "/arena" || pathname.startsWith("/app");
   return (
     <>
-      <BackgroundMusic />
+      {showMusic && <BackgroundMusic />}
       <ThemeToggle />
     </>
   );
@@ -72,12 +72,6 @@ const LoadingFallback = () => (
 );
 
 const App = () => {
-  useEffect(() => {
-    // Ping to verify Appwrite setup per instructions
-    // @ts-ignore
-    if(typeof client.ping === 'function') client.ping();
-  }, []);
-
   return (
     <ThemeProvider>
     <ErrorBoundary>
