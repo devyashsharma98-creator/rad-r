@@ -6,7 +6,7 @@ import {
   Ticket, ChevronLeft, Users, Heart, Send, CheckCircle2,
 } from "lucide-react";
 import { RadMark } from "@/components/branding/RadMark";
-import { subscribeToEventList } from "@/services";
+import { submitHomeReview, subscribeToEventList } from "@/services";
 
 /* ─── Google Fonts injector ─────────────────────────────────── */
 const useGoogleFonts = () => {
@@ -156,6 +156,14 @@ export const CafeLanding = () => {
   const [gigLoading, setGigLoading] = useState(false);
   const [gigSuccess, setGigSuccess] = useState(false);
   const [gigError, setGigError]     = useState("");
+  const [reviewName, setReviewName] = useState("");
+  const [reviewEmail, setReviewEmail] = useState("");
+  const [reviewLocation, setReviewLocation] = useState("");
+  const [reviewText, setReviewText] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [reviewSuccess, setReviewSuccess] = useState(false);
+  const [reviewError, setReviewError] = useState("");
 
   const handleGigSignup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -171,6 +179,33 @@ export const CafeLanding = () => {
       setGigError(message);
     } finally {
       setGigLoading(false);
+    }
+  };
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reviewName.trim() || !reviewEmail.trim() || !reviewText.trim()) return;
+    setReviewLoading(true);
+    setReviewError("");
+    try {
+      await submitHomeReview({
+        name: reviewName,
+        email: reviewEmail,
+        rating: reviewRating,
+        reviewText,
+        location: reviewLocation,
+      });
+      setReviewSuccess(true);
+      setReviewName("");
+      setReviewEmail("");
+      setReviewLocation("");
+      setReviewText("");
+      setReviewRating(5);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Could not save your review. Try again.";
+      setReviewError(message);
+    } finally {
+      setReviewLoading(false);
     }
   };
 
@@ -783,6 +818,124 @@ export const CafeLanding = () => {
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="mt-10 grid lg:grid-cols-[0.8fr_1.2fr] gap-6 items-start">
+            <div>
+              <p className="text-red-500 text-xs tracking-[0.25em] uppercase font-semibold mb-3" style={sans}>Add Review</p>
+              <h3 className="text-3xl md:text-4xl font-bold text-stone-900 mb-3" style={serif}>
+                Share your RAD ROOM moment.
+              </h3>
+              <p className="text-stone-500 leading-relaxed" style={sans}>
+                Tell us what worked for you. New reviews are checked before they appear publicly.
+              </p>
+            </div>
+
+            {reviewSuccess ? (
+              <div className="bg-green-50 border border-green-200 rounded-2xl p-6 flex items-start gap-4">
+                <CheckCircle2 className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold text-green-800" style={sans}>Review submitted</p>
+                  <p className="text-green-700/70 text-sm mt-1" style={sans}>Thanks. We will review it before publishing.</p>
+                  <button
+                    type="button"
+                    onClick={() => setReviewSuccess(false)}
+                    className="mt-4 text-sm font-semibold text-green-800 hover:text-green-950"
+                    style={sans}
+                  >
+                    Add another
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleReviewSubmit} className="bg-stone-50 border border-stone-100 rounded-2xl p-5 sm:p-6 space-y-4">
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="review-name" className="block text-xs font-semibold text-stone-500 mb-1" style={sans}>Name</label>
+                    <input
+                      id="review-name"
+                      required
+                      value={reviewName}
+                      onChange={(e) => setReviewName(e.target.value)}
+                      className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 outline-none focus:border-red-400"
+                      style={sans}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="review-email" className="block text-xs font-semibold text-stone-500 mb-1" style={sans}>Email</label>
+                    <input
+                      id="review-email"
+                      type="email"
+                      required
+                      value={reviewEmail}
+                      onChange={(e) => setReviewEmail(e.target.value)}
+                      className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 outline-none focus:border-red-400"
+                      style={sans}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid sm:grid-cols-[1fr_auto] gap-3 items-end">
+                  <div>
+                    <label htmlFor="review-location" className="block text-xs font-semibold text-stone-500 mb-1" style={sans}>Location</label>
+                    <input
+                      id="review-location"
+                      value={reviewLocation}
+                      onChange={(e) => setReviewLocation(e.target.value)}
+                      placeholder="Indore"
+                      className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 outline-none focus:border-red-400"
+                      style={sans}
+                    />
+                  </div>
+                  <div>
+                    <span className="block text-xs font-semibold text-stone-500 mb-1" style={sans}>Rating</span>
+                    <div className="flex gap-1">
+                      {[1, 2, 3, 4, 5].map((rating) => (
+                        <button
+                          key={rating}
+                          type="button"
+                          onClick={() => setReviewRating(rating)}
+                          aria-label={`${rating} star rating`}
+                          className="w-9 h-9 rounded-lg border border-stone-200 bg-white flex items-center justify-center hover:border-red-300"
+                        >
+                          <Star className={`w-4 h-4 ${rating <= reviewRating ? "text-red-500 fill-red-500" : "text-stone-300"}`} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="review-text" className="block text-xs font-semibold text-stone-500 mb-1" style={sans}>Review</label>
+                  <textarea
+                    id="review-text"
+                    required
+                    minLength={10}
+                    maxLength={900}
+                    value={reviewText}
+                    onChange={(e) => setReviewText(e.target.value)}
+                    className="min-h-[120px] w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 outline-none focus:border-red-400 resize-y"
+                    style={sans}
+                  />
+                </div>
+
+                {reviewError && <p className="text-red-600 text-sm" style={sans}>{reviewError}</p>}
+
+                <button
+                  type="submit"
+                  disabled={reviewLoading}
+                  className="inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 disabled:opacity-60 text-white font-bold px-6 py-3 rounded-xl transition-all duration-200"
+                  style={sans}
+                >
+                  {reviewLoading ? (
+                    <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4" />
+                  )}
+                  {reviewLoading ? "Submitting..." : "Submit Review"}
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </section>

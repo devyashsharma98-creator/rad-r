@@ -127,6 +127,17 @@ const schema = {
     { key: "clicked_at", type: "datetime" },
     { key: "created_at", type: "datetime" },
   ],
+  home_reviews: [
+    { key: "name", type: "string", size: 128 },
+    { key: "email", type: "string", size: 255 },
+    { key: "rating", type: "integer" },
+    { key: "review_text", type: "string", size: 2000 },
+    { key: "location", type: "string", size: 128 },
+    { key: "status", type: "string", size: 32 },
+    { key: "source", type: "string", size: 64 },
+    { key: "created_at", type: "datetime" },
+    { key: "updated_at", type: "datetime" },
+  ],
   survey_responses: [
     { key: "email", type: "string", size: 255 },
     { key: "coffee_preference", type: "string", size: 255 },
@@ -134,6 +145,7 @@ const schema = {
     { key: "playstation_genres", type: "string", size: 255 },
     { key: "cafe_games", type: "string", size: 255 },
     { key: "dj_interest", type: "string", size: 255 },
+    { key: "answers_json", type: "string", size: 10000 },
     { key: "source", type: "string", size: 64 },
     { key: "created_at", type: "datetime" },
   ],
@@ -158,11 +170,17 @@ const collectionPermissions = {
   launch_config: ['read("any")', 'create("users")', 'update("users")', 'delete("users")'],
   coin_purchases: ['read("users")', 'create("users")', 'update("users")', 'delete("users")'],
   event_subscribers: ['read("any")', 'create("any")', 'update("users")', 'delete("users")'],
-  survey_responses: ['read("any")', 'create("any")', 'update("users")', 'delete("users")'],
   pre_registrations: ['read("any")', 'create("any")', 'update("any")'],
   user_challenges: ['read("any")', 'create("any")', 'update("any")'],
   pre_launch_challenges: ['read("any")'],
   social_shares: ['read("any")', 'create("any")'],
+  home_reviews: ['create("any")'],
+  survey_responses: ['create("any")'],
+};
+
+const collectionNames = {
+  home_reviews: "Home Reviews",
+  survey_responses: "Survey Responses",
 };
 
 function runCli(args, { expectJson = false } = {}) {
@@ -324,30 +342,27 @@ function samePermissions(current, desired) {
   return JSON.stringify([...current].sort()) === JSON.stringify([...desired].sort());
 }
 
-function isMissingCollectionError(error, collectionId) {
-  const message = error instanceof Error ? error.message : String(error);
-  return (
-    message.includes(`Collection with the requested ID "${collectionId}" could not be found`) ||
-    message.includes(`Collection with the requested ID '${collectionId}' could not be found`)
-  );
-}
-
 function getCollection(collectionId) {
-  return runCli(
-    ["databases", "get-collection", "--database-id", DATABASE_ID, "--collection-id", collectionId, "--json"],
-    { expectJson: true }
-  );
+  try {
+    return runCli(
+      ["databases", "get-collection", "--database-id", DATABASE_ID, "--collection-id", collectionId, "--json"],
+      { expectJson: true }
+    );
+  } catch (error) {
+    if (error.message.includes("Collection with the requested ID")) {
+      return null;
+    }
+    throw error;
+  }
 }
 
-function ensureCollectionExists(collectionId) {
-  try {
-    return getCollection(collectionId);
-  } catch (error) {
-    if (!isMissingCollectionError(error, collectionId)) {
-      throw error;
-    }
+function ensureCollection(collectionId) {
+  const existing = getCollection(collectionId);
+  if (existing) {
+    return existing;
   }
 
+  const name = collectionNames[collectionId] || collectionId.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
   const desiredPermissions = collectionPermissions[collectionId] || [];
   console.log(`Creating collection ${collectionId}`);
   runCli([
@@ -358,7 +373,7 @@ function ensureCollectionExists(collectionId) {
     "--collection-id",
     collectionId,
     "--name",
-    collectionId,
+    name,
     "--document-security",
     "false",
     "--enabled",
@@ -376,7 +391,7 @@ function ensureCollectionPermissions(collectionId) {
     return;
   }
 
-  const collection = ensureCollectionExists(collectionId);
+  const collection = ensureCollection(collectionId);
 
   if (samePermissions(collection.$permissions || [], desiredPermissions)) {
     return;
@@ -433,6 +448,7 @@ async function backfillTimestamps(collectionId) {
 
 async function main() {
   for (const collectionId of Object.keys(collectionPermissions)) {
+    ensureCollection(collectionId);
     ensureCollectionPermissions(collectionId);
   }
 

@@ -116,6 +116,14 @@ export {
     upsertUserChallenge,
 } from "./publicLaunchService";
 
+// Public feedback
+export {
+    submitHomeReview,
+    submitSurveyResponse,
+    type SubmitHomeReviewInput,
+    type SubmitSurveyResponseInput,
+} from "./publicFeedbackService";
+
 // Storage
 export {
     getProfileAvatarUrl,

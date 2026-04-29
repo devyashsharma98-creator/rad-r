@@ -256,6 +256,13 @@ export async function createSurveyResponse(input: {
       playstation_genres: input.playstationGenres,
       cafe_games: input.cafeGames,
       dj_interest: input.djInterest,
+      answers_json: JSON.stringify({
+        coffee_preference: input.coffeePreference,
+        coffee_styles: input.coffeeStyles,
+        playstation_genres: input.playstationGenres,
+        cafe_games: input.cafeGames,
+        dj_interest: input.djInterest,
+      }),
       source: input.source,
       created_at: new Date().toISOString(),
     });

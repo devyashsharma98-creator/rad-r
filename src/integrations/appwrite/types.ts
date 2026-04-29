@@ -24,6 +24,7 @@ export const APPWRITE_CONFIG = {
     launch_config: import.meta.env.VITE_APPWRITE_COLLECTION_LAUNCH_CONFIG || "launch_config",
     coin_purchases: import.meta.env.VITE_APPWRITE_COLLECTION_COIN_PURCHASES || "coin_purchases",
     event_subscribers: import.meta.env.VITE_APPWRITE_COLLECTION_EVENT_SUBSCRIBERS || "event_subscribers",
+    home_reviews: import.meta.env.VITE_APPWRITE_COLLECTION_HOME_REVIEWS || "home_reviews",
     survey_responses: import.meta.env.VITE_APPWRITE_COLLECTION_SURVEY_RESPONSES || "survey_responses",
   },
 
@@ -327,6 +328,18 @@ export interface EventSubscriber extends AppwriteDocument {
   created_at: string | null;
 }
 
+export interface HomeReview extends AppwriteDocument {
+  name: string;
+  email: string;
+  rating: number;
+  review_text: string;
+  location: string | null;
+  status: "pending" | "approved" | "rejected";
+  source: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
 export interface SurveyResponse extends AppwriteDocument {
   email: string;
   coffee_preference: string | null;
@@ -334,6 +347,7 @@ export interface SurveyResponse extends AppwriteDocument {
   playstation_genres: string | null;
   cafe_games: string | null;
   dj_interest: string | null;
+  answers_json: string | null;
   source: string | null;
   created_at: string | null;
 }
