@@ -31,6 +31,7 @@ const Events = lazy(() => import("./pages/Events"));
 const PreRegister = lazy(() => import("./pages/PreRegister"));
 const Waitlist = lazy(() => import("./pages/Waitlist"));
 const Challenges = lazy(() => import("./pages/Challenges"));
+const Survey = lazy(() => import("./pages/Survey"));
 
 // Customer pages
 const CustomerLayout = lazy(() => import("./layouts/CustomerLayout"));
@@ -92,6 +93,7 @@ const App = () => {
               <Route path="/pre-register" element={<PreRegister />} />
               <Route path="/waitlist" element={<Waitlist />} />
               <Route path="/challenges" element={<Challenges />} />
+              <Route path="/survey" element={<Survey />} />
 
               {/* Customer app routes — auth handled inside CustomerLayout */}
               <Route path="/app" element={<CustomerLayout />}>

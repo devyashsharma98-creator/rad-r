@@ -440,12 +440,13 @@ export const CafeLanding = () => {
 
           <div className="relative z-10 max-w-6xl mx-auto px-6 py-24 grid md:grid-cols-2 gap-16 items-center">
             <div>
-              {/* Event badge */}
-              <div className="inline-flex items-center gap-2 bg-red-600/20 border border-red-500/40 rounded-full px-4 py-2 mb-8">
-                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                <span className="text-red-400 text-xs font-bold tracking-widest uppercase" style={sans}>Upcoming Event</span>
+              <div className="inline-flex items-center gap-2 rounded-full border border-red-500/40 bg-red-600/15 px-3 py-1 mb-8">
+                <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+                <span className="text-[11px] font-bold uppercase tracking-[0.28em] text-red-300" style={sans}>
+                  Coming Soon
+                </span>
               </div>
-
+             
               <h2 className="text-5xl md:text-6xl font-black text-white leading-tight mb-4" style={serif}>
                 Coffee<br />
                 <span className="text-red-400 italic">Rave</span><br />
@@ -455,7 +456,10 @@ export const CafeLanding = () => {
               <p className="text-white/60 text-lg leading-relaxed mb-8" style={sans}>
                 Live sets, curated energy, and late-night service built for people who stay a little longer.
               </p>
-
+               <div className="inline-flex items-center gap-2 bg-red-600/20 border border-red-500/40 rounded-full px-4 py-2 mb-8">
+                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                <span className="text-red-400 text-xs font-bold tracking-widest uppercase" style={sans}>Upcoming Event</span>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
                 {[
                   { icon: Calendar, label: "Date", val: "March 15, 2025" },
@@ -473,14 +477,7 @@ export const CafeLanding = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3">
-                <a
-                  href="#"
-                  className="inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 text-white font-bold px-7 py-4 rounded-2xl transition-all duration-200 hover:scale-105"
-                  style={sans}
-                >
-                  <Ticket className="w-4 h-4" />
-                  RSVP Now · Limited Seats
-                </a>
+             
                
               </div>
             </div>
@@ -624,12 +621,14 @@ export const CafeLanding = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30" />
 
         <div className="relative z-10 max-w-6xl mx-auto px-6 py-24 w-full">
-          <div className="max-w-xl">
+  
             {/* Badge */}
-            <div className="inline-flex items-center gap-2 bg-red-600/20 border border-red-500/40 rounded-full px-4 py-2 mb-8">
-              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-              <span className="text-red-400 text-xs font-bold tracking-widest uppercase" style={sans}>Next Gig · March 2025</span>
-            </div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-red-500/40 bg-red-600/15 px-3 py-1 mb-8">
+                <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+                <span className="text-[11px] font-bold uppercase tracking-[0.28em] text-red-300" style={sans}>
+                  Coming Soon
+                </span>
+              </div>
 
             <h2 className="text-5xl md:text-6xl font-black text-white leading-tight mb-4" style={serif}>
               The Decks<br />
@@ -642,7 +641,7 @@ export const CafeLanding = () => {
 
             {/* Event details row */}
             <div className="flex flex-wrap gap-5 mb-10 text-sm" style={sans}>
-              {[
+              {/* {[
                 { icon: Calendar, text: "March 22, 2025" },
                 { icon: Clock,    text: "8 PM – 2 AM" },
                 { icon: Music2,   text: "DJ Aryan + DJ Mira" },
@@ -651,7 +650,7 @@ export const CafeLanding = () => {
                 <span key={text} className="flex items-center gap-2 text-white/50">
                   <Icon className="w-4 h-4 text-red-500" /> {text}
                 </span>
-              ))}
+              ))} */}
             </div>
 
             {/* Email signup */}
@@ -698,7 +697,6 @@ export const CafeLanding = () => {
               No noise. Just one update when bookings open.
             </p>
           </div>
-        </div>
       </section>
       
       {/* ── CAFE GALLERY ────────────────────────────────────── */}

@@ -127,6 +127,16 @@ const schema = {
     { key: "clicked_at", type: "datetime" },
     { key: "created_at", type: "datetime" },
   ],
+  survey_responses: [
+    { key: "email", type: "string", size: 255 },
+    { key: "coffee_preference", type: "string", size: 255 },
+    { key: "coffee_styles", type: "string", size: 255 },
+    { key: "playstation_genres", type: "string", size: 255 },
+    { key: "cafe_games", type: "string", size: 255 },
+    { key: "dj_interest", type: "string", size: 255 },
+    { key: "source", type: "string", size: 64 },
+    { key: "created_at", type: "datetime" },
+  ],
 };
 
 const collectionPermissions = {
@@ -148,6 +158,7 @@ const collectionPermissions = {
   launch_config: ['read("any")', 'create("users")', 'update("users")', 'delete("users")'],
   coin_purchases: ['read("users")', 'create("users")', 'update("users")', 'delete("users")'],
   event_subscribers: ['read("any")', 'create("any")', 'update("users")', 'delete("users")'],
+  survey_responses: ['read("any")', 'create("any")', 'update("users")', 'delete("users")'],
   pre_registrations: ['read("any")', 'create("any")', 'update("any")'],
   user_challenges: ['read("any")', 'create("any")', 'update("any")'],
   pre_launch_challenges: ['read("any")'],
@@ -313,16 +324,59 @@ function samePermissions(current, desired) {
   return JSON.stringify([...current].sort()) === JSON.stringify([...desired].sort());
 }
 
+function isMissingCollectionError(error, collectionId) {
+  const message = error instanceof Error ? error.message : String(error);
+  return (
+    message.includes(`Collection with the requested ID "${collectionId}" could not be found`) ||
+    message.includes(`Collection with the requested ID '${collectionId}' could not be found`)
+  );
+}
+
+function getCollection(collectionId) {
+  return runCli(
+    ["databases", "get-collection", "--database-id", DATABASE_ID, "--collection-id", collectionId, "--json"],
+    { expectJson: true }
+  );
+}
+
+function ensureCollectionExists(collectionId) {
+  try {
+    return getCollection(collectionId);
+  } catch (error) {
+    if (!isMissingCollectionError(error, collectionId)) {
+      throw error;
+    }
+  }
+
+  const desiredPermissions = collectionPermissions[collectionId] || [];
+  console.log(`Creating collection ${collectionId}`);
+  runCli([
+    "databases",
+    "create-collection",
+    "--database-id",
+    DATABASE_ID,
+    "--collection-id",
+    collectionId,
+    "--name",
+    collectionId,
+    "--document-security",
+    "false",
+    "--enabled",
+    "true",
+    "--permissions",
+    ...desiredPermissions,
+  ]);
+
+  return getCollection(collectionId);
+}
+
 function ensureCollectionPermissions(collectionId) {
   const desiredPermissions = collectionPermissions[collectionId];
   if (!desiredPermissions) {
     return;
   }
 
-  const collection = runCli(
-    ["databases", "get-collection", "--database-id", DATABASE_ID, "--collection-id", collectionId, "--json"],
-    { expectJson: true }
-  );
+  const collection = ensureCollectionExists(collectionId);
 
   if (samePermissions(collection.$permissions || [], desiredPermissions)) {
     return;

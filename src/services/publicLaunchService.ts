@@ -6,6 +6,7 @@ import {
   type PreLaunchChallenge,
   type PreRegistration,
   type SocialShare,
+  type SurveyResponse,
   type UserChallenge,
 } from "@/integrations/appwrite/types";
 import { Query } from "appwrite";
@@ -28,6 +29,10 @@ function isMissingCollectionError(error: unknown, collectionId: string): boolean
     error.message.includes(`Collection with the requested ID "${collectionId}" could not be found`) ||
     error.message.includes(`Collection with the requested ID '${collectionId}' could not be found`)
   );
+}
+
+function isMissingAttributeError(error: unknown): boolean {
+  return error instanceof Error && error.message.includes("Attribute not found");
 }
 
 export async function getLaunchSettings(): Promise<Record<string, string>> {
@@ -232,4 +237,41 @@ export async function subscribeToEventList(email: string, eventName: string, sou
     event_name: eventName,
     source,
   });
+}
+
+export async function createSurveyResponse(input: {
+  email: string;
+  coffeePreference: string;
+  coffeeStyles: string;
+  playstationGenres: string;
+  cafeGames: string;
+  djInterest: string;
+  source: string;
+}): Promise<SurveyResponse> {
+  try {
+    return await databases.createDocument<SurveyResponse>(DB_ID, COLLECTIONS.survey_responses, ID.unique(), {
+      email: input.email.trim(),
+      coffee_preference: input.coffeePreference,
+      coffee_styles: input.coffeeStyles,
+      playstation_genres: input.playstationGenres,
+      cafe_games: input.cafeGames,
+      dj_interest: input.djInterest,
+      source: input.source,
+      created_at: new Date().toISOString(),
+    });
+  } catch (error) {
+    if (isMissingCollectionError(error, COLLECTIONS.survey_responses)) {
+      throw new Error(
+        "Survey storage is not set up yet. Create the 'survey_responses' collection in Appwrite, then run the schema sync."
+      );
+    }
+
+    if (isMissingAttributeError(error)) {
+      throw new Error(
+        "Survey storage is partially set up. Run the Appwrite schema sync so the survey response fields are created."
+      );
+    }
+
+    throw error;
+  }
 }

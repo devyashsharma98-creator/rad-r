@@ -102,6 +102,7 @@ export {
 
 // Public launch flows
 export {
+    createSurveyResponse,
     createPreRegistration,
     findPreRegistrationByEmail,
     findPreRegistrationByReferralCode,
