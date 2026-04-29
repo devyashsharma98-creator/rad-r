@@ -497,9 +497,9 @@ export const CafeLanding = () => {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
                 {[
-                  { icon: Calendar, label: "Date", val: "March 15, 2025" },
+                  { icon: Calendar, label: "Date", val: "April 30, 2026" },
                   { icon: Clock, label: "Doors Open", val: "8:00 PM onwards" },
-                  { icon: Music2, label: "DJ", val: "DJ Rishi + 2 more" },
+                  { icon: Music2, label: "DJ", val: "DJ Kabir" },
                   { icon: Users, label: "Capacity", val: "Limited · 80 seats" },
                 ].map(({ icon: Icon, label, val }) => (
                   <div key={label} className="bg-white/5 border border-white/10 rounded-xl px-4 py-3">
@@ -525,7 +525,7 @@ export const CafeLanding = () => {
                 </div>
                 <div className="text-red-400 text-xs tracking-[0.3em] uppercase font-semibold mb-3" style={sans}>RAD ROOM Presents</div>
                 <h3 className="text-4xl font-black text-white mb-2" style={serif}>After Hours</h3>
-                <p className="text-white/40 text-sm mb-6" style={sans}>Vol. 01 · March 2025</p>
+                <p className="text-white/40 text-sm mb-6" style={sans}>Vol. 01 · April 2026</p>
 
                 <div className="flex justify-center gap-3 flex-wrap">
                   {["Craft Bar", "Live DJ", "Signature Sets", "Arena Duels"].map(tag => (
@@ -536,7 +536,7 @@ export const CafeLanding = () => {
                 </div>
 
                 <div className="mt-8 pt-6 border-t border-white/10 text-white/30 text-xs" style={sans}>
-                  radroom.in · Indore, Maharashtra
+                  radroom.in · Indore, MP
                 </div>
               </div>
 
