@@ -520,8 +520,19 @@ export const CafeLanding = () => {
             {/* Poster card */}
             <div className="relative">
               <div className="relative rounded-3xl bg-gradient-to-br from-red-900/60 to-black border border-red-800/40 p-10 text-center shadow-[0_0_60px_rgba(220,38,38,0.2)]">
-                <div className="w-20 h-20 rounded-full mx-auto mb-6 overflow-hidden border-2 border-red-600/40 shadow-[0_0_20px_rgba(220,38,38,0.3)]">
-                  <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=200&q=80" alt="Signature Pour" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                <div className="relative w-28 h-28 rounded-full mx-auto mb-6 overflow-hidden border-2 border-red-500/60 bg-black shadow-[0_0_28px_rgba(220,38,38,0.45)]">
+                  <video
+                    src="/videos/coffee-rave-dj-kabir.mp4"
+                    aria-label="DJ Kabir event preview"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full object-cover scale-110 saturate-125 contrast-110"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-red-950/10 to-white/10 mix-blend-screen" />
+                  <div className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-white/10" />
                 </div>
                 <div className="text-red-400 text-xs tracking-[0.3em] uppercase font-semibold mb-3" style={sans}>RAD ROOM Presents</div>
                 <h3 className="text-4xl font-black text-white mb-2" style={serif}>After Hours</h3>
