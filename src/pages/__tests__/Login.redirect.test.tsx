@@ -3,10 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import Login from "../Login";
 
-const { mockNavigate, mockToast, mockSignIn, mockGetUserRoles } = vi.hoisted(() => ({
+const { mockNavigate, mockToast, mockSignIn, mockResetPassword, mockGetUserRoles } = vi.hoisted(() => ({
   mockNavigate: vi.fn(),
   mockToast: vi.fn(),
   mockSignIn: vi.fn(),
+  mockResetPassword: vi.fn(),
   mockGetUserRoles: vi.fn(),
 }));
 
@@ -26,6 +27,7 @@ vi.mock("@/integrations/appwrite/authService", () => ({
   authService: {
     signIn: mockSignIn,
     signUp: vi.fn(),
+    resetPassword: mockResetPassword,
   },
 }));
 
@@ -82,6 +84,30 @@ describe("Login role-based redirect", () => {
 
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith("/app/dashboard");
+    });
+  });
+
+  it("sends a password reset email from the login page", async () => {
+    mockResetPassword.mockResolvedValue({});
+
+    render(
+      <MemoryRouter>
+        <Login />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /forgot password/i }));
+    fireEvent.change(screen.getByLabelText(/recovery email/i), {
+      target: { value: "demo+customer@radroom.app" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /send reset link/i }));
+
+    await waitFor(() => {
+      expect(mockResetPassword).toHaveBeenCalledWith("demo+customer@radroom.app");
+      expect(mockToast).toHaveBeenCalledWith({
+        title: "Reset link sent",
+        description: "Check your email for the password reset link.",
+      });
     });
   });
 });

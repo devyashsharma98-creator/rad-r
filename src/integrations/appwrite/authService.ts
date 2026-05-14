@@ -111,10 +111,14 @@ class AuthService {
   }
 
   async resetPassword(email: string) {
-    return await account.createPasswordRecovery({
+    return await account.createRecovery({
       email,
       url: `${window.location.origin}/reset-password`,
     });
+  }
+
+  async completePasswordRecovery(userId: string, secret: string, password: string) {
+    return await account.updateRecovery({ userId, secret, password });
   }
 
   async updatePassword(password: string) {

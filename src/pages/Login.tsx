@@ -36,6 +36,8 @@ const Login = () => {
   // Login form state
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
+  const [showRecovery, setShowRecovery] = useState(false);
+  const [recoveryEmail, setRecoveryEmail] = useState("");
 
   // Signup form state
   const [signupEmail, setSignupEmail] = useState("");
@@ -116,6 +118,30 @@ const Login = () => {
     }
   };
 
+  const handlePasswordReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    try {
+      await authService.resetPassword(recoveryEmail);
+      toast({
+        title: "Reset link sent",
+        description: "Check your email for the password reset link.",
+      });
+      setShowRecovery(false);
+      setRecoveryEmail("");
+    } catch (error) {
+      const rawMessage = error instanceof Error ? error.message : "Please try again.";
+      toast({
+        title: "Reset failed",
+        description: getRadRoomErrorMessage(rawMessage),
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-background hero-gradient px-4">
       <div className="w-full max-w-md">
@@ -155,7 +181,48 @@ const Login = () => {
 
               {/* Login Form */}
               <TabsContent value="login">
-                <form onSubmit={handleLogin} className="space-y-3 sm:space-y-4">
+                {showRecovery ? (
+                  <form onSubmit={handlePasswordReset} className="space-y-3 sm:space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="recovery-email" className="text-sm">Recovery email</Label>
+                      <div className="relative">
+                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                        <Input
+                          id="recovery-email"
+                          name="recoveryEmail"
+                          type="email"
+                          placeholder="gamer@arcade.os"
+                          className="pl-10 py-5 text-base"
+                          autoComplete="email"
+                          value={recoveryEmail}
+                          onChange={(e) => setRecoveryEmail(e.target.value)}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <Button type="submit" className="w-full neon-glow py-5 text-base" disabled={isLoading}>
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Sending link...
+                        </>
+                      ) : (
+                        "Send reset link"
+                      )}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="w-full"
+                      onClick={() => setShowRecovery(false)}
+                      disabled={isLoading}
+                    >
+                      Back to login
+                    </Button>
+                  </form>
+                ) : (
+                  <form onSubmit={handleLogin} className="space-y-3 sm:space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="login-email" className="text-sm">Email</Label>
                     <div className="relative">
@@ -175,7 +242,20 @@ const Login = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="login-password" className="text-sm">Password</Label>
+                    <div className="flex items-center justify-between gap-3">
+                      <Label htmlFor="login-password" className="text-sm">Password</Label>
+                      <Button
+                        type="button"
+                        variant="link"
+                        className="h-auto p-0 text-xs"
+                        onClick={() => {
+                          setRecoveryEmail(loginEmail);
+                          setShowRecovery(true);
+                        }}
+                      >
+                        Forgot password?
+                      </Button>
+                    </div>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
@@ -203,6 +283,7 @@ const Login = () => {
                     )}
                   </Button>
                 </form>
+                )}
               </TabsContent>
 
               {/* Signup Form */}

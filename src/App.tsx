@@ -26,6 +26,7 @@ const GamingUI = () => {
 // Lazy load pages for code splitting
 const Landing = lazy(() => import("./pages/Landing"));
 const Login = lazy(() => import("./pages/Login"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const RewardsPreview = lazy(() => import("./pages/RewardsPreview"));
 const Events = lazy(() => import("./pages/Events"));
 const PreRegister = lazy(() => import("./pages/PreRegister"));
@@ -88,6 +89,7 @@ const App = () => {
               <Route path="/" element={<CafeLanding />} />
               <Route path="/arena" element={<Landing />} />
               <Route path="/login" element={<Login />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/rewards-preview" element={<RewardsPreview />} />
               <Route path="/events" element={<Events />} />
               <Route path="/pre-register" element={<PreRegister />} />
