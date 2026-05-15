@@ -28,6 +28,12 @@ const getRadRoomErrorMessage = (message: string) => {
   return `System Error: ${message} 🔌`;
 };
 
+const isRecoveryUserNotFound = (error: unknown) => {
+  if (!(error instanceof Error)) return false;
+  const message = error.message.toLowerCase();
+  return message.includes("user") && message.includes("not") && message.includes("found");
+};
+
 const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -123,7 +129,14 @@ const Login = () => {
     setIsLoading(true);
 
     try {
-      await authService.resetPassword(recoveryEmail);
+      try {
+        await authService.resetPassword(recoveryEmail);
+      } catch (error) {
+        if (!isRecoveryUserNotFound(error)) {
+          throw error;
+        }
+      }
+
       toast({
         title: "Reset link sent",
         description: "Check your email for the password reset link.",

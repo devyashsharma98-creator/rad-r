@@ -110,4 +110,31 @@ describe("Login role-based redirect", () => {
       });
     });
   });
+
+  it("shows the same reset message when the recovery email is not registered", async () => {
+    mockResetPassword.mockRejectedValue(new Error("User with the requested ID could not be found."));
+
+    render(
+      <MemoryRouter>
+        <Login />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /forgot password/i }));
+    fireEvent.change(screen.getByLabelText(/recovery email/i), {
+      target: { value: "missing@radroom.app" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /send reset link/i }));
+
+    await waitFor(() => {
+      expect(mockResetPassword).toHaveBeenCalledWith("missing@radroom.app");
+      expect(mockToast).toHaveBeenCalledWith({
+        title: "Reset link sent",
+        description: "Check your email for the password reset link.",
+      });
+    });
+    expect(mockToast).not.toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Reset failed" })
+    );
+  });
 });
