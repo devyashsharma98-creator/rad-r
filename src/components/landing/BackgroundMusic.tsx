@@ -41,7 +41,7 @@ const BackgroundMusic = () => {
       playRequestIdRef.current += 1;
       document.documentElement.style.setProperty(PULSE_VAR, "0");
       document.documentElement.style.setProperty(BEAT_VAR, "0");
-      audio.pause();
+      audio?.pause();
       audioRef.current = null;
       sourceRef.current = null;
       analyserRef.current = null;

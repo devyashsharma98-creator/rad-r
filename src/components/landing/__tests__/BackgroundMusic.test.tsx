@@ -66,4 +66,11 @@ describe("BackgroundMusic", () => {
     expect(audioInstances[0].preload).toBe("none");
     expect(audioInstances[0].play).toHaveBeenCalled();
   });
+
+  it("unmounts without crashing before audio has been created", () => {
+    const { unmount } = render(<BackgroundMusic />);
+
+    expect(() => unmount()).not.toThrow();
+    expect(audioConstructor).not.toHaveBeenCalled();
+  });
 });
